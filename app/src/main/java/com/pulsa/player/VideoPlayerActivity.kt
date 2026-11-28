@@ -928,8 +928,9 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
             CaptionStyleCompat(
                 Color.WHITE,
                 background,
-                Color.BLACK,
+                Color.TRANSPARENT,
                 CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+                Color.BLACK,
                 Typeface.DEFAULT_BOLD
             )
         )
