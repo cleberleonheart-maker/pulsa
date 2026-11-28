@@ -33,15 +33,10 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.41):
-→ TECLADO PULSA
-• O app agora traz um teclado Android próprio, no estilo Hyper Glass.
-• Acentos por toque longo, shift de uma vez ou travado, números e símbolos, emoji e voz.
-• Sugestões de palavras em português, inglês e espanhol, sem enviar nada para a internet.
-• Campos de senha ficam sem sugestões, sem voz e sem botão de colar.
-• O teclado roda em um processo separado: não acessa a internet nem registra o que você digita.
-→ PARA USAR
-• Em Configurações → Aparência → Teclado Pulsa, ative o teclado e escolha-o pelo botão de globo.
+    <string name="changelog">Novidades desta versão (5.12.42):
+→ DESEMPENHO
+• Mais threads para o trabalho em segundo plano: 8 para o app e 12 para a rede.
+• Biblioteca e listas não ficam mais esperando atrás de sincronização, letras ou downloads.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>

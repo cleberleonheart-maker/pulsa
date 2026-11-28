@@ -9,15 +9,10 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.41):
-→ TECLADO PULSA
-• A aplicação traz agora um teclado Android próprio, no estilo Hyper Glass.
-• Acentos por toque longo, maiúsculas de uma vez ou fixas, números e símbolos, emoji e voz.
-• Sugestões de palavras em português, inglês e espanhol, sem enviar nada para a internet.
-• Os campos de senha ficam sem sugestões, sem voz e sem botão para colar.
-• O teclado corre num processo separado: não acede à internet nem regista o que escreve.
-→ COMO USAR
-• Em Definições → Aparência → Teclado Pulsa, ative o teclado e escolha-o com o botão de globo.
+    <string name="changelog">Novidades desta versão (5.12.42):
+→ DESEMPENHO
+• Mais threads para o trabalho em segundo plano: 8 para a aplicação e 12 para a rede.
+• A biblioteca e as listas deixam de esperar atrás da sincronização, letras e transferências.
 </string>
 
     <string name="now_playing">A tocar agora</string>
