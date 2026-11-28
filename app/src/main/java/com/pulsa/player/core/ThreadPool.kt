@@ -25,17 +25,17 @@ import java.util.concurrent.RejectedExecutionException
  * carregaria a lista nunca era executada.
  *
  * Rede não deve poder roubar a fila da biblioteca. Por isso [postNetwork] tem pool
- * próprio, e o número de threads foi maiorado (6): são tarefas bloqueantes esperando
- * servidor, não CPU.
+ * próprio, e os dois pools foram maiorados (8 local, 12 rede): são tarefas bloqueantes
+ * esperando servidor, não CPU.
  */
 object ThreadPool {
     /** Trabalho local: MediaStore, banco, adapters. Curto e previsível. */
-    private val local = Executors.newFixedThreadPool(4) { r ->
+    private val local = Executors.newFixedThreadPool(8) { r ->
         Thread(r, "pulsa-local").apply { priority = Thread.NORM_PRIORITY - 1 }
     }
 
     /** Rede: sync, letras, downloads. Não compete com a biblioteca. */
-    private val network = Executors.newFixedThreadPool(6) { r ->
+    private val network = Executors.newFixedThreadPool(12) { r ->
         Thread(r, "pulsa-net").apply { priority = Thread.NORM_PRIORITY - 1 }
     }
 
