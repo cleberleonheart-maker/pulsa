@@ -225,7 +225,7 @@ object Subtitles {
     }
 
     fun mimeOfName(urlOrName: String): String =
-        mimeOf(extOf(urlOrName)) ?: MimeTypes.APPLICATION_SUBRIP
+        extOf(urlOrName)?.let { mimeOf(it) } ?: MimeTypes.APPLICATION_SUBRIP
 
     fun readLines(context: Context, loaded: Loaded): List<SubtitleCues.Line> {
         val bytes = runCatching {
