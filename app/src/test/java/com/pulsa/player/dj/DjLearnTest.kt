@@ -33,4 +33,45 @@ class DjLearnTest {
         // Nada em comum.
         assertEquals(0, DjLearn.momentWeight(playDow = 5, playHour = 9, nowDow = 3, nowHour = 22))
     }
+
+    @Test
+    fun sortedRewindMonths_crosses_year_in_chronological_order() {
+        val months = listOf(
+            "01/2026" to 7,
+            "12/2025" to 9,
+            "11/2025" to 4,
+            "02/2026" to 3
+        )
+        assertEquals(
+            listOf("11/2025" to 4, "12/2025" to 9, "01/2026" to 7, "02/2026" to 3),
+            DjLearn.sortedRewindMonths(months)
+        )
+    }
+
+    @Test
+    fun sortedRewindMonths_keeps_only_last_twelve() {
+        val months = (1..14).map {
+            if (it <= 12) "%02d/2025".format(it) to it
+            else "%02d/2026".format(it - 12) to it
+        }
+        val result = DjLearn.sortedRewindMonths(months)
+        assertEquals(12, result.size)
+        assertEquals("03/2025", result.first().first)
+        assertEquals("02/2026", result.last().first)
+    }
+
+    @Test
+    fun rewindQueue_ignores_missing_songs_and_keeps_rank() {
+        val top = listOf(10L to 5, 20L to 4, 30L to 3)
+        assertEquals(listOf(10L to 5, 30L to 3), DjLearn.rewindQueue(top, setOf(10L, 30L, 40L)))
+    }
+
+    @Test
+    fun rewindQueueIndex_points_to_clicked_song_after_filtering() {
+        val top = listOf(10L to 5, 20L to 4, 30L to 3, 40L to 2)
+        val queue = DjLearn.rewindQueue(top, setOf(10L, 30L, 40L))
+        assertEquals(0, DjLearn.rewindQueueIndex(top, queue, 0))
+        assertEquals(1, DjLearn.rewindQueueIndex(top, queue, 2))
+        assertEquals(2, DjLearn.rewindQueueIndex(top, queue, 3))
+    }
 }

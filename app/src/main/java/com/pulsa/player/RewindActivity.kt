@@ -16,6 +16,7 @@ import com.pulsa.player.core.ThreadPool
 import com.pulsa.player.data.ArtLoader
 import com.pulsa.player.data.Library
 import com.pulsa.player.dj.DjLearn
+import com.pulsa.player.dj.Kinds
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.ui.AnimatedBackground
@@ -32,12 +33,14 @@ class RewindActivity : AppCompatActivity() {
 
     private lateinit var container: LinearLayout
     private var days = Int.MAX_VALUE
+    private var loadSeq = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(Settings.accentStyle(this))
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_rewind)
         AnimatedBackground.apply(this)
+        days = savedInstanceState?.getInt(KEY_DAYS) ?: Int.MAX_VALUE
 
         findViewById<View>(R.id.btn_rw_back).setOnClickListener { finish() }
 
@@ -57,7 +60,7 @@ class RewindActivity : AppCompatActivity() {
             setOnClickListener {
                 days = d
                 styleTabs()
-                load()
+                load(d)
             }
             com.pulsa.player.util.TvFocus.apply(this)
         }
@@ -83,7 +86,8 @@ class RewindActivity : AppCompatActivity() {
         }
     }
 
-    private fun load() {
+    private fun load(periodDays: Int = days) {
+        val seq = ++loadSeq
         container.removeAllViews()
         val loading = TextView(this)
         loading.gravity = Gravity.CENTER
@@ -94,15 +98,15 @@ class RewindActivity : AppCompatActivity() {
         ThreadPool.post {
             val ctx = applicationContext
             val songs = Library.allSongs(ctx)
-            val rw = DjLearn.rewind(ctx, days, 10)
+            val rw = DjLearn.rewind(ctx, periodDays, 10, listOf(Kinds.MUSIC))
             ThreadPool.onUi {
-                if (isFinishing || isDestroyed) return@onUi
-                render(rw, songs)
+                if (seq != loadSeq || isFinishing || isDestroyed) return@onUi
+                render(rw, songs, periodDays)
             }
         }
     }
 
-    private fun render(rw: DjLearn.RewindResult, songs: List<Song>) {
+    private fun render(rw: DjLearn.RewindResult, songs: List<Song>, periodDays: Int) {
         container.removeAllViews()
         val byId = songs.associateBy { it.id }
 
@@ -131,7 +135,7 @@ class RewindActivity : AppCompatActivity() {
 
         addCardRow(listOf(
             heroCard(getString(R.string.rw_plays), rw.plays.toLocal(), rw.top.sumOf { it.second }.toLocal()),
-            heroCard(getString(R.string.rw_hours), hoursLabel, "")
+            heroCard(getString(R.string.rw_hours), hoursLabel, getString(R.string.rw_hours_sub))
         ))
         addCardRow(listOf(
             heroCard(getString(R.string.rw_uniq), rw.unique.toLocal(), ""),
@@ -149,7 +153,7 @@ class RewindActivity : AppCompatActivity() {
 
         // ---- gráficos ----
         container.addView(sectionTitle(getString(R.string.rw_when)))
-        if (days != 7) {
+        if (periodDays != 7) {
             container.addView(chartCard(
                 getString(R.string.rw_month),
                 rw.months.map { it.second },
@@ -190,7 +194,7 @@ class RewindActivity : AppCompatActivity() {
     private fun shortMonth(code: String): String {
         val mm = code.substring(0, 2).toInt()
         return getString(R.string.rw_months).split(",")
-            .getOrElse(mm - 1) { code }.substring(0, Math.min(4, 3))
+            .getOrElse(mm - 1) { code }.take(3)
     }
 
     // ---------- componentes ----------
@@ -322,12 +326,11 @@ class RewindActivity : AppCompatActivity() {
         val disabled = song == null
         play.isEnabled = !disabled
         play.alpha = if (disabled) 0.4f else 1f
-        play.setOnClickListener {
-            playTop(index, top)
-        }
+        play.setOnClickListener(if (disabled) null else View.OnClickListener { playTop(index, top) })
         row.addView(play)
 
-        row.setOnClickListener { playTop(index, top) }
+        row.isEnabled = !disabled
+        row.setOnClickListener(if (disabled) null else View.OnClickListener { playTop(index, top) })
         com.pulsa.player.util.TvFocus.apply(row)
         return row
     }
@@ -337,13 +340,14 @@ class RewindActivity : AppCompatActivity() {
         ThreadPool.post {
             val all = Library.allSongs(ctx)
             val byId = all.associateBy { it.id }
-            val list = top.mapNotNull { byId[it.first] }
+            val queue = DjLearn.rewindQueue(top, byId.keys)
             ThreadPool.onUi {
-                if (list.isNotEmpty()) {
-                    Playback.start(list, index.coerceAtMost(list.size - 1))
+                if (queue.isNotEmpty()) {
+                    val startIndex = DjLearn.rewindQueueIndex(top, queue, index)
+                    Playback.start(queue.mapNotNull { byId[it.first] }, startIndex)
                     Toast.makeText(
                         this,
-                        getString(R.string.rw_playing, top.size),
+                        getString(R.string.rw_playing, queue.size),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -395,9 +399,12 @@ class RewindActivity : AppCompatActivity() {
         area.layoutParams = al
         area.gravity = Gravity.BOTTOM
         val max = values.maxOrNull() ?: 0
+        val areaHeight = dp(84)
+        val minHeight = dp(3)
         values.forEach { v ->
             val bar = View(this)
-            val h = if (max == 0) dp(3) else (v.toFloat() / max * 84f).toInt().coerceAtLeast(3).coerceAtMost(dp(84))
+            val h = if (max == 0) minHeight else
+                (v.toFloat() / max * areaHeight).toInt().coerceAtLeast(minHeight).coerceAtMost(areaHeight)
             val bl = LinearLayout.LayoutParams(0, h, 1f)
             bl.marginEnd = dp(2)
             bar.layoutParams = bl
@@ -460,5 +467,14 @@ class RewindActivity : AppCompatActivity() {
         return card
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(KEY_DAYS, days)
+        super.onSaveInstanceState(outState)
+    }
+
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        const val KEY_DAYS = "rw_days"
+    }
 }

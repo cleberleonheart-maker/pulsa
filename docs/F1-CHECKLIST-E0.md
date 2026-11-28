@@ -86,7 +86,7 @@
 - [ ] "Ouvir juntos": o segundo aparelho espelha faixa, posição e pause/play
 - [ ] Web player (`/remote`): o estado chega e o comando do PC volta
 - [ ] Scrobble Last.fm aparece no perfil
-- [ ] `play_log` soma a reprodução (Perfil → Rewind muda)
+- [x] `play_log` soma a reprodução (Perfil → Rewind muda)
 - [ ] Atualização automática: com versão nova publicada, o app **oferece** de novo se a
       instalação falhar (regressão do 5.9.3)
 - [ ] Login, espelho da biblioteca e servidor continuam funcionando

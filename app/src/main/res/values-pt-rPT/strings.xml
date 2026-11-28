@@ -9,11 +9,12 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.44):
-→ LEGENDAS
-• Ir para uma hora da legenda (mm:ss ou h:mm:ss) e cair na fala mais próxima.
-• Ver a legenda do vídeo como letra no A tocar agora, com destaque sincronizado.
-• Tamanho e contraste ajustáveis no leitor de vídeo; idioma detetado pelo nome do ficheiro (pt/en/es).
+    <string name="changelog">Novidades desta versão (5.12.45):
+→ PULSA REWIND
+• O resumo conta apenas música: vídeos, podcasts, rádio e stream já não ocupam o Top.
+• O gráfico por mês segue a ordem cronológica e as barras têm a altura certa em qualquer densidade.
+• O filtro Sempre/30d/7d mantém-se ao rodar e tocar o Top abre a faixa certa mesmo com músicas desaparecidas.
+• "Tempo estimado" explica o cálculo e o Rewind ficou totalmente traduzido em português de Portugal.
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -226,7 +227,38 @@
     <string name="login_forgot">Esqueci-me do meu acesso</string>
     <string name="login_forgot_confirm">Apagar o acesso atual? Poderá criar uma nova conta.</string>
 
+    <string name="rw_title">Pulsa Rewind</string>
+    <string name="rw_tab_all">Sempre</string>
+    <string name="rw_tab_30">30 dias</string>
+    <string name="rw_tab_7">7 dias</string>
+    <string name="rw_loading">A calcular a tua música…</string>
+    <string name="rw_empty">Ainda nada. Ouve mais para gerar o teu Rewind!</string>
+    <string name="rw_plays">Reproduções</string>
+    <string name="rw_hours">Tempo estimado</string>
+    <string name="rw_hours_sub">cerca de 3,3 min por reprodução</string>
+    <string name="rw_uniq">Músicas</string>
+    <string name="rw_first">Primeira</string>
+    <string name="rw_first_sub">faixa mais antiga do período</string>
+    <string name="rw_na">—</string>
+    <string name="rw_top">Top %1$d</string>
+    <string name="rw_when">Quando ouves</string>
+    <string name="rw_month">Por mês</string>
+    <string name="rw_week">Por dia da semana</string>
+    <string name="rw_wd_axis">D,S,T,Q,Q,S,S</string>
+    <string name="rw_hour">Por hora</string>
+    <string name="rw_facts">Dados</string>
+    <string name="rw_fact_day">Melhor dia</string>
+    <string name="rw_fact_hour">Hora de pico</string>
+    <string name="rw_fact_night">Coruja</string>
+    <string name="rw_hour_suffix">h</string>
+    <string name="rw_toques">%1$s reproduções</string>
+    <string name="rw_none">nenhuma</string>
+    <string name="rw_night_owl">ouviste depois da meia-noite</string>
+    <string name="rw_play_top">tocar %1$d</string>
     <string name="rw_playing">A tocar o Top %1$d</string>
+    <string name="rw_months">jan,fev,mar,abr,mai,jun,jul,ago,set,out,nov,dez</string>
+    <string name="rw_menu_title">Pulsa Rewind</string>
+    <string name="rw_menu_subtitle">resumo das mais tocadas</string>
     <string name="videos_header">Vídeos do telemóvel</string>
     <string name="video_rotate">Rodar o ecrã</string>
 

@@ -59,6 +59,19 @@ class StringsTraduzidasTest {
         }
     }
 
+    @Test
+    fun blocoDoRewindExisteEmTodasAsTraducoes() {
+        val base = chaves(leStrings("values")).filter { it.startsWith("rw_") }
+        assertTrue("a base não tem strings do Rewind", base.isNotEmpty())
+        for (locale in tradicoes.drop(1)) {
+            val faltando = base - chaves(leStrings(locale))
+            assertTrue(
+                "$locale está sem ${faltando.size} string(s) do Rewind: ${faltando.take(5)}",
+                faltando.isEmpty()
+            )
+        }
+    }
+
     private fun chaves(xml: String): Set<String> =
         Regex("name=\"([^\"]+)\"").findAll(xml).map { it.groupValues[1] }.toSet()
 

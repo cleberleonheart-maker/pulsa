@@ -30,11 +30,12 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.44):
-→ SUBTÍTULOS
-• Ir a una hora del subtítulo (mm:ss o h:mm:ss) y caer en la frase más cercana.
-• Ver los subtítulos del vídeo como letra en Ahora suena, con resaltado sincronizado.
-• Tamaño y contraste ajustables en el reproductor; idioma por el nombre del archivo (pt/en/es).
+    <string name="changelog">Novedades de esta versión (5.12.45):
+→ PULSA REWIND
+• El resumen ahora cuenta solo música: vídeos, pódcasts, radio y streams ya no ocupan el Top.
+• El gráfico mensual sigue el orden cronológico real y las barras tienen la altura correcta en cualquier densidad.
+• El filtro Siempre/30d/7d se conserva al girar y reproducir el Top abre la pista correcta aunque falten canciones.
+• "Tiempo estimado" explica el cálculo y Rewind está totalmente traducido al portugués de Portugal.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -332,7 +333,8 @@
     <string name="rw_loading">Calculando tu música…</string>
     <string name="rw_empty">Aún nada. ¡Escucha más para generar tu Rewind!</string>
     <string name="rw_plays">Reproducciones</string>
-    <string name="rw_hours">Tiempo</string>
+    <string name="rw_hours">Tiempo estimado</string>
+    <string name="rw_hours_sub">unos 3,3 min por reproducción</string>
     <string name="rw_uniq">Canciones</string>
     <string name="rw_first">Primera</string>
     <string name="rw_first_sub">pista más antigua del período</string>

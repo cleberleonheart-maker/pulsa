@@ -33,11 +33,12 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.44):
-→ LEGENDAS
-• Ir para uma hora da legenda (mm:ss ou h:mm:ss) e cair na fala mais próxima.
-• Ver a legenda do vídeo como letra no Agora Tocando, com destaque sincronizado.
-• Tamanho e contraste ajustáveis no player de vídeo; idioma pelo nome do arquivo (pt/en/es).
+    <string name="changelog">Novidades desta versão (5.12.45):
+→ PULSA REWIND
+• O resumo conta só músicas: vídeos, podcasts, rádio e stream não ocupam o Top.
+• Gráfico por mês em ordem cronológica e barras na altura certa em qualquer densidade.
+• Filtro Sempre/30d/7d preservado ao girar; tocar o pódio abre a faixa certa mesmo com músicas sumidas.
+• "Tempo estimado" explica o cálculo e o Rewind ficou totalmente traduzido em português de Portugal.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -260,7 +261,8 @@
     <string name="rw_loading">Calculando sua música…</string>
     <string name="rw_empty">Nada ainda. Toque mais para gerar seu Rewind!</string>
     <string name="rw_plays">Toques</string>
-    <string name="rw_hours">Tempo</string>
+    <string name="rw_hours">Tempo estimado</string>
+    <string name="rw_hours_sub">cerca de 3,3 min por toque</string>
     <string name="rw_uniq">Músicas</string>
     <string name="rw_first">Primeira</string>
     <string name="rw_first_sub">faixa mais antiga do período</string>

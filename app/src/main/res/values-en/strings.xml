@@ -30,11 +30,12 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.44):
-→ SUBTITLES
-• Jump to a subtitle time (mm:ss or h:mm:ss) and land on the closest spoken line.
-• Show the current video subtitles as lyrics in Now Playing, with synced highlighting.
-• Adjustable size and contrast in the video player; language from the file name (pt/en/es).
+    <string name="changelog">What is new (5.12.45):
+→ PULSA REWIND
+• The summary now counts music only: videos, podcasts, radio and streams no longer take Top spots.
+• Monthly chart follows real chronological order and bars use the right height at any density.
+• The All/30d/7d filter survives rotation and playing the Top opens the right track even if songs are missing.
+• "Estimated time" explains the math and Rewind is fully translated into European Portuguese.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -332,7 +333,8 @@
     <string name="rw_loading">Crunching your music…</string>
     <string name="rw_empty">Nothing yet. Keep listening to build your Rewind!</string>
     <string name="rw_plays">Plays</string>
-    <string name="rw_hours">Time</string>
+    <string name="rw_hours">Estimated time</string>
+    <string name="rw_hours_sub">about 3.3 min per play</string>
     <string name="rw_uniq">Songs</string>
     <string name="rw_first">First</string>
     <string name="rw_first_sub">oldest track in the period</string>

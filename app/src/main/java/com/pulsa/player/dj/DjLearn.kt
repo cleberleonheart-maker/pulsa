@@ -254,8 +254,16 @@ object DjLearn {
         }
 
         /** Agregados do "Pulsa Rewind" para um período (days=Int.MAX_VALUE = de sempre). */
-        fun rewind(nowSec: Long, days: Int, limit: Int): RewindResult {
+        fun rewind(
+            nowSec: Long,
+            days: Int,
+            limit: Int,
+            kinds: Collection<String>? = null
+        ): RewindResult {
             val from = if (days == Int.MAX_VALUE) 0L else nowSec - days * 86400L
+            val kindFilter = kinds?.map { it }?.distinct().orEmpty()
+            val whereKind = if (kindFilter.isEmpty()) "" else
+                " AND kind IN (${kindFilter.joinToString(",") { "?" }})"
             val count = mutableMapOf<Long, Int>()
             val nightCount = mutableMapOf<Long, Int>()
             val hourOf = IntArray(24)
@@ -268,8 +276,8 @@ object DjLearn {
             runCatching {
                 val cal = java.util.Calendar.getInstance()
                 readableDatabase.rawQuery(
-                    "SELECT song_id, ts FROM play_log WHERE ts >= ?",
-                    arrayOf(from.toString())
+                    "SELECT song_id, ts FROM play_log WHERE ts >= ?$whereKind",
+                    (listOf(from.toString()) + kindFilter).toTypedArray()
                 ).use { c ->
                     while (c.moveToNext()) {
                         val id = c.getLong(0)
@@ -301,7 +309,7 @@ object DjLearn {
             // máximo de toques noturnos sobre o histórico inteiro, na linha do
             // "você ouviu depois da meia-noite".
             val nightOwl = nightCount.maxByOrNull { it.value }?.toPair()?.takeIf { it.second > 0 }
-            val months = monthOf.toList().sortedBy { it.first }.takeLast(12)
+            val months = sortedRewindMonths(monthOf.toList())
             return RewindResult(total, top, count.size, firstTs, firstSongId, months, weekOf, hourOf, bestDay, nightOwl)
         }
 
@@ -635,6 +643,29 @@ object DjLearn {
      */
     fun skipProne(skips: Int, plays: Int): Boolean = skips >= 3 && skips >= plays
 
+    fun sortedRewindMonths(months: List<Pair<String, Int>>): List<Pair<String, Int>> =
+        months.sortedBy { (key, _) ->
+            val parts = key.split('/')
+            val month = parts.getOrNull(0)?.toIntOrNull() ?: 0
+            val year = parts.getOrNull(1)?.toIntOrNull() ?: 0
+            year * 12 + month
+        }.takeLast(12)
+
+    fun rewindQueue(
+        top: List<Pair<Long, Int>>,
+        availableIds: Set<Long>
+    ): List<Pair<Long, Int>> = top.filter { it.first in availableIds }
+
+    fun rewindQueueIndex(
+        top: List<Pair<Long, Int>>,
+        queue: List<Pair<Long, Int>>,
+        topIndex: Int
+    ): Int {
+        val id = top.getOrNull(topIndex)?.first ?: return 0
+        val index = queue.indexOfFirst { it.first == id }
+        return if (index >= 0) index else 0
+    }
+
     fun stats(context: Context, songId: Long): Stats? = learner(context).stats(songId)
 
     fun heatmap(context: Context): IntArray =
@@ -655,8 +686,12 @@ object DjLearn {
     /** Totais globais (toques somados, tempo ouvido, faixas distintas) da biblioteca. */
     fun totals(context: Context): Totals = learner(context).totals()
 
-    fun rewind(context: Context, days: Int, limit: Int): RewindResult =
-        learner(context).rewind(System.currentTimeMillis() / 1000L, days, limit)
+    fun rewind(
+        context: Context,
+        days: Int,
+        limit: Int,
+        kinds: Collection<String>? = null
+    ): RewindResult = learner(context).rewind(System.currentTimeMillis() / 1000L, days, limit, kinds)
 
     /**
      * Afinidade "deste momento" (item 80): pontua cada música pelo quanto ela costuma tocar
