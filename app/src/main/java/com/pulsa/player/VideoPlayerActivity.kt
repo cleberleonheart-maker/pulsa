@@ -38,6 +38,7 @@ import com.pulsa.player.data.PeerTube
 import com.pulsa.player.data.StreamHistory
 import com.pulsa.player.data.VideoLibrary
 import com.pulsa.player.media.SubtitleConfig
+import com.pulsa.player.media.SubtitleCues
 import com.pulsa.player.media.Subtitles
 import com.pulsa.player.model.RemoteSongs
 import com.pulsa.player.model.Song
@@ -46,10 +47,12 @@ import com.pulsa.player.model.toSong
 import com.pulsa.player.media.ChapterFiles
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.playback.PlaybackSpeeds
+import com.pulsa.player.playback.QueueKey
 import com.pulsa.player.podcast.Chapter
 import com.pulsa.player.podcast.Chapters
 import com.pulsa.player.podcast.FeedParser
 import com.pulsa.player.ui.ChapterSheetFragment
+import com.pulsa.player.sync.Lyrics
 import com.pulsa.player.util.TvFocus
 import com.pulsa.player.util.UiMode
 import java.io.File
@@ -991,7 +994,7 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
                     listOf(
                         Subtitles.Loaded(
                             autoUri,
-                            "application/x-subrip",
+                            Subtitles.mimeOfName(autoUri.lastPathSegment.orEmpty()),
                             Subtitles.languageFrom(autoUri.lastPathSegment.orEmpty())
                         )
                     )
@@ -1025,6 +1028,10 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
             }
         }
 
+        labels += getString(R.string.video_subtitle_find_time)
+        actions += { promptSubtitleTime(song) }
+        labels += getString(R.string.video_subtitle_as_lyrics)
+        actions += { showSubtitleAsLyrics(song) }
         labels += getString(R.string.video_subtitle_from_url)
         actions += { promptSubtitleUrl(song) }
         labels += getString(R.string.video_subtitle_from_file)
@@ -1085,6 +1092,100 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
         val player = Playback.player ?: return
         player.replaceMediaItem(player.currentMediaItemIndex, item)
         updateSubtitleLabel()
+    }
+
+    private fun currentSubtitleTrack(song: Song): Subtitles.Loaded? {
+        SubtitleConfig.tracks(this, song.id).firstOrNull()?.let { return it.toLoaded() }
+        val base = Playback.player?.currentMediaItem ?: return null
+        val auto = runCatching { Subtitles.autoUri(this, base) }.getOrNull()
+        if (auto != null) {
+            return Subtitles.Loaded(
+                auto,
+                Subtitles.mimeOfName(auto.lastPathSegment.orEmpty()),
+                Subtitles.languageFrom(auto.lastPathSegment.orEmpty())
+            )
+        }
+        return streamCaptions.firstOrNull()?.let { cap ->
+            Subtitles.Loaded(
+                Uri.parse(cap.url),
+                MimeTypes.TEXT_VTT,
+                cap.language.ifBlank { "pt" }
+            )
+        }
+    }
+
+    private fun promptSubtitleTime(song: Song) {
+        val input = android.widget.EditText(this).apply {
+            hint = getString(R.string.video_subtitle_time_hint)
+            setSingleLine()
+        }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.video_subtitle_find_time)
+            .setView(input)
+            .setPositiveButton(R.string.video_subtitle_time_go) { _, _ ->
+                val raw = input.text?.toString().orEmpty()
+                val target = Chapters.timeMs(raw)
+                if (target == null) {
+                    Toast.makeText(this, R.string.video_subtitle_time_bad, Toast.LENGTH_SHORT).show()
+                } else {
+                    searchSubtitleTime(song, target)
+                }
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
+
+    private fun searchSubtitleTime(song: Song, targetMs: Long) {
+        val loaded = currentSubtitleTrack(song)
+        if (loaded == null) {
+            Toast.makeText(this, R.string.video_subtitle_none, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val key = QueueKey.encode(song)
+        ThreadPool.post {
+            val hit = SubtitleCues.nearest(Subtitles.readLines(applicationContext, loaded), targetMs)
+            ThreadPool.onUi {
+                if (isFinishing || isDestroyed) return@onUi
+                if (!QueueKey.sameType(Playback.currentKey, key)) return@onUi
+                if (hit == null) {
+                    Toast.makeText(this, R.string.video_subtitle_time_none, Toast.LENGTH_SHORT).show()
+                } else {
+                    Playback.seekTo(hit.timeMs)
+                    Toast.makeText(
+                        this,
+                        getString(R.string.video_subtitle_time_found, Chapters.formatTime(hit.timeMs), hit.text.take(90)),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private fun showSubtitleAsLyrics(song: Song) {
+        val loaded = currentSubtitleTrack(song)
+        if (loaded == null) {
+            Toast.makeText(this, R.string.video_subtitle_none, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val key = QueueKey.encode(song)
+        ThreadPool.post {
+            val lines = Subtitles.readLines(applicationContext, loaded)
+                .map { Lyrics.Line(it.timeMs, it.text) }
+            ThreadPool.onUi {
+                if (isFinishing || isDestroyed) return@onUi
+                if (!QueueKey.sameType(Playback.currentKey, key)) return@onUi
+                if (lines.isEmpty()) {
+                    Toast.makeText(this, R.string.video_subtitle_failed, Toast.LENGTH_SHORT).show()
+                    return@onUi
+                }
+                startActivity(
+                    Intent(this, NowPlayingActivity::class.java).putExtra(
+                        NowPlayingActivity.EXTRA_CAPTION_LYRICS,
+                        lines.map(Lyrics::encodeCaptionLine).toTypedArray()
+                    )
+                )
+            }
+        }
     }
 
     /** Pede o link do `.srt`/`.vtt` e baixa. */

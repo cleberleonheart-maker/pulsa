@@ -56,6 +56,15 @@ class ChaptersTest {
     }
 
     @Test
+    fun timeMs_aceita_apenas_timestamp_exato() {
+        assertEquals(200_000L, Chapters.timeMs("03:20"))
+        assertEquals(3_930_000L, Chapters.timeMs(" 1:05:30 "))
+        assertEquals(null, Chapters.timeMs("às 03:20 da tarde"))
+        assertEquals(null, Chapters.timeMs("60:00"))
+        assertEquals(null, Chapters.timeMs("03:70"))
+    }
+
+    @Test
     fun ultimo_rotulo_para_na_quebra_de_linha() {
         val desc = "00:00 Abertura\n03:20 O assunto do dia\nA gente conversou muito depois disso."
         val chapters = Chapters.parse(desc)

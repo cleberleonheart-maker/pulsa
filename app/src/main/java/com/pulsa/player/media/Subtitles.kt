@@ -9,7 +9,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import com.pulsa.player.core.CrashLogger
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
+import java.net.HttpURLConnection
 import java.net.URL
 
 /**
@@ -57,8 +60,8 @@ object Subtitles {
      */
     fun attach(context: Context, base: MediaItem): MediaItem? {
         val uri = autoUri(context, base) ?: return null
-        val language = languageFrom(uri.lastPathSegment.orEmpty())
-        return withSubtitle(base, listOf(Loaded(uri, MimeTypes.APPLICATION_SUBRIP, language)))
+        val name = uri.lastPathSegment.orEmpty()
+        return withSubtitle(base, listOf(Loaded(uri, mimeOfName(name), languageFrom(name))))
     }
 
     /**
@@ -219,6 +222,49 @@ object Subtitles {
         val last = withoutQuery.substringAfterLast('/')
         val ext = last.substringAfterLast('.', "").lowercase()
         return ext.takeIf { it in EXTS }
+    }
+
+    fun mimeOfName(urlOrName: String): String =
+        mimeOf(extOf(urlOrName)) ?: MimeTypes.APPLICATION_SUBRIP
+
+    fun readLines(context: Context, loaded: Loaded): List<SubtitleCues.Line> {
+        val bytes = runCatching {
+            when (loaded.uri.scheme) {
+                "http", "https" -> readUrl(loaded.uri.toString())
+                else -> context.contentResolver.openInputStream(loaded.uri)?.use { readCapped(it) }
+            }
+        }.getOrNull() ?: return emptyList()
+        val mime = loaded.mimeType.ifBlank { mimeOfName(loaded.uri.lastPathSegment.orEmpty()) }
+        return SubtitleCues.parse(bytes, mime)
+    }
+
+    private fun readUrl(url: String): ByteArray? {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 12000
+            readTimeout = 12000
+            setRequestProperty("Accept", "text/vtt, application/x-subrip, */*")
+        }
+        try {
+            if (conn.responseCode !in 200..299) return null
+            return conn.inputStream.use { readCapped(it) }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun readCapped(input: InputStream): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            total += n
+            if (total > SubtitleCues.MAX_BYTES) return null
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
     }
 
     fun languageFrom(urlOrName: String): String {

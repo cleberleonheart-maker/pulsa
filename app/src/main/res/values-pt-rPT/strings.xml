@@ -9,14 +9,11 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.43):
+    <string name="changelog">Novidades desta versão (5.12.44):
 → LEGENDAS
-• Tamanho e contraste ajustáveis no leitor de vídeo.
-• Idioma detetado pelo nome do ficheiro (pt/en/es) ao carregar legendas.
-→ VOZ
-• "Descarrega este vídeo / descarrega o filme" guarda a emissão para ver depois, sem duplicar a transferência.
-→ CAPAS
-• Procura de capas por faixa e por artista, escolhendo o resultado certo no iTunes.
+• Ir para uma hora da legenda (mm:ss ou h:mm:ss) e cair na fala mais próxima.
+• Ver a legenda do vídeo como letra no A tocar agora, com destaque sincronizado.
+• Tamanho e contraste ajustáveis no leitor de vídeo; idioma detetado pelo nome do ficheiro (pt/en/es).
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -264,6 +261,13 @@
     <string name="video_subtitle_style_large">Grande</string>
     <string name="video_subtitle_style_contrast_on">Fundo escuro (ligar)</string>
     <string name="video_subtitle_style_contrast_off">Fundo escuro (desligar)</string>
+    <string name="video_subtitle_find_time">Procurar hora na legenda…</string>
+    <string name="video_subtitle_time_go">Ir para</string>
+    <string name="video_subtitle_time_hint">Hora da legenda (ex.: 03:20)</string>
+    <string name="video_subtitle_time_bad">Usa mm:ss ou h:mm:ss.</string>
+    <string name="video_subtitle_time_found">%1$s — %2$s</string>
+    <string name="video_subtitle_time_none">Não encontrei fala nessa hora.</string>
+    <string name="video_subtitle_as_lyrics">Ver legenda como letra</string>
     <string name="logout_confirm">Deseja sair da conta? A Pulsa voltará ao ecrã de início de sessão.</string>
     <string name="account_id_label">ID da conta</string>
     <string name="radio_status_connecting">A ligar…</string>

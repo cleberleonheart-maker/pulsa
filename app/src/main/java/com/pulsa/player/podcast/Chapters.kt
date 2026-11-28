@@ -40,6 +40,12 @@ data class ChapterRow(
 object Chapters {
 
     private val STAMP = Regex("(?<!\\d)(\\d{1,2}):(\\d{2})(?::(\\d{2}))?(?!\\d)")
+    private val STANDALONE_STAMP = Regex("^\\s*(\\d{1,3}):(\\d{1,2})(?::(\\d{2}))?\\s*$")
+
+    fun timeMs(text: String): Long? {
+        val m = STANDALONE_STAMP.matchEntire(text) ?: return null
+        return toMs(m.groupValues[1], m.groupValues[2], m.groupValues[3])
+    }
 
     fun parse(description: String): List<Chapter> {
         if (description.isBlank()) return emptyList()

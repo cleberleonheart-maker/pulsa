@@ -28,6 +28,17 @@ object Lyrics {
 
     data class Line(val timeMs: Long, val text: String)
 
+    fun encodeCaptionLine(line: Line): String =
+        "${line.timeMs}\u001f${line.text.replace('\u001f', ' ')}"
+
+    fun decodeCaptionLine(raw: String): Line? {
+        val sep = raw.indexOf('\u001f')
+        if (sep <= 0) return null
+        val timeMs = raw.substring(0, sep).toLongOrNull() ?: return null
+        if (timeMs < 0L) return null
+        return Line(timeMs, raw.substring(sep + 1))
+    }
+
     data class Result(
         val lines: List<Line>,
         val source: Source,

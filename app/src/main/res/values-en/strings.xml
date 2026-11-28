@@ -30,14 +30,11 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.43):
+    <string name="changelog">What is new (5.12.44):
 → SUBTITLES
-• Adjustable size and contrast in the video player.
-• Language detected from the file name (pt/en/es) when loading subtitles.
-→ VOICE
-• "Download this video / download the movie" saves the playing stream for later, without duplicating it.
-→ COVER ART
-• Cover search by track and by artist, picking the right iTunes result.
+• Jump to a subtitle time (mm:ss or h:mm:ss) and land on the closest spoken line.
+• Show the current video subtitles as lyrics in Now Playing, with synced highlighting.
+• Adjustable size and contrast in the video player; language from the file name (pt/en/es).
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -580,6 +577,13 @@
     <string name="video_subtitle_style_large">Large</string>
     <string name="video_subtitle_style_contrast_on">Dark background (turn on)</string>
     <string name="video_subtitle_style_contrast_off">Dark background (turn off)</string>
+    <string name="video_subtitle_find_time">Find time in subtitles…</string>
+    <string name="video_subtitle_time_go">Go to</string>
+    <string name="video_subtitle_time_hint">Subtitle time (e.g. 03:20)</string>
+    <string name="video_subtitle_time_bad">Use mm:ss or h:mm:ss.</string>
+    <string name="video_subtitle_time_found">%1$s — %2$s</string>
+    <string name="video_subtitle_time_none">No subtitle text at that time.</string>
+    <string name="video_subtitle_as_lyrics">Show subtitles as lyrics</string>
     <string name="close">Close</string>
     <string name="more">More options</string>
     <string name="profile_title">Profile</string>

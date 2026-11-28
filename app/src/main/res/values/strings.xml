@@ -33,14 +33,11 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.43):
+    <string name="changelog">Novidades desta versão (5.12.44):
 → LEGENDAS
-• Tamanho e contraste ajustáveis no player de vídeo.
-• Idioma detectado pelo nome do arquivo (pt/en/es) ao carregar legendas.
-→ VOZ
-• "Baixa esse vídeo / baixa o filme" guarda o stream para assistir depois, sem duplicar download.
-→ CAPAS
-• Busca de capas por faixa e por artista, escolhendo o resultado certo no iTunes.
+• Ir para uma hora da legenda (mm:ss ou h:mm:ss) e cair na fala mais próxima.
+• Ver a legenda do vídeo como letra no Agora Tocando, com destaque sincronizado.
+• Tamanho e contraste ajustáveis no player de vídeo; idioma pelo nome do arquivo (pt/en/es).
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -586,6 +583,13 @@
     <string name="video_subtitle_style_large">Grande</string>
     <string name="video_subtitle_style_contrast_on">Fundo escuro (ligar)</string>
     <string name="video_subtitle_style_contrast_off">Fundo escuro (desligar)</string>
+    <string name="video_subtitle_find_time">Buscar hora na legenda…</string>
+    <string name="video_subtitle_time_go">Ir para</string>
+    <string name="video_subtitle_time_hint">Hora da legenda (ex.: 03:20)</string>
+    <string name="video_subtitle_time_bad">Use mm:ss ou h:mm:ss.</string>
+    <string name="video_subtitle_time_found">%1$s — %2$s</string>
+    <string name="video_subtitle_time_none">Não achei fala nessa hora.</string>
+    <string name="video_subtitle_as_lyrics">Ver legenda como letra</string>
     <string name="close">Fechar</string>
     <string name="more">Mais opções</string>
     <string name="profile_title">Perfil</string>

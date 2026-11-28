@@ -22,8 +22,8 @@ android {
         minSdk = 23
 targetSdk = 34
 
-        versionCode = 240
-        versionName = "5.12.43"
+        versionCode = 241
+        versionName = "5.12.44"
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
@@ -100,6 +100,7 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.media:media:1.7.0")
     implementation("androidx.media3:media3-exoplayer:1.3.1")
+    implementation("androidx.media3:media3-extractor:1.3.1")
     implementation("androidx.media3:media3-common:1.3.1")
     // F1: sessao/biblioteca de midia (E2/E6), HLS/DASH do radio e do video (E4/E5),
     // OkHttp como DataSource, Room para playlists/favoritas (E8) e WorkManager para o

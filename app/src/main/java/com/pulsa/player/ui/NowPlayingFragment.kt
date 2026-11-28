@@ -70,6 +70,8 @@ class NowPlayingFragment : Fragment() {
     private var lyricsForSong = -1L
     private var lyricsLines: List<Lyrics.Line> = emptyList()
     private var lyricsLoading = false
+    private var captionLines: List<Lyrics.Line> = emptyList()
+    private var captionKey: String? = null
     private var artSwipe: GestureDetector? = null
 
     /** O passo dos botões de salto: 15 s, o mesmo do vídeo. */
@@ -387,22 +389,42 @@ class NowPlayingFragment : Fragment() {
         updateLyricsKaraoke(positionMs, dur)
     }
 
+    fun setCaptionLyrics(lines: List<Lyrics.Line>) {
+        val song = Playback.currentSong ?: return
+        captionKey = QueueKey.encode(song)
+        captionLines = lines
+        lyricsLoading = false
+        lyricsForSong = -1L
+        lyricsLines = emptyList()
+        lastLyricsIndex = -1
+    }
+
+    fun isCaptionMode(): Boolean =
+        captionLines.isNotEmpty() && QueueKey.sameType(Playback.currentKey, captionKey)
+
     /** Carrega as letras da música atual (uma vez por troca) e mostra o painel. */
     private fun syncLyricsFor(song: com.pulsa.player.model.Song) {
-        if (song.id == lyricsForSong || lyricsLoading) return
-        // requireActivity()/requireContext() lancam se o fragmento ja foi detachado, e
-        // lancados na thread do pool derrubavam o processo inteiro. O contexto e pego
-        // aqui, ainda na UI, e o trabalho so usa essa referencia.
+        if (lyricsLoading) return
+        if (captionLines.isNotEmpty() && !QueueKey.sameType(Playback.currentKey, captionKey)) {
+            captionLines = emptyList()
+            captionKey = null
+        }
+        val captions = isCaptionMode()
+        if (!captions && song.id == lyricsForSong) return
         val app = context?.applicationContext ?: return
-        lyricsLoading = true
         val key = QueueKey.encode(song)
         lyricsForSong = song.id
         lyricsLines = emptyList()
         lastLyricsIndex = -1
         lyricsPanel?.visibility = View.GONE
-        // postNetwork, e nao post: `Lyrics.resolve` vai buscar online quando nao acha
-        // no dispositivo, e isso roda a CADA troca de musica. No pool local, segurava
-        // uma das poucas threads e atrasava a biblioteca inteira.
+        if (captions) {
+            lyricsLines = captionLines
+            lyricsAdapter?.submit(lyricsLines)
+            lyricsPanel?.visibility = View.VISIBLE
+            updateLyricsKaraoke(Playback.position)
+            return
+        }
+        lyricsLoading = true
         ThreadPool.postNetwork {
             val result = Lyrics.resolve(song, app)
             ThreadPool.onUi {
@@ -786,6 +808,14 @@ class NowPlayingFragment : Fragment() {
      */
     private fun manualLyricsSearch() {
         val song = Playback.currentSong ?: return
+        if (isCaptionMode()) {
+            lyricsLines = captionLines
+            lastLyricsIndex = -1
+            lyricsAdapter?.submit(lyricsLines)
+            lyricsPanel?.visibility = View.VISIBLE
+            updateLyricsKaraoke(Playback.position)
+            return
+        }
         val app = context?.applicationContext ?: return
         Toast.makeText(requireContext(), getString(R.string.lyrics_searching), Toast.LENGTH_SHORT).show()
         ThreadPool.postNetwork {

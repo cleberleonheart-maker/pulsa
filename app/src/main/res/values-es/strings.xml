@@ -30,14 +30,11 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.43):
+    <string name="changelog">Novedades de esta versión (5.12.44):
 → SUBTÍTULOS
-• Tamaño y contraste ajustables en el reproductor de vídeo.
-• Idioma detectado por el nombre del archivo (pt/en/es) al cargar subtítulos.
-→ VOZ
-• "Descarga este vídeo / descarga la película" guarda la emisión para verla después, sin duplicarla.
-→ CARÁTULAS
-• Búsqueda de carátulas por canción y por artista, eligiendo el resultado correcto en iTunes.
+• Ir a una hora del subtítulo (mm:ss o h:mm:ss) y caer en la frase más cercana.
+• Ver los subtítulos del vídeo como letra en Ahora suena, con resaltado sincronizado.
+• Tamaño y contraste ajustables en el reproductor; idioma por el nombre del archivo (pt/en/es).
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -582,6 +579,13 @@
     <string name="video_subtitle_style_large">Grande</string>
     <string name="video_subtitle_style_contrast_on">Fondo oscuro (activar)</string>
     <string name="video_subtitle_style_contrast_off">Fondo oscuro (desactivar)</string>
+    <string name="video_subtitle_find_time">Buscar hora en los subtítulos…</string>
+    <string name="video_subtitle_time_go">Ir a</string>
+    <string name="video_subtitle_time_hint">Hora del subtítulo (p. ej. 03:20)</string>
+    <string name="video_subtitle_time_bad">Usa mm:ss o h:mm:ss.</string>
+    <string name="video_subtitle_time_found">%1$s — %2$s</string>
+    <string name="video_subtitle_time_none">No hay texto de subtítulos a esa hora.</string>
+    <string name="video_subtitle_as_lyrics">Ver subtítulos como letra</string>
     <string name="close">Cerrar</string>
     <string name="more">Más opciones</string>
     <string name="profile_title">Perfil</string>

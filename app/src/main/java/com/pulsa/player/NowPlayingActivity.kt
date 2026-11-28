@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.core.Settings
+import com.pulsa.player.sync.Lyrics
 import com.pulsa.player.ui.AnimatedBackground
 import com.pulsa.player.ui.NowPlayingFragment
 import com.pulsa.player.util.UiMode
@@ -35,7 +36,12 @@ class NowPlayingActivity : AppCompatActivity(), Playback.Listener {
             supportFragmentManager.beginTransaction()
                 .add(R.id.np_container, NowPlayingFragment(), TAG)
                 .commit()
+            supportFragmentManager.executePendingTransactions()
         }
+        val captionLines = intent.getStringArrayExtra(EXTRA_CAPTION_LYRICS)
+            ?.mapNotNull { Lyrics.decodeCaptionLine(it) }
+            .orEmpty()
+        fragment()?.setCaptionLyrics(captionLines)
     }
 
     override fun onStart() {
@@ -64,7 +70,7 @@ class NowPlayingActivity : AppCompatActivity(), Playback.Listener {
         // F2b: o mesmo da home — vídeo que virou o item atual precisa da tela de vídeo para
         // ter imagem. A tela abre grudada no motor, sem trocar a fila. `needsVideoScreen`
         // também cobre o episódio de podcast em vídeo (F3).
-        if (song?.needsVideoScreen == true) {
+        if (song?.needsVideoScreen == true && fragment()?.isCaptionMode() != true) {
             VideoPlayerActivity.showPlaying(this)
         }
     }
@@ -78,6 +84,7 @@ class NowPlayingActivity : AppCompatActivity(), Playback.Listener {
     }
 
     companion object {
+        const val EXTRA_CAPTION_LYRICS = "caption_lyrics"
         private const val TAG = "now_playing"
 
         @Volatile

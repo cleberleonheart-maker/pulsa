@@ -40,6 +40,15 @@ class LyricsTest {
     }
 
     @Test
+    fun caption_line_round_trip_preserva_texto_e_tempo() {
+        val line = Lyrics.Line(5_500L, "Fala com \u001f separador e acentos")
+        val decoded = Lyrics.decodeCaptionLine(Lyrics.encodeCaptionLine(line))
+        assertEquals(line.timeMs, decoded?.timeMs)
+        assertEquals("Fala com   separador e acentos", decoded?.text)
+        assertEquals(null, Lyrics.decodeCaptionLine("sem separador"))
+    }
+
+    @Test
     fun lineAt_handles_empty_list() {
         assertEquals(-1, Lyrics.lineAt(emptyList(), 5_000))
     }
