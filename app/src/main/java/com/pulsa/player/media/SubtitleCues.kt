@@ -1,10 +1,12 @@
 package com.pulsa.player.media
 
 import androidx.media3.common.C
-import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.extractor.text.DefaultSubtitleParserFactory
 import androidx.media3.extractor.text.SubtitleParser
+import androidx.media3.extractor.text.ssa.SsaParser
+import androidx.media3.extractor.text.subrip.SubripParser
+import androidx.media3.extractor.text.webvtt.WebvttParser
 import kotlin.math.abs
 
 @UnstableApi
@@ -15,11 +17,12 @@ object SubtitleCues {
 
     fun parse(bytes: ByteArray, mimeType: String): List<Line> {
         if (bytes.isEmpty() || bytes.size > MAX_BYTES) return emptyList()
-        val parser = runCatching {
-            DefaultSubtitleParserFactory().create(
-                Format.Builder().setSampleMimeType(mimeType).build()
-            )
-        }.getOrNull() ?: return emptyList()
+        val parser = when (mimeType) {
+            MimeTypes.APPLICATION_SUBRIP, "application/x-subrip" -> SubripParser()
+            MimeTypes.TEXT_VTT -> WebvttParser()
+            MimeTypes.TEXT_SSA -> SsaParser()
+            else -> return emptyList()
+        }
         val out = ArrayList<Line>()
         runCatching {
             parser.parse(bytes, SubtitleParser.OutputOptions.allCues()) { group ->
