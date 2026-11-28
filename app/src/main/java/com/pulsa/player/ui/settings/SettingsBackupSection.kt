@@ -34,14 +34,15 @@ internal fun SettingsActivity.buildBackup(): String {
     }
     return JSONObject().apply {
         put("app", "pulsa")
-        // 4 = acrescenta apelido/foto ao bloco `profile`; 3 já tinha marcadores de podcast.
+        // 5 = acrescenta `status` ao bloco `profile`; 4 já tinha apelido/foto e 3, marcadores.
         // Backups antigos continuam restaurando: o `applyRestore` lê cada bloco com
         // `optJSONObject` e ignora o que não existe.
-        put("backupVersion", 4)
+        put("backupVersion", 5)
         put(
             "profile",
             Profile.exportBackup(
                 Profile.nick(applicationContext),
+                Profile.status(applicationContext),
                 Profile.photoBase64(applicationContext)
             )
         )

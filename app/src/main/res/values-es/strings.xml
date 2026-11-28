@@ -30,11 +30,11 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.47):
-→ PERFIL MÁS CONSISTENTE
-• La copia y restauración incluyen el apodo y la foto del perfil, con un informe más claro.
-• Las estadísticas del Perfil salen del hilo principal y Rewind/Ajustes conservan la posición al girar.
-• El aviso de caché deja claro que las carátulas se conservan y los controles del Perfil son más accesibles.
+    <string name="changelog">Novedades de esta versión (5.12.48):
+→ ESTADO EN EL PERFIL
+• Campo de estado opcional en el Perfil, de hasta 80 caracteres, guardado junto al apodo.
+• El estado entra en la copia/restauración y aparece en el informe con los demás datos del perfil.
+• Las copias antiguas y los perfiles sin estado siguen funcionando normalmente.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -592,6 +592,7 @@
     <string name="more">Más opciones</string>
     <string name="profile_title">Perfil</string>
     <string name="nick_hint">Apodo</string>
+    <string name="status_hint">Estado (opcional)</string>
     <string name="choose_photo">Elegir foto</string>
     <string name="remove_photo">Quitar foto</string>
     <string name="remove_photo_confirm">¿Quitar tu foto de perfil?</string>
@@ -1081,7 +1082,7 @@
     <string name="restore_n_playlists">%1$d listas</string>
     <string name="restore_n_songs">%1$d canciones en las listas</string>
     <string name="restore_n_favorites">%1$d favoritas</string>
-    <string name="restore_n_profile">Apodo y foto del perfil</string>
+    <string name="restore_n_profile">Apodo, estado y foto del perfil</string>
     <string name="restore_n_meta">%1$d nombres corregidos</string>
     <string name="restore_n_bookmarks">%1$d marcadores de podcast</string>
     <string name="restore_n_bookmarks_missing">%1$d marcadores de podcast no volvieron: el episodio no está en este dispositivo</string>

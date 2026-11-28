@@ -82,13 +82,14 @@ class BackupRulesTest {
     }
 
     @Test
-    fun backupDoPerfilLevaApelidoEFoto() {
+    fun backupDoPerfilLevaApelidoStatusEFoto() {
         val root = JSONObject().put(
             "profile",
-            Profile.exportBackup("  Ana  ", "Zm9v")
+            Profile.exportBackup("  Ana  ", "  noite boa  ", "Zm9v")
         )
         val data = Profile.importBackup(root)!!
         assertEquals("Ana", data.nick)
+        assertEquals("noite boa", data.status)
         assertEquals("Zm9v", data.photoB64)
     }
 
@@ -98,14 +99,38 @@ class BackupRulesTest {
     }
 
     @Test
-    fun backupDoPerfilIgnoraFotoVazia() {
+    fun backupDoPerfilAceitaPerfilSemStatus() {
         val root = JSONObject().put(
             "profile",
-            JSONObject().put("nick", "Bia").put("photo_b64", "  ")
+            JSONObject().put("nick", "Bia").put("photo_b64", "Zm9v")
         )
         val data = Profile.importBackup(root)!!
         assertEquals("Bia", data.nick)
+        assertNull(data.status)
+        assertEquals("Zm9v", data.photoB64)
+    }
+
+    @Test
+    fun backupDoPerfilIgnoraFotoVazia() {
+        val root = JSONObject().put(
+            "profile",
+            JSONObject().put("nick", "Bia").put("status", "ok").put("photo_b64", "  ")
+        )
+        val data = Profile.importBackup(root)!!
+        assertEquals("ok", data.status)
         assertNull(data.photoB64)
+    }
+
+    @Test
+    fun backupDoPerfilIgnoraStatusVazioECortaStatusLongo() {
+        val vazio = Profile.importBackup(
+            JSONObject().put("profile", JSONObject().put("nick", "Bia").put("status", "  "))
+        )!!
+        assertNull(vazio.status)
+
+        val longo = "x".repeat(100)
+        val root = JSONObject().put("profile", Profile.exportBackup("Bia", longo, null))
+        assertEquals(80, Profile.importBackup(root)!!.status!!.length)
     }
 
     private fun ocorrencias(texto: String, agulha: String): Int {

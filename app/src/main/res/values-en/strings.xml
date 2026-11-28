@@ -30,11 +30,11 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.47):
-→ MORE CONSISTENT PROFILE
-• Backup and restore now include the profile nickname and photo, with a clearer report.
-• Profile stats run off the main thread and Rewind/Settings keep their position after rotation.
-• The cache warning now says saved cover art is kept, and Profile controls are easier to use with assistive tools.
+    <string name="changelog">What is new (5.12.48):
+→ PROFILE STATUS
+• Optional status field in Profile, up to 80 characters, saved along with the nickname.
+• Status is included in backup/restore and listed in the report with the other profile data.
+• Older backups and profiles without a status keep working normally.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -590,6 +590,7 @@
     <string name="more">More options</string>
     <string name="profile_title">Profile</string>
     <string name="nick_hint">Nickname</string>
+    <string name="status_hint">Status (optional)</string>
     <string name="choose_photo">Choose photo</string>
     <string name="remove_photo">Remove photo</string>
     <string name="remove_photo_confirm">Remove your profile photo?</string>
@@ -1079,7 +1080,7 @@
     <string name="restore_n_playlists">%1$d playlists</string>
     <string name="restore_n_songs">%1$d songs in the playlists</string>
     <string name="restore_n_favorites">%1$d favorites</string>
-    <string name="restore_n_profile">Profile nickname and photo</string>
+    <string name="restore_n_profile">Profile nickname, status and photo</string>
     <string name="restore_n_meta">%1$d fixed names</string>
     <string name="restore_n_bookmarks">%1$d podcast bookmarks</string>
     <string name="restore_n_bookmarks_missing">%1$d podcast bookmarks did not come back: the episode is not on this device</string>

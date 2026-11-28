@@ -33,11 +33,11 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.47):
-→ PERFIL MAIS CONSISTENTE
-• Backup/restauração agora inclui apelido e foto do perfil, com relatório mais claro.
-• Estatísticas do Perfil saem da main thread e Rewind/Ajustes mantêm a posição ao girar.
-• O aviso de cache deixa claro que as capas são preservadas e os controles do Perfil ficam mais acessíveis.
+    <string name="changelog">Novidades desta versão (5.12.48):
+→ STATUS NO PERFIL
+• Campo de status opcional no Perfil, com até 80 caracteres, salvo junto com o apelido.
+• O status entra no backup/restauração e aparece no relatório com os outros dados do perfil.
+• Backups antigos e perfis sem status continuam funcionando normalmente.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -596,6 +596,7 @@
     <string name="more">Mais opções</string>
     <string name="profile_title">Perfil</string>
     <string name="nick_hint">Apelido (nickname)</string>
+    <string name="status_hint">Status (opcional)</string>
     <string name="choose_photo">Escolher foto</string>
     <string name="remove_photo">Remover foto</string>
     <string name="remove_photo_confirm">Remover a foto do perfil?</string>
@@ -1297,7 +1298,7 @@
     <string name="restore_n_playlists">%1$d playlists</string>
     <string name="restore_n_songs">%1$d músicas nas playlists</string>
     <string name="restore_n_favorites">%1$d favoritas</string>
-    <string name="restore_n_profile">Apelido e foto do perfil</string>
+    <string name="restore_n_profile">Apelido, status e foto do perfil</string>
     <string name="restore_n_meta">%1$d nomes corrigidos</string>
     <string name="restore_n_bookmarks">%1$d marcadores de podcast</string>
     <string name="restore_n_bookmarks_missing">%1$d marcadores de podcast não voltaram: o episódio não está neste aparelho</string>

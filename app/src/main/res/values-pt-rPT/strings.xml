@@ -9,11 +9,11 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.47):
-→ PERFIL MAIS CONSISTENTE
-• A cópia e a restauração incluem o apelido e a fotografia do perfil, com um relatório mais claro.
-• As estatísticas do Perfil saem da main thread e o Rewind/Ajustes mantêm a posição ao girar.
-• O aviso da cache deixa claro que as capas são mantidas e os controlos do Perfil ficam mais acessíveis.
+    <string name="changelog">Novidades desta versão (5.12.48):
+→ ESTADO NO PERFIL
+• Campo de estado opcional no Perfil, até 80 caracteres, guardado com o apelido.
+• O estado entra na cópia/restauração e aparece no relatório com os restantes dados do perfil.
+• As cópias antigas e os perfis sem estado continuam a funcionar normalmente.
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -395,7 +395,8 @@
     <string name="restore_n_songs">%1$d músicas nas playlists</string>
     <string name="restore_n_favorites">%1$d favoritas</string>
     <string name="back">Voltar</string>
-    <string name="restore_n_profile">Apelido e fotografia do perfil</string>
+    <string name="status_hint">Estado (opcional)</string>
+    <string name="restore_n_profile">Apelido, estado e fotografia do perfil</string>
     <string name="restore_n_meta">%1$d nomes corrigidos</string>
     <string name="restore_n_bookmarks">%1$d marcadores de podcast</string>
     <string name="restore_n_bookmarks_missing">%1$d marcadores de podcast não voltaram: o episódio não está neste aparelho</string>

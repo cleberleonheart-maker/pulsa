@@ -71,6 +71,12 @@ class PerfilActivity : AppCompatActivity() {
             if (!hasFocus) saveNick(nick)
         }
 
+        val status = findViewById<EditText>(R.id.profile_status)
+        status.setText(Profile.status(this))
+        status.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) saveStatus(status)
+        }
+
         findViewById<MaterialSwitch>(R.id.dj_radio_switch).apply {
             isChecked = Settings.djRadio(this@PerfilActivity)
             setOnCheckedChangeListener { _, checked ->
@@ -130,6 +136,7 @@ class PerfilActivity : AppCompatActivity() {
 
     override fun onPause() {
         saveNick(findViewById(R.id.profile_nick))
+        saveStatus(findViewById(R.id.profile_status))
         super.onPause()
     }
 
@@ -140,6 +147,10 @@ class PerfilActivity : AppCompatActivity() {
 
     private fun saveNick(input: EditText) {
         Profile.setNick(this, input.text.toString())
+    }
+
+    private fun saveStatus(input: EditText) {
+        Profile.setStatus(this, input.text.toString())
     }
 
     private fun renderPhoto(target: ShapeableImageView?) {
