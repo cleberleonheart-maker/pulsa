@@ -199,7 +199,8 @@ class RewindActivity : AppCompatActivity() {
         if (pendingScroll <= 0) return
         val target = pendingScroll
         pendingScroll = 0
-        findViewById<ScrollView>(R.id.rewind_scroll).post { scrollY = target }
+        val scroll = findViewById<ScrollView>(R.id.rewind_scroll)
+        scroll.post { scroll.scrollY = target }
     }
 
     private fun Int.toLocal(): String = String.format(Locale.getDefault(), "%,d", this)
