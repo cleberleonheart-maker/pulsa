@@ -24,6 +24,7 @@ object SubtitleConfig {
     private const val FILE = "subtitle_config"
     private const val KEY_PREFIX = "sub_"
     private const val LEGEND = "legenda"
+    private const val DEFAULT_LANGUAGE = "pt"
 
     /**
      * Mime types para o seletor de arquivos do sistema.
@@ -40,9 +41,18 @@ object SubtitleConfig {
         "text/x-ssa"
     )
 
-    data class Track(val uri: String, val mimeType: String, val label: String) {
+    data class Track(
+        val uri: String,
+        val mimeType: String,
+        val label: String,
+        val language: String = DEFAULT_LANGUAGE
+    ) {
         fun toLoaded(): Subtitles.Loaded =
-            Subtitles.Loaded(android.net.Uri.parse(uri), mimeType, LEGEND)
+            Subtitles.Loaded(android.net.Uri.parse(uri), mimeType, language)
+    }
+
+    data class Style(val textSize: Int = 1, val highContrast: Boolean = false) {
+        fun normalized(): Style = copy(textSize = textSize.coerceIn(0, 2))
     }
 
     /** Trilhas salvas para um `mediaId` (id do vídeo do MediaStore ou hash da URL do stream). */
@@ -56,7 +66,8 @@ object SubtitleConfig {
                 Track(
                     uri = uri,
                     mimeType = o.optString("mime").ifBlank { "application/x-subrip" },
-                    label = o.optString("label").ifBlank { LEGEND }
+                    label = o.optString("label").ifBlank { LEGEND },
+                    language = o.optString("language").ifBlank { DEFAULT_LANGUAGE }
                 )
             }
         }.getOrDefault(emptyList())
@@ -74,6 +85,7 @@ object SubtitleConfig {
                         .put("uri", t.uri)
                         .put("mime", t.mimeType)
                         .put("label", t.label)
+                        .put("language", t.language)
                 )
             }
             editor.putString(KEY_PREFIX + mediaId, arr.toString())
@@ -94,6 +106,21 @@ object SubtitleConfig {
         val saved = tracks(context, mediaId)
         if (saved.isEmpty()) return base
         return Subtitles.withSubtitle(base, saved.map { it.toLoaded() })
+    }
+
+    fun style(context: Context): Style {
+        val p = prefs(context)
+        val size = p.getInt("style_size", 1)
+        val contrast = p.getBoolean("style_contrast", false)
+        return Style(size, contrast).normalized()
+    }
+
+    fun saveStyle(context: Context, style: Style) {
+        val normalized = style.normalized()
+        prefs(context).edit()
+            .putInt("style_size", normalized.textSize)
+            .putBoolean("style_contrast", normalized.highContrast)
+            .apply()
     }
 
     private fun prefs(context: Context) =

@@ -190,7 +190,7 @@ object CastBridge {
                 if (song.isVideo) {
                     song.videoId?.let { ArtLoader.videoFrame(context, it) }
                 } else {
-                    ArtLoader.decode(context, song.albumId, song.path)
+                    ArtLoader.decodeForSong(context, song)
                 }
             }.getOrNull() ?: return null
             val ok = runCatching {

@@ -394,6 +394,6 @@ class DjActivity : AppCompatActivity(), Playback.Listener {
         }
         titleView.text = song.title
         artistView.text = song.artist
-        ArtLoader.load(song.albumId, song.path, artView)
+        ArtLoader.loadSong(song, artView)
     }
 }

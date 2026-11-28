@@ -2,9 +2,11 @@ package com.pulsa.player.data
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.text.Normalizer
 
 /**
  * F5 · Baixar capas das músicas.
@@ -15,10 +17,10 @@ import java.net.URLEncoder
  * sempre. Aqui busca-se a arte pelo **iTunes Search**, que é o mesmo host que o
  * [com.pulsa.player.podcast.PodcastNet] já usa para achar podcasts, e que **não pede chave**.
  *
- * **Por que a resposta é lida à mão.** O app não carrega biblioteca de JSON e o `org.json` do
- * Android não existe no teste de unidade puro (JVM). Extrair o campo com regex mantém
- * [pickArtwork] pura e testável, que é justamente onde mora o erro que apareceria como "capa
- * errada"/"nenhuma capa" em silêncio.
+ * **Por que a resposta é lida à mão na capa de álbum.** [pickArtwork] continua por regex:
+ * é o caminho antigo e puro, e a URL da arte é o único campo que interessa. Para faixa e
+ * artista, onde o primeiro resultado costuma ser outro disco, [pickArtworkFor] usa o
+ * `org.json` (já dependência de teste) para casar o nome e não gravar a capa errada.
  *
  * A URL que o iTunes devolve é pequena (100×100); o padrão do próprio serviço é trocar o
  * tamanho no nome do arquivo por um maior, então [upscale] pede 600×600 em vez de baixar a
@@ -45,6 +47,16 @@ object CoverFetcher {
             URLEncoder.encode(term, "UTF-8")
     }
 
+    fun searchTrackUrl(artist: String, track: String, country: String): String {
+        val term = listOf(artist, track).filter { it.isNotBlank() }.joinToString(" ")
+        return "https://$HOST/search?media=music&entity=song&limit=5&country=$country&term=" +
+            URLEncoder.encode(term, "UTF-8")
+    }
+
+    fun searchArtistUrl(name: String, country: String): String =
+        "https://$HOST/search?media=music&entity=musicArtist&limit=5&country=$country&term=" +
+            URLEncoder.encode(name, "UTF-8")
+
     /** Loja do iTunes conforme o idioma do app (pt→Brasil, es→Espanha, resto→EUA). Pura. */
     fun countryFor(language: String): String = when (language.lowercase()) {
         "pt" -> "BR"
@@ -65,6 +77,28 @@ object CoverFetcher {
             ?: return null
         return upscale(raw)
     }
+
+    fun pickArtworkFor(json: String, expected: String): String? {
+        val results = runCatching { JSONObject(json).optJSONArray("results") }.getOrNull() ?: return null
+        val wanted = normalized(expected)
+        var first: String? = null
+        for (i in 0 until results.length()) {
+            val item = results.optJSONObject(i) ?: continue
+            val artwork = pickArtwork(item.toString()) ?: continue
+            if (first == null) first = artwork
+            if (wanted.isEmpty()) return artwork
+            val matches = listOf("trackName", "collectionName", "artistName").any { field ->
+                normalized(item.optString(field)).contains(wanted)
+            }
+            if (matches) return artwork
+        }
+        return first
+    }
+
+    private fun normalized(value: String): String =
+        Normalizer.normalize(value.trim().lowercase(), Normalizer.Form.NFKD)
+            .replace(Regex("\\p{M}"), "")
+            .trim()
 
     /** Troca o tamanho no nome do arquivo por 600×600 (o iTunes serve o mesmo id em vários). */
     fun upscale(url: String): String = url.replace(SIZE, "600x600bb")
@@ -88,6 +122,25 @@ object CoverFetcher {
         }
         val url = artwork ?: return null
         val bytes = getBytes(url) ?: return null
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    }
+
+    fun fetchTrack(artist: String, track: String, country: String): Bitmap? {
+        val json = runCatching { getText(searchTrackUrl(artist, track, country)) }.getOrNull()
+        var artwork = json?.let { pickArtworkFor(it, track) }
+        if (artwork == null && artist.isNotBlank()) {
+            val trackOnly = runCatching { getText(searchTrackUrl("", track, country)) }.getOrNull()
+            artwork = trackOnly?.let { pickArtworkFor(it, track) }
+        }
+        val bytes = artwork?.let { getBytes(it) } ?: return null
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    }
+
+    fun fetchArtist(name: String, country: String): Bitmap? {
+        if (name.isBlank()) return null
+        val json = runCatching { getText(searchArtistUrl(name, country)) }.getOrNull() ?: return null
+        val artwork = pickArtworkFor(json, name) ?: return null
+        val bytes = getBytes(artwork) ?: return null
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     }
 

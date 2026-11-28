@@ -352,6 +352,19 @@ class DjCommanderTest {
     }
 
     @Test
+    fun action_download_video() {
+        assertEquals("download_video", DjCommander.action(DjCommander.norm("virgin, baixa esse video")))
+        assertEquals("download_video", DjCommander.action(DjCommander.norm("virgi, baixa o filme")))
+        assertEquals("download_video", DjCommander.action(DjCommander.norm("virgin, baixar o video")))
+        assertEquals(
+            "download_episode",
+            DjCommander.action(DjCommander.norm("virgin, baixa esse episodio em video"))
+        )
+        assertFalse(DjCommander.downloadVideoQuery(DjCommander.norm("baixa essa musica")))
+        assertFalse(DjCommander.downloadVideoQuery(DjCommander.norm("toca o filme")))
+    }
+
+    @Test
     fun action_clean_space() {
         // F4 · limpeza por voz: frases fixas, porque "limpa"/"apaga"/"memoria" sozinhos
         // pertencem a outros ramos (limpar meme, delete de música, pendrive).

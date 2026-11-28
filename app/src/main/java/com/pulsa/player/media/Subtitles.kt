@@ -44,6 +44,9 @@ object Subtitles {
         "ass" to listOf("text/x-ssa", "application/x-ssa"),
         "ssa" to listOf("text/x-ssa", "application/x-ssa")
     )
+    private val LANG_PT = Regex("(^|[^a-z])pt([^a-z]|$)")
+    private val LANG_EN = Regex("(^|[^a-z])en([^a-z]|$)")
+    private val LANG_ES = Regex("(^|[^a-z])es([^a-z]|$)")
 
     /** Uma legenda carregada. [owned] é um cache temporário que o app pode apagar. */
     data class Loaded(val uri: Uri, val mimeType: String, val language: String, val owned: Boolean = false)
@@ -54,7 +57,8 @@ object Subtitles {
      */
     fun attach(context: Context, base: MediaItem): MediaItem? {
         val uri = autoUri(context, base) ?: return null
-        return withSubtitle(base, listOf(Loaded(uri, MimeTypes.APPLICATION_SUBRIP, "pt")))
+        val language = languageFrom(uri.lastPathSegment.orEmpty())
+        return withSubtitle(base, listOf(Loaded(uri, MimeTypes.APPLICATION_SUBRIP, language)))
     }
 
     /**
@@ -215,6 +219,17 @@ object Subtitles {
         val last = withoutQuery.substringAfterLast('/')
         val ext = last.substringAfterLast('.', "").lowercase()
         return ext.takeIf { it in EXTS }
+    }
+
+    fun languageFrom(urlOrName: String): String {
+        val name = urlOrName.substringBefore('?').substringBefore('#').lowercase()
+        return when {
+            name.contains("pt-br") || name.contains("ptbr") -> "pt-BR"
+            name.contains("portugu") || LANG_PT.containsMatchIn(name) -> "pt"
+            name.contains("english") || name.contains("ingl") || LANG_EN.containsMatchIn(name) -> "en"
+            name.contains("espanhol") || name.contains("spanish") || name.contains("espa") || LANG_ES.containsMatchIn(name) -> "es"
+            else -> "pt"
+        }
     }
 
     private fun mimeOf(ext: String): String? = MIME[ext]

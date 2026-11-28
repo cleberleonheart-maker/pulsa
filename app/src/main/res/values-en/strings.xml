@@ -30,10 +30,14 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.42):
-→ PERFORMANCE
-• More threads for background work: 8 for the app and 12 for the network.
-• Your library and lists no longer wait behind sync, lyrics or downloads.
+    <string name="changelog">What is new (5.12.43):
+→ SUBTITLES
+• Adjustable size and contrast in the video player.
+• Language detected from the file name (pt/en/es) when loading subtitles.
+→ VOICE
+• "Download this video / download the movie" saves the playing stream for later, without duplicating it.
+→ COVER ART
+• Cover search by track and by artist, picking the right iTunes result.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -198,7 +202,7 @@
     <string name="share_audio_file">Music file</string>
     <string name="share_video_file">Video file</string>
     <string name="covers_download">Download music covers</string>
-    <string name="covers_download_hint">Finds album art on iTunes for albums without a cover and saves it on the device</string>
+    <string name="covers_download_hint">Finds art on iTunes for albums, tracks and artists without a cover and saves it on the device</string>
     <string name="covers_started">Looking for covers…</string>
     <string name="covers_done">%1$d covers downloaded</string>
     <string name="covers_none">No new cover found</string>
@@ -570,6 +574,12 @@
     <string name="converter_no_audio">This file has no audio</string>
 
     <string name="peertube_download">Download</string>
+    <string name="video_subtitle_style">Subtitle style…</string>
+    <string name="video_subtitle_style_small">Small</string>
+    <string name="video_subtitle_style_medium">Medium</string>
+    <string name="video_subtitle_style_large">Large</string>
+    <string name="video_subtitle_style_contrast_on">Dark background (turn on)</string>
+    <string name="video_subtitle_style_contrast_off">Dark background (turn off)</string>
     <string name="close">Close</string>
     <string name="more">More options</string>
     <string name="profile_title">Profile</string>
@@ -723,6 +733,12 @@
     <string name="dj_voice_download_start">Downloading %1$s for the car.</string>
     <string name="dj_voice_download_done">Done, downloaded %1$s.</string>
     <string name="dj_voice_download_fail">Could not download that episode.</string>
+    <string name="dj_voice_download_video_none">No video is playing right now.</string>
+    <string name="dj_voice_download_video_already">That video is already on the device: %1$s.</string>
+    <string name="dj_voice_download_video_queued">That video is already queued: %1$s.</string>
+    <string name="dj_voice_download_video_start">Downloading %1$s to watch offline.</string>
+    <string name="dj_voice_download_video_done">Done, downloaded %1$s.</string>
+    <string name="dj_voice_download_video_fail">Could not download that video.</string>
     <string name="dj_voice_clean_none">There are no downloads to clean.</string>
     <string name="dj_voice_clean_confirm">%1$s of videos and %2$s of episodes downloaded. Should I delete them?</string>
     <string name="dj_voice_clean_done">Freed %1$s.</string>
@@ -1086,6 +1102,8 @@
     <string name="dj_voice_transcribe_failed">I could not transcribe this episode now. Try again later.</string>
     <string name="dj_commands_transcribe">"Virgin, what did they say about bitcoin in this episode?" — ask about the playing podcast</string>
     <string name="dj_commands_bookmark">"Virgin, bookmark this moment / which bookmarks" — marks, lists and removes bookmarks on the playing podcast</string>
+    <string name="dj_commands_download_episode">"Virgin, download this episode" — saves the playing podcast for offline listening</string>
+    <string name="dj_commands_download_video">"Virgin, download this video / download the movie" — saves the playing stream for offline viewing</string>
 
     <string name="ime_name">Pulsa Keyboard</string>
     <string name="ime_paste">Paste</string>

@@ -103,7 +103,7 @@ class SearchAdapter(
         private val subtitle: TextView = itemView.findViewById(R.id.result_subtitle)
 
         fun bindSong(song: Song) {
-            ArtLoader.load(song.albumId, song.path, art)
+            ArtLoader.loadSong(song, art)
             title.text = song.title
             subtitle.text = song.artist + " · " + song.album
             itemView.setOnClickListener {
@@ -124,7 +124,7 @@ class SearchAdapter(
         }
 
         fun bindArtist(artist: Artist) {
-            art.setImageResource(R.drawable.ic_music_note)
+            ArtLoader.loadArtist(artist.name, art)
             art.background = itemView.context.getDrawable(R.drawable.bg_circle)
             title.text = artist.name
             subtitle.text = Helper.trackCount(artist.numSongs, itemView.context.resources)

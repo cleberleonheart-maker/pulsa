@@ -25,6 +25,22 @@ class CoverFetcherTest {
     }
 
     @Test
+    fun `searchTrackUrl usa entity song`() {
+        assertEquals(
+            "https://itunes.apple.com/search?media=music&entity=song&limit=5&country=US&term=Pink+Floyd+Time",
+            CoverFetcher.searchTrackUrl("Pink Floyd", "Time", "US")
+        )
+    }
+
+    @Test
+    fun `searchArtistUrl usa entity musicArtist`() {
+        assertEquals(
+            "https://itunes.apple.com/search?media=music&entity=musicArtist&limit=5&country=BR&term=Caetano+Veloso",
+            CoverFetcher.searchArtistUrl("Caetano Veloso", "BR")
+        )
+    }
+
+    @Test
     fun `countryFor segue o idioma do app`() {
         assertEquals("BR", CoverFetcher.countryFor("pt"))
         assertEquals("ES", CoverFetcher.countryFor("es"))
@@ -53,6 +69,18 @@ class CoverFetcherTest {
     fun `pickArtwork devolve null quando nao ha arte`() {
         assertNull(CoverFetcher.pickArtwork("""{"resultCount":0,"results":[]}"""))
         assertNull(CoverFetcher.pickArtwork("") )
+    }
+
+    @Test
+    fun `pickArtworkFor escolhe o resultado do nome pedido`() {
+        val json = """
+            {"resultCount":2,"results":[
+              {"trackName":"Outra","artistName":"Ninguem","artworkUrl100":"https://x/wrong100x100bb.jpg"},
+              {"trackName":"Time","artistName":"Pink Floyd","artworkUrl100":"https://x/right100x100bb.jpg"}
+            ]}
+        """.trimIndent()
+        assertEquals("https://x/right600x600bb.jpg", CoverFetcher.pickArtworkFor(json, "Time"))
+        assertEquals("https://x/right600x600bb.jpg", CoverFetcher.pickArtworkFor(json, "Pink Floyd"))
     }
 
     @Test

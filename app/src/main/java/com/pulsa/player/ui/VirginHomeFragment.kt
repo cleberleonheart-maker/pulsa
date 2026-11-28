@@ -211,7 +211,7 @@ class VirginHomeFragment : Fragment() {
         labelLp.topMargin = dp(4)
         item.addView(cover)
         item.addView(label, labelLp)
-        ArtLoader.load(song.albumId, song.path, cover)
+        ArtLoader.loadSong(song, cover)
         return item
     }
 
@@ -463,7 +463,7 @@ class VirginHomeFragment : Fragment() {
             ResumeInfo.cardSubtitle(requireContext(), song, stoppedAt)
         val art = v.findViewById<ImageView>(R.id.resume_art)
         if (song.albumId > 0L || song.isVideo) {
-            ArtLoader.load(song.albumId, song.path, art)
+            ArtLoader.loadSong(song, art)
         } else {
             // Episódio, rádio e stream não têm arte no MediaStore: o ícone do tipo diz mais
             // do que a nota musical de sempre.

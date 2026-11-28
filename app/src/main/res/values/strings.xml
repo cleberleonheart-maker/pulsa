@@ -33,10 +33,14 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.42):
-→ DESEMPENHO
-• Mais threads para o trabalho em segundo plano: 8 para o app e 12 para a rede.
-• Biblioteca e listas não ficam mais esperando atrás de sincronização, letras ou downloads.
+    <string name="changelog">Novidades desta versão (5.12.43):
+→ LEGENDAS
+• Tamanho e contraste ajustáveis no player de vídeo.
+• Idioma detectado pelo nome do arquivo (pt/en/es) ao carregar legendas.
+→ VOZ
+• "Baixa esse vídeo / baixa o filme" guarda o stream para assistir depois, sem duplicar download.
+→ CAPAS
+• Busca de capas por faixa e por artista, escolhendo o resultado certo no iTunes.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -113,7 +117,7 @@
     <string name="share_audio_file">Arquivo de música</string>
     <string name="share_video_file">Arquivo de vídeo</string>
     <string name="covers_download">Baixar capas das músicas</string>
-    <string name="covers_download_hint">Busca no iTunes a arte dos álbuns sem capa e guarda no aparelho</string>
+    <string name="covers_download_hint">Busca no iTunes a arte dos álbuns, faixas e artistas sem capa e guarda no aparelho</string>
     <string name="covers_started">Buscando capas…</string>
     <string name="covers_done">%1$d capas baixadas</string>
     <string name="covers_none">Nenhuma capa nova encontrada</string>
@@ -576,6 +580,12 @@
     <string name="video_subtitle_applied">Legenda aplicada</string>
     <string name="video_subtitle_failed">Não consegui ler essa legenda. Confira se o link aponta direto para um .srt ou .vtt.</string>
     <string name="video_subtitle_none">Esse vídeo não tem legenda carregada</string>
+    <string name="video_subtitle_style">Estilo da legenda…</string>
+    <string name="video_subtitle_style_small">Pequena</string>
+    <string name="video_subtitle_style_medium">Média</string>
+    <string name="video_subtitle_style_large">Grande</string>
+    <string name="video_subtitle_style_contrast_on">Fundo escuro (ligar)</string>
+    <string name="video_subtitle_style_contrast_off">Fundo escuro (desligar)</string>
     <string name="close">Fechar</string>
     <string name="more">Mais opções</string>
     <string name="profile_title">Perfil</string>
@@ -725,6 +735,12 @@
     <string name="dj_voice_download_start">Baixando %1$s pra ouvir no carro.</string>
     <string name="dj_voice_download_done">Pronto, baixei %1$s.</string>
     <string name="dj_voice_download_fail">Não consegui baixar esse episódio.</string>
+    <string name="dj_voice_download_video_none">Não tem vídeo tocando agora.</string>
+    <string name="dj_voice_download_video_already">Esse vídeo já está no celular: %1$s.</string>
+    <string name="dj_voice_download_video_queued">Esse vídeo já está na fila: %1$s.</string>
+    <string name="dj_voice_download_video_start">Baixando %1$s pra assistir sem internet.</string>
+    <string name="dj_voice_download_video_done">Pronto, baixei %1$s.</string>
+    <string name="dj_voice_download_video_fail">Não consegui baixar esse vídeo.</string>
     <string name="dj_voice_clean_none">Não tem download pra limpar.</string>
     <string name="dj_voice_clean_confirm">Tem %1$s de vídeos e %2$s de episódios baixados. Quer que eu apague?</string>
     <string name="dj_voice_clean_done">Limpei %1$s de espaço.</string>
@@ -810,6 +826,8 @@
     <string name="dj_commands_chapter">"Virgin, próximo capítulo" — pula capítulos do podcast tocando</string>
     <string name="dj_commands_bookmark">"Virgin, marca esse momento / quais marcadores" — marca, lista e apaga marcadores do podcast tocando</string>
     <string name="dj_commands_pendrive">"Virgin, pendrive / cartão" — importa músicas de um pendrive</string>
+    <string name="dj_commands_download_episode">"Virgin, baixa esse episódio" — guarda o podcast para ouvir no carro</string>
+    <string name="dj_commands_download_video">"Virgin, baixa esse vídeo" — enfileira o vídeo do PeerTube que está tocando</string>
     <string name="dj_commands_suggest">"Virgin, me sugere / o que você tocaria" — pede uma sugestão da IA</string>
     <string name="dj_commands_visualizer">"Virgin, visualizador" — liga/desliga as barrinhas</string>
     <string name="dj_commands_identity">"Virgin, quem é você" — ela se apresenta</string>

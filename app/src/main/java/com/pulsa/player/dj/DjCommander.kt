@@ -321,6 +321,12 @@ object DjCommander {
         return listOf("episodio", "episodios", "episode", "episodes", "podcast").any { norm.contains(it) }
     }
 
+    fun downloadVideoQuery(norm: String): Boolean {
+        val verb = listOf("baixa", "baixe", "baixar").any { norm.contains(it) }
+        if (!verb) return false
+        return listOf("video", "videos", "filme", "filmes").any { norm.contains(it) }
+    }
+
     /**
      * F4 · Limpeza por voz — "virgi, limpa o que tá ocupando espaço".
      *
@@ -1580,6 +1586,7 @@ object DjCommander {
         // que o [videoWord] leria como "toca o episódio". "limpa o que tá ocupando espaço"
         // tem "apaga"/"memoria", que os ramos de delete de música e de pendrive pegariam.
         downloadQuery(norm) -> "download_episode"
+        downloadVideoQuery(norm) -> "download_video"
         cleanQuery(norm) -> "clean_space"
         neverPlayedQuery(norm) -> "never_played"
         historyQuery(norm) != null -> "queue_history"

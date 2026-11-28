@@ -30,10 +30,14 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.42):
-→ RENDIMIENTO
-• Más hilos para las tareas en segundo plano: 8 para la app y 12 para la red.
-• Tu biblioteca y tus listas ya no esperan detrás de la sincronización, letras o descargas.
+    <string name="changelog">Novedades de esta versión (5.12.43):
+→ SUBTÍTULOS
+• Tamaño y contraste ajustables en el reproductor de vídeo.
+• Idioma detectado por el nombre del archivo (pt/en/es) al cargar subtítulos.
+→ VOZ
+• "Descarga este vídeo / descarga la película" guarda la emisión para verla después, sin duplicarla.
+→ CARÁTULAS
+• Búsqueda de carátulas por canción y por artista, eligiendo el resultado correcto en iTunes.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -198,7 +202,7 @@
     <string name="share_audio_file">Archivo de música</string>
     <string name="share_video_file">Archivo de video</string>
     <string name="covers_download">Descargar carátulas</string>
-    <string name="covers_download_hint">Busca en iTunes la carátula de los álbumes sin arte y la guarda en el dispositivo</string>
+    <string name="covers_download_hint">Busca en iTunes la carátula de álbumes, canciones y artistas sin arte y la guarda en el dispositivo</string>
     <string name="covers_started">Buscando carátulas…</string>
     <string name="covers_done">%1$d carátulas descargadas</string>
     <string name="covers_none">No se encontró ninguna carátula nueva</string>
@@ -572,6 +576,12 @@
     <string name="peertube_download">Descargar</string>
     <string name="peertube_resolving">Buscando el stream…</string>
     <string name="peertube_no_stream">Ese vídeo ya no tiene stream reproducible: el archivo se eliminó del servidor o la dirección que guardó la instancia está muerta. Prueba otro resultado.</string>
+    <string name="video_subtitle_style">Estilo de subtítulos…</string>
+    <string name="video_subtitle_style_small">Pequeño</string>
+    <string name="video_subtitle_style_medium">Mediano</string>
+    <string name="video_subtitle_style_large">Grande</string>
+    <string name="video_subtitle_style_contrast_on">Fondo oscuro (activar)</string>
+    <string name="video_subtitle_style_contrast_off">Fondo oscuro (desactivar)</string>
     <string name="close">Cerrar</string>
     <string name="more">Más opciones</string>
     <string name="profile_title">Perfil</string>
@@ -725,6 +735,12 @@
     <string name="dj_voice_download_start">Descargando %1$s para el coche.</string>
     <string name="dj_voice_download_done">Listo, descargué %1$s.</string>
     <string name="dj_voice_download_fail">No pude descargar ese episodio.</string>
+    <string name="dj_voice_download_video_none">No hay un vídeo sonando ahora.</string>
+    <string name="dj_voice_download_video_already">Ese vídeo ya está en el dispositivo: %1$s.</string>
+    <string name="dj_voice_download_video_queued">Ese vídeo ya está en la cola: %1$s.</string>
+    <string name="dj_voice_download_video_start">Descargando %1$s para ver sin conexión.</string>
+    <string name="dj_voice_download_video_done">Listo, descargué %1$s.</string>
+    <string name="dj_voice_download_video_fail">No pude descargar ese vídeo.</string>
     <string name="dj_voice_clean_none">No hay descargas que limpiar.</string>
     <string name="dj_voice_clean_confirm">Hay %1$s de vídeos y %2$s de episodios descargados. ¿Los borro?</string>
     <string name="dj_voice_clean_done">Liberé %1$s de espacio.</string>
@@ -1088,6 +1104,8 @@
     <string name="dj_voice_transcribe_failed">No pude transcribir este episodio ahora. Inténtalo más tarde.</string>
     <string name="dj_commands_transcribe">"Virgin, ¿qué dijeron sobre bitcoin en este episodio?" — pregunta sobre el podcast que suena</string>
     <string name="dj_commands_bookmark">"Virgin, marca este momento / qué marcadores" — marca, lista y borra marcadores del podcast que suena</string>
+    <string name="dj_commands_download_episode">"Virgin, descarga este episodio" — guarda el podcast en reproducción para escucharlo sin conexión</string>
+    <string name="dj_commands_download_video">"Virgin, descarga este vídeo / descarga la película" — guarda el stream en reproducción para verlo sin conexión</string>
 
     <string name="ime_name">Teclado Pulsa</string>
     <string name="ime_paste">Pegar</string>

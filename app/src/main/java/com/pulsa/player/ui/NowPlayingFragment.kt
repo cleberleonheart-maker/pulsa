@@ -266,7 +266,7 @@ class NowPlayingFragment : Fragment() {
         titleView?.text = song.title
         artistView?.text = song.artist + " • " + song.album
         durationView?.text = Helper.formatDuration(song.durationMs)
-        art?.let { ArtLoader.load(song.albumId, song.path, it) }
+        art?.let { ArtLoader.loadSong(song, it) }
         updatePlayIcon()
         updateModeIcons()
         updateLikeIcon()

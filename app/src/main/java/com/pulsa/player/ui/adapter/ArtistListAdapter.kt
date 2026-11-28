@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.pulsa.player.R
+import com.pulsa.player.data.ArtLoader
 import com.pulsa.player.model.Artist
 import com.pulsa.player.core.Helper
 
@@ -33,11 +34,13 @@ class ArtistListAdapter(
     }
 
     inner class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val art: android.widget.ImageView = itemView.findViewById(R.id.artist_art)
         private val initial: TextView = itemView.findViewById(R.id.artist_initial)
         private val name: TextView = itemView.findViewById(R.id.artist_name)
         private val tracks: TextView = itemView.findViewById(R.id.artist_tracks)
 
         fun bind(artist: Artist) {
+            ArtLoader.loadArtist(artist.name, art)
             name.text = artist.name
             tracks.text = Helper.trackCount(artist.numSongs, itemView.context.resources)
             initial.text = artist.name.trim().firstOrNull()?.uppercase() ?: "?"

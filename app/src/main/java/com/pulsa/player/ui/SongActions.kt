@@ -155,7 +155,7 @@ fun show(
                 if (video) {
                     song.videoId?.let { ArtLoader.videoFrame(context, it) }
                 } else {
-                    ArtLoader.decode(context, song.albumId, song.path)
+                    ArtLoader.decodeForSong(context, song)
                 }
             },
             fileUri,

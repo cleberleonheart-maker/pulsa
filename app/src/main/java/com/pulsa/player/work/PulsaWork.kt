@@ -338,8 +338,8 @@ object PulsaWork {
     /**
      * O "Baixar capas" das Configurações: percorre os álbuns sem arte e busca no iTunes.
      *
-     * Roda em [Dispatchers.IO] porque cada álbum é uma ida à rede (busca + imagem). Só conta
-     * como baixada quando o [ArtLoader.put] confirma a gravação; álbum sem resultado, ou que
+     * Roda em [Dispatchers.IO] porque cada álbum/faixa/artista é uma ida à rede (busca + imagem). Só conta
+     * como baixada quando o [ArtLoader.put] confirma a gravação; item sem resultado, ou que
      * já tinha capa, é pulado em silêncio — o número no fim é o que interessa ao usuário.
      */
     class CoverWorker(context: Context, params: WorkerParameters) :
@@ -355,6 +355,21 @@ object PulsaWork {
                     if (ArtLoader.hasArt(ctx, album.id)) continue
                     val bmp = CoverFetcher.fetch(album.artist, album.name, country) ?: continue
                     if (ArtLoader.put(ctx, album.id, bmp)) done++
+                }
+                val tracks = Library.allSongs(ctx)
+                    .filter { it.id > 0L && !ArtLoader.hasTrackArt(ctx, it.id) }
+                    .distinctBy { it.artist.trim().lowercase() to it.title.trim().lowercase() }
+                    .take(50)
+                for (song in tracks) {
+                    val bmp = CoverFetcher.fetchTrack(song.artist, song.title, country) ?: continue
+                    if (ArtLoader.putTrack(ctx, song.id, bmp)) done++
+                }
+                val artists = Library.artists(ctx)
+                    .filter { it.name.isNotBlank() && !ArtLoader.hasArtistArt(ctx, it.name) }
+                    .take(25)
+                for (artist in artists) {
+                    val bmp = CoverFetcher.fetchArtist(artist.name, country) ?: continue
+                    if (ArtLoader.putArtist(ctx, artist.name, bmp)) done++
                 }
             }
             Result.success(workDataOf(KEY_OUT_COUNT to done))

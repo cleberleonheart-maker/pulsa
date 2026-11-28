@@ -78,7 +78,7 @@ class QueueAdapter(
         fun bind(song: Song, playing: Boolean) {
             title.text = song.title
             subtitle.text = song.artist + " · " + Helper.formatDuration(song.durationMs)
-            ArtLoader.load(song.albumId, song.path, art)
+            ArtLoader.loadSong(song, art)
             itemView.setBackgroundResource(
                 if (playing) R.drawable.bg_song_selected else R.drawable.bg_song_normal
             )

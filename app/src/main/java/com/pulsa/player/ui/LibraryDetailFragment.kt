@@ -81,7 +81,7 @@ class LibraryDetailFragment : Fragment(), HighlightSync {
         } else {
             val count = arguments?.getInt(ARG_SONG_COUNT, 0) ?: 0
             headerSubtitle?.text = com.pulsa.player.core.Helper.trackCount(count, requireContext().resources)
-            headerArt?.setImageResource(R.drawable.ic_person)
+            headerArt?.let { ArtLoader.loadArtist(title, it) }
         }
     }
 

@@ -1177,6 +1177,17 @@ class MainVirgin(
         }
     }
 
+    private fun virgDownloadVideo() {
+        VoiceDownloadVideo.enqueueCurrent(activity.applicationContext) { outcome ->
+            val text = if (outcome.title.isBlank()) {
+                say(outcome.messageRes)
+            } else {
+                say(outcome.messageRes, outcome.title)
+            }
+            virginSpeak(text)
+        }
+    }
+
     /**
      * F4 · Limpeza por voz — "virgi, limpa o que tá ocupando espaço".
      *
@@ -1590,6 +1601,7 @@ class MainVirgin(
                 DjCommander.historyDayOffset(norm)
             )
             "download_episode" -> virgDownloadEpisode()
+            "download_video" -> virgDownloadVideo()
             "clean_space" -> virgCleanSpace()
 
 

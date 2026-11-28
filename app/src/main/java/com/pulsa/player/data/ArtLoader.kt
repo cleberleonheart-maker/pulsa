@@ -20,6 +20,9 @@ object ArtLoader {
     private val cache = object : LruCache<Long, Bitmap>(96 * 1024 * 1024) {
         override fun sizeOf(key: Long, value: Bitmap): Int = value.byteCount
     }
+    private val namedCache = object : LruCache<String, Bitmap>(32 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
 
     private fun artDir(context: Context): File =
         File(context.cacheDir, "art").apply { if (!exists()) mkdirs() }
@@ -246,6 +249,108 @@ object ArtLoader {
     /** Já existe capa em disco para este álbum? (o job de capas pula esses e economiza rede) */
     fun hasArt(context: Context, albumId: Long): Boolean =
         albumId > 0L && artFile(context, albumId).exists()
+
+    fun trackKey(songId: Long): String = "t$songId"
+
+    fun artistKey(name: String): String = "a" + name.trim().lowercase().hashCode()
+
+    private fun namedArtFile(context: Context, key: String): File =
+        File(artDir(context), "$key.jpg")
+
+    fun hasTrackArt(context: Context, songId: Long): Boolean =
+        namedArtFile(context, trackKey(songId)).exists()
+
+    fun hasArtistArt(context: Context, name: String): Boolean =
+        name.isNotBlank() && namedArtFile(context, artistKey(name)).exists()
+
+    fun putTrack(context: Context, songId: Long, bitmap: Bitmap): Boolean =
+        putNamed(context, trackKey(songId), bitmap)
+
+    fun putArtist(context: Context, name: String, bitmap: Bitmap): Boolean =
+        putNamed(context, artistKey(name), bitmap)
+
+    private fun putNamed(context: Context, key: String, bitmap: Bitmap): Boolean {
+        if (key.isBlank()) return false
+        val scaled = scaleDown(bitmap, 512)
+        val ok = runCatching {
+            val file = namedArtFile(context, key)
+            file.parentFile?.mkdirs()
+            file.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+        }.isSuccess
+        if (ok) namedCache.put(key, scaled)
+        return ok
+    }
+
+    fun decodeForSong(context: Context, song: Song): Bitmap? {
+        val file = namedArtFile(context, trackKey(song.id))
+        if (file.exists()) {
+            runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()?.let { return it }
+        }
+        return decode(context, song.albumId, song.path)
+    }
+
+    fun decodeArtist(context: Context, name: String): Bitmap? {
+        if (name.isBlank()) return null
+        val file = namedArtFile(context, artistKey(name))
+        return runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()
+    }
+
+    fun loadSong(song: Song, imageView: ImageView) {
+        val videoId = song.path.videoIdOrNull()
+        if (videoId != null) {
+            loadVideoFrame(videoId, imageView)
+            return
+        }
+        val key = trackKey(song.id)
+        namedCache.get(key)?.let { cached ->
+            imageView.setImageBitmap(cached)
+            imageView.clearColorFilter()
+            return
+        }
+        imageView.tag = key
+        val context = imageView.context.applicationContext
+        ThreadPool.post {
+            val bitmap = decodeForSong(context, song)
+            val fallback = if (bitmap == null) cache.get(song.albumId) else null
+            ThreadPool.onUi {
+                if (imageView.tag != key) return@onUi
+                if (bitmap != null) {
+                    namedCache.put(key, bitmap)
+                    imageView.setImageBitmap(bitmap)
+                    imageView.clearColorFilter()
+                } else if (fallback != null) {
+                    imageView.setImageBitmap(fallback)
+                    imageView.clearColorFilter()
+                } else {
+                    imageView.setImageResource(R.drawable.ic_music_note)
+                }
+            }
+        }
+    }
+
+    fun loadArtist(name: String, imageView: ImageView) {
+        val key = artistKey(name)
+        namedCache.get(key)?.let { cached ->
+            imageView.setImageBitmap(cached)
+            imageView.clearColorFilter()
+            return
+        }
+        imageView.tag = key
+        val context = imageView.context.applicationContext
+        ThreadPool.post {
+            val bitmap = decodeArtist(context, name)
+            ThreadPool.onUi {
+                if (imageView.tag != key) return@onUi
+                if (bitmap != null) {
+                    namedCache.put(key, bitmap)
+                    imageView.setImageBitmap(bitmap)
+                    imageView.clearColorFilter()
+                } else {
+                    imageView.setImageResource(R.drawable.ic_person)
+                }
+            }
+        }
+    }
 
     private fun saveToDisk(file: File, bitmap: Bitmap) {
         ThreadPool.post {

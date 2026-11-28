@@ -138,7 +138,7 @@ class SongListAdapter(
         fun bind(song: Song) {
             title.text = song.title
             subtitle.text = song.artist + " · " + Helper.formatDuration(song.durationMs)
-            ArtLoader.load(song.albumId, song.path, art)
+            ArtLoader.loadSong(song, art)
 
             val sel = selection
             val selecting = sel != null && sel.isActive

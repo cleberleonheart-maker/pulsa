@@ -3075,7 +3075,7 @@ class PlaybackService : MediaLibraryService() {
         // deixaria a capa de uma faixa antiga virar a notificação da nova.
         val key = QueueKey.encode(song) ?: return
         ThreadPool.post {
-            val bmp = ArtLoader.decode(applicationContext, song.albumId, song.path)
+            val bmp = ArtLoader.decodeForSong(applicationContext, song)
             ThreadPool.onUi {
                 if (bmp != null) {
                     largeIcon = bmp

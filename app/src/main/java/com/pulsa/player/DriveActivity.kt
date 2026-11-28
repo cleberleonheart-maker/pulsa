@@ -199,7 +199,7 @@ class DriveActivity : AppCompatActivity(), Playback.Listener {
         } else {
             titleView.text = now.title
             artistView.text = now.artist
-            ArtLoader.load(now.albumId, now.path, art)
+            ArtLoader.loadSong(now, art)
         }
     }
 }

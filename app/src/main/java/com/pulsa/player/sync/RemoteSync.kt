@@ -743,7 +743,7 @@ object RemoteSync {
     private fun encodeCover(ctx: Context, s: Song): String? {
         if (s.isRadio || s.isStream || s.isVideo || s.isPodcast) return null
         if (s.path.isBlank() || s.path.startsWith("http", ignoreCase = true)) return null
-        val art = ArtLoader.decode(ctx, s.albumId, s.path) ?: return null
+        val art = ArtLoader.decodeForSong(ctx, s) ?: return null
         val scale = COVER_PX.toFloat() / maxOf(art.width, art.height).coerceAtLeast(1)
         val w = (art.width * scale).toInt().coerceAtLeast(1)
         val h = (art.height * scale).toInt().coerceAtLeast(1)

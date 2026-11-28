@@ -794,6 +794,17 @@ class DjSession(
         }
     }
 
+    private fun voiceDownloadVideo() {
+        VoiceDownloadVideo.enqueueCurrent(activity.applicationContext) { outcome ->
+            val text = if (outcome.title.isBlank()) {
+                say(outcome.messageRes)
+            } else {
+                say(outcome.messageRes, outcome.title)
+            }
+            speak(text)
+        }
+    }
+
     /** F4 · Limpeza por voz — espelho do [MainVirgin.virgCleanSpace]. */
     private fun voiceCleanSpace() {
         val ctx = activity.applicationContext
@@ -1180,6 +1191,7 @@ class DjSession(
                 DjCommander.historyDayOffset(norm)
             )
             "download_episode" -> voiceDownloadEpisode()
+            "download_video" -> voiceDownloadVideo()
             "clean_space" -> voiceCleanSpace()
 
 

@@ -16,6 +16,7 @@
         android:background="@drawable/bg_circle">
 
         <ImageView
+            android:id="@+id/artist_art"
             android:layout_width="32dp"
             android:layout_height="32dp"
             android:layout_gravity="center"

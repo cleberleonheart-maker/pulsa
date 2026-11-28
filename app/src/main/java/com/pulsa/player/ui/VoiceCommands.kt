@@ -36,6 +36,8 @@ object VoiceCommands {
         R.string.dj_commands_bookmark to R.drawable.ic_bookmark,
         R.string.dj_commands_transcribe to R.drawable.ic_mic,
         R.string.dj_commands_pendrive to R.drawable.ic_download,
+        R.string.dj_commands_download_episode to R.drawable.ic_download,
+        R.string.dj_commands_download_video to R.drawable.ic_download,
         R.string.dj_commands_suggest to R.drawable.ic_play_circle,
         R.string.dj_commands_visualizer to R.drawable.ic_dj,
         R.string.dj_commands_identity to R.drawable.virgin_avatar,

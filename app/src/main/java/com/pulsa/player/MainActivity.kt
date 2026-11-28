@@ -818,7 +818,7 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
         }
         miniTitle.text = song.title
         miniArtist.text = song.artist
-        ArtLoader.load(song.albumId, song.path, miniArt)
+        ArtLoader.loadSong(song, miniArt)
         // O botão de girar só faz sentido no rádio: em música ele pularia faixa como um
         // "próxima" comum, que o swipe e o botão de fone já cobrem.
         miniRadioNext.visibility = if (song.isRadio) View.VISIBLE else View.GONE

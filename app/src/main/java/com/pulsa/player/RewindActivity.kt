@@ -281,7 +281,7 @@ class RewindActivity : AppCompatActivity() {
         art.scaleType = ImageView.ScaleType.CENTER_CROP
         art.background = ContextCompat.getDrawable(this, R.drawable.bg_album_art)
         if (song != null) {
-            ArtLoader.load(song.albumId, song.path, art)
+            ArtLoader.loadSong(song, art)
         } else {
             art.setImageResource(R.drawable.ic_music_note)
             art.setColorFilter(ContextCompat.getColor(this, R.color.ic_placeholder))

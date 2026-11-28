@@ -9,10 +9,14 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.42):
-→ DESEMPENHO
-• Mais threads para o trabalho em segundo plano: 8 para a aplicação e 12 para a rede.
-• A biblioteca e as listas deixam de esperar atrás da sincronização, letras e transferências.
+    <string name="changelog">Novidades desta versão (5.12.43):
+→ LEGENDAS
+• Tamanho e contraste ajustáveis no leitor de vídeo.
+• Idioma detetado pelo nome do ficheiro (pt/en/es) ao carregar legendas.
+→ VOZ
+• "Descarrega este vídeo / descarrega o filme" guarda a emissão para ver depois, sem duplicar a transferência.
+→ CAPAS
+• Procura de capas por faixa e por artista, escolhendo o resultado certo no iTunes.
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -254,6 +258,12 @@
     <string name="peertube_instance_saved">Instância guardada: %1$s</string>
     <string name="video_subtitle_downloading">A transferir as legendas…</string>
     <string name="video_subtitle_none">Esse vídeo não tem legendas carregadas</string>
+    <string name="video_subtitle_style">Estilo das legendas…</string>
+    <string name="video_subtitle_style_small">Pequena</string>
+    <string name="video_subtitle_style_medium">Média</string>
+    <string name="video_subtitle_style_large">Grande</string>
+    <string name="video_subtitle_style_contrast_on">Fundo escuro (ligar)</string>
+    <string name="video_subtitle_style_contrast_off">Fundo escuro (desligar)</string>
     <string name="logout_confirm">Deseja sair da conta? A Pulsa voltará ao ecrã de início de sessão.</string>
     <string name="account_id_label">ID da conta</string>
     <string name="radio_status_connecting">A ligar…</string>
@@ -279,6 +289,12 @@
     <string name="dj_voice_download_already">Esse episódio já está transferido: %1$s.</string>
     <string name="dj_voice_download_start">A transferir %1$s para ouvir no carro.</string>
     <string name="dj_voice_download_done">Pronto, transferi %1$s.</string>
+    <string name="dj_voice_download_video_none">Não há vídeo a tocar agora.</string>
+    <string name="dj_voice_download_video_already">Esse vídeo já está no telemóvel: %1$s.</string>
+    <string name="dj_voice_download_video_queued">Esse vídeo já está na fila: %1$s.</string>
+    <string name="dj_voice_download_video_start">A transferir %1$s para ver sem ligação.</string>
+    <string name="dj_voice_download_video_done">Pronto, transferi %1$s.</string>
+    <string name="dj_voice_download_video_fail">Não consegui transferir esse vídeo.</string>
     <string name="dj_voice_clean_none">Não há transferências para limpar.</string>
     <string name="dj_voice_clean_confirm">Tem %1$s de vídeos e %2$s de episódios transferidos. Quer que eu elimine?</string>
     <string name="dj_voice_clean_auto">Fiz uma limpeza no offline: eliminei %2$d transferências antigas e libertei %1$s de espaço.</string>
@@ -312,6 +328,8 @@
     <string name="dj_commands_scene">\"Virgin, toca para malhar / estudar / viajar / dirigir\" — rádio por cena com fila curada</string>
     <string name="dj_commands_video_open">\"Virgin, mostra o vídeo / volta para o filme\" — abre o ecrã do vídeo que está a tocar</string>
     <string name="dj_commands_video_back">\"Virgin, volta 30 segundos do filme / pausa o filme\" — mexe no vídeo sem tocar no ecrã</string>
+    <string name="dj_commands_download_episode">\"Virgin, descarrega este episódio\" — guarda o podcast para ouvir no carro</string>
+    <string name="dj_commands_download_video">\"Virgin, descarrega este vídeo / descarrega o filme\" — guarda o vídeo da emissão para ver depois</string>
     <string name="dj_commands_dedicate">\"Virgin, dedica esta para [nome] / dedica a próxima para [nome]\" — dedicatória falada</string>
     <string name="dj_scene_malhar">para malhar</string>
     <string name="dj_scene_estudar">para estudar</string>
@@ -348,7 +366,7 @@
     <string name="widget_pulsa_desc">Leitor Pulsa: tocar, pausar e trocar de faixa</string>
     <string name="update_uptodate">Já está na última versão!</string>
     <string name="audio_3d_subtitle">Roda o som à volta da cabeça, a sério (melhor com auscultadores)</string>
-    <string name="covers_download_hint">Procura no iTunes a arte dos álbuns sem capa e guarda no dispositivo</string>
+    <string name="covers_download_hint">Procura no iTunes a arte dos álbuns, faixas e artistas sem capa e guarda no dispositivo</string>
     <string name="covers_started">A procurar capas…</string>
 
     <string name="search">Pesquisar</string>
