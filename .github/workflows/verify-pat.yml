@@ -1,0 +1,25 @@
+name: Verifica PULSAWEB_TOKEN
+on:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout pulsaweb com PULSAWEB_TOKEN
+        uses: actions/checkout@v5
+        with:
+          repository: cleberleonheart-maker/pulsaweb
+          token: ${{ secrets.PULSAWEB_TOKEN }}
+          path: pulsaweb
+          fetch-depth: 0
+      - name: Verifica permissao de escrita
+        run: |
+          set -euo pipefail
+          git -C pulsaweb config user.name "CI Token Check"
+          git -C pulsaweb config user.email "ci-token-check@users.noreply.github.com"
+          git -C pulsaweb commit --allow-empty -m "verify: token check"
+          git -C pulsaweb push --dry-run origin HEAD:main
+      - name: Versao atual do site
+        run: cat pulsaweb/version
