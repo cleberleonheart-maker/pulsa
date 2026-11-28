@@ -33,12 +33,11 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.45):
-→ PULSA REWIND
-• O resumo conta só músicas: vídeos, podcasts, rádio e stream não ocupam o Top.
-• Gráfico por mês em ordem cronológica e barras na altura certa em qualquer densidade.
-• Filtro Sempre/30d/7d preservado ao girar; tocar o pódio abre a faixa certa mesmo com músicas sumidas.
-• "Tempo estimado" explica o cálculo e o Rewind ficou totalmente traduzido em português de Portugal.
+    <string name="changelog">Novidades desta versão (5.12.46):
+→ ESTABILIDADE E ATUALIZAÇÃO
+• A publicação automática só corre com versão nova e confere pacote, versão e assinatura do APK antes de subir.
+• O histórico do DJ cria a tabela de BPM também em aparelhos que atualizam de versões antigas.
+• Downloads em segundo plano entram em foreground antes de encerrar e o prefetch de podcasts acompanha o job correto.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>

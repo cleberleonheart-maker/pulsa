@@ -9,12 +9,11 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.45):
-→ PULSA REWIND
-• O resumo conta apenas música: vídeos, podcasts, rádio e stream já não ocupam o Top.
-• O gráfico por mês segue a ordem cronológica e as barras têm a altura certa em qualquer densidade.
-• O filtro Sempre/30d/7d mantém-se ao rodar e tocar o Top abre a faixa certa mesmo com músicas desaparecidas.
-• "Tempo estimado" explica o cálculo e o Rewind ficou totalmente traduzido em português de Portugal.
+    <string name="changelog">Novidades desta versão (5.12.46):
+→ ESTABILIDADE E ATUALIZAÇÃO
+• A publicação automática só corre com versão nova e valida pacote, versão e assinatura do APK antes de o enviar.
+• O histórico do DJ cria a tabela de BPM mesmo ao atualizar de versões antigas.
+• As transferências em segundo plano entram em primeiro plano antes de parar e o prefetch de podcasts acompanha o trabalho correto.
 </string>
 
     <string name="now_playing">A tocar agora</string>

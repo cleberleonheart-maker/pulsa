@@ -732,11 +732,6 @@ class DownloadService : Service() {
      */
     private fun ensureForeground() {
         val active = DownloadStore.list().filter { it.isActive() }
-        if (active.isEmpty() && !running.get()) {
-            // Nada em andamento e nunca chegamos a subir: só encerrar.
-            stopSelf()
-            return
-        }
         if (running.compareAndSet(false, true)) {
             startForeground(NOTIFICATION_ID, buildNotification(active), foregroundType())
         } else {

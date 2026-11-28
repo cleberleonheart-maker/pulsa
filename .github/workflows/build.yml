@@ -3,11 +3,21 @@ name: Build, Test and Publish
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
   pull_request:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - name: Set up JDK 17
@@ -78,6 +88,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
@@ -87,10 +98,15 @@ jobs:
         with:
           name: Pulsa-release-apk
           path: apk
-      - name: Extrai versao do build.gradle.kts
+      - name: Extrai e valida versao do build.gradle.kts
         run: |
+          set -euo pipefail
           CODE=$(sed -n 's/.*versionCode[[:space:]]*= *\([0-9]*\).*/\1/p' app/build.gradle.kts)
           NAME=$(sed -n 's/.*versionName[[:space:]]*= *"\([^"]*\)".*/\1/p' app/build.gradle.kts)
+          if ! [[ "$CODE" =~ ^[0-9]+$ ]] || ! [[ "$NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Versao invalida no build.gradle.kts: code='$CODE' name='$NAME'"
+            exit 1
+          fi
           echo "CODE=$CODE" >> "$GITHUB_ENV"
           echo "NAME=$NAME" >> "$GITHUB_ENV"
       - name: Checkout pulsaweb
@@ -99,38 +115,66 @@ jobs:
           repository: cleberleonheart-maker/pulsaweb
           token: ${{ secrets.PULSAWEB_TOKEN }}
           path: pulsaweb
-      - name: Publica APK e arquivo de versao
+      - name: Valida e publica versao nova
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_CERT_SHA256: ${{ secrets.RELEASE_CERT_SHA256 }}
         run: |
+          set -euo pipefail
           if [ ! -f apk/app-release.apk ]; then
             echo "::error::APK release assinado ausente: nada sera publicado. Configure os secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS e KEY_PASSWORD no repositorio."
             exit 1
           fi
-          cp apk/app-release.apk pulsaweb/Pulsa.apk
-          printf '%s|%s|https://cleberleonheart-maker.github.io/pulsaweb/Pulsa.apk' "$CODE" "$NAME" > pulsaweb/version
-          git -C pulsaweb config user.name "Pulsa CI"
-          git -C pulsaweb config user.email "pulsa-ci@users.noreply.github.com"
-          git -C pulsaweb add Pulsa.apk version
-          git -C pulsaweb commit --allow-empty -m "v$NAME (code $CODE): publicacao automatica via CI"
-          git -C pulsaweb fetch origin main
-          REMOTE_CODE=$(git -C pulsaweb show origin/main:version 2>/dev/null | cut -d'|' -f1)
-          if [ -n "$REMOTE_CODE" ] && [ "$REMOTE_CODE" -ge "$CODE" ]; then
-            echo "Pulsaweb ja tem v$REMOTE_CODE (>= $CODE); nada a publicar"
-          else
-            git -C pulsaweb pull --rebase origin main
-            git -C pulsaweb push origin main
+          AAPT=$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          BADGING=$("$AAPT" dump badging apk/app-release.apk)
+          grep -Fq "package: name='com.pulsa.player'" <<<"$BADGING" || {
+            echo "::error::APK com pacote inesperado; publicacao abortada"
+            exit 1
+          }
+          grep -Fq "versionCode='$CODE'" <<<"$BADGING" || {
+            echo "::error::versionCode do APK ($(grep -o "versionCode='[0-9]*'" <<<"$BADGING" | head -1)) divergente do build.gradle.kts ($CODE)"
+            exit 1
+          }
+          grep -Fq "versionName='$NAME'" <<<"$BADGING" || {
+            echo "::error::versionName do APK divergente do build.gradle.kts ($NAME)"
+            exit 1
+          }
+          if [ -n "${RELEASE_CERT_SHA256:-}" ]; then
+            APKSIGNER=$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+            CERT=$("$APKSIGNER" verify --print-certs apk/app-release.apk | sed -n 's/.*SHA-256 digest: //p' | head -1)
+            if [ "$CERT" != "$RELEASE_CERT_SHA256" ]; then
+              echo "::error::Certificado do APK nao confere com RELEASE_CERT_SHA256"
+              exit 1
+            fi
           fi
-      - name: Cria Release no GitHub (com o APK anexado)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
+          git -C pulsaweb fetch origin main
+          REMOTE_CODE=$(git -C pulsaweb show origin/main:version 2>/dev/null | cut -d'|' -f1 || true)
           TAG="v$NAME"
+          if [ -n "$REMOTE_CODE" ] && [ "$REMOTE_CODE" -ge "$CODE" ] && gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::v$NAME (code $CODE) ja publicada; nada a fazer"
+            exit 0
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG ja existe; reenviando o APK"
             gh release upload "$TAG" apk/app-release.apk --clobber
           else
             gh release create "$TAG" apk/app-release.apk \
               --title "Pulsa $NAME ($CODE)" \
               --notes "Publicacao automatica da versao $NAME (code $CODE)."
           fi
-          # Mantem a pagina /releases/latest apontando pra versao mais nova
           gh release edit "$TAG" --latest 2>/dev/null || true
+          if [ -z "$REMOTE_CODE" ] || [ "$CODE" -gt "$REMOTE_CODE" ]; then
+            cp apk/app-release.apk pulsaweb/Pulsa.apk
+            printf '%s|%s|https://cleberleonheart-maker.github.io/pulsaweb/Pulsa.apk' "$CODE" "$NAME" > pulsaweb/version
+            git -C pulsaweb config user.name "Pulsa CI"
+            git -C pulsaweb config user.email "pulsa-ci@users.noreply.github.com"
+            git -C pulsaweb add Pulsa.apk version
+            if git -C pulsaweb diff --cached --quiet; then
+              echo "::notice::pulsaweb ja tem exatamente esta versao"
+            else
+              git -C pulsaweb commit -m "v$NAME (code $CODE): publicacao automatica via CI"
+              git -C pulsaweb pull --rebase origin main
+              git -C pulsaweb push origin main
+            fi
+          else
+            echo "::notice::pulsaweb esta em $REMOTE_CODE (>= $CODE); release publicada sem rebaixar o site"
+          fi

@@ -8,6 +8,11 @@ import org.junit.Test
 class DjLearnTest {
 
     @Test
+    fun databaseVersion_includesSongBpmMigration() {
+        assertEquals(5, DjLearn.DATABASE_VERSION)
+    }
+
+    @Test
     fun skipProne_needs_at_least_three_skips() {
         assertFalse(DjLearn.skipProne(skips = 2, plays = 0))
         assertTrue(DjLearn.skipProne(skips = 3, plays = 0))

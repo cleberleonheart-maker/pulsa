@@ -30,12 +30,11 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.45):
-→ PULSA REWIND
-• The summary now counts music only: videos, podcasts, radio and streams no longer take Top spots.
-• Monthly chart follows real chronological order and bars use the right height at any density.
-• The All/30d/7d filter survives rotation and playing the Top opens the right track even if songs are missing.
-• "Estimated time" explains the math and Rewind is fully translated into European Portuguese.
+    <string name="changelog">What is new (5.12.46):
+→ STABILITY &amp; UPDATES
+• Automatic publishing now requires a new version and checks the APK package, version and signature before uploading.
+• DJ history creates the BPM table on upgrades from older versions too.
+• Background downloads enter foreground before stopping and podcast prefetch follows the actual job.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>

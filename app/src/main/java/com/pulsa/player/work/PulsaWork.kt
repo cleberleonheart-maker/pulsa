@@ -63,6 +63,12 @@ object PulsaWork {
         .setRequiredNetworkType(NetworkType.CONNECTED)
         .build()
 
+    private val TERMINAL_STATES = setOf(
+        WorkInfo.State.SUCCEEDED,
+        WorkInfo.State.FAILED,
+        WorkInfo.State.CANCELLED
+    )
+
     /**
      * Agenda o trabalho de fundo. Idempotente de propósito: [PulsaApp] chama isto a cada
      * arranque do app, e `KEEP` deixa o agendamento existente continuar onde está em vez de
@@ -136,10 +142,14 @@ object PulsaWork {
             )
             .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.SECONDS)
             .build()
+        val uniqueName = "$DOWNLOAD/$name"
         return runCatching {
-            WorkManager.getInstance(context)
-                .enqueueUniqueWork("$DOWNLOAD/$name", ExistingWorkPolicy.KEEP, request)
-            request.id
+            val wm = WorkManager.getInstance(context)
+            wm.enqueueUniqueWork(uniqueName, ExistingWorkPolicy.KEEP, request)
+            val infos = runCatching {
+                wm.getWorkInfosForUniqueWork(uniqueName).get(5, TimeUnit.SECONDS)
+            }.getOrNull()
+            infos?.firstOrNull { it.state !in TERMINAL_STATES }?.id ?: request.id
         }.getOrNull()
     }
 

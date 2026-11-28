@@ -8,6 +8,8 @@ import org.json.JSONObject
 
 object DjLearn {
 
+    const val DATABASE_VERSION = 5
+
     private val helpers = HashMap<String, Learner>()
 
     /** Marcado em toda mutação local; limpo após push bem-sucedido para a nuvem. */
@@ -53,7 +55,7 @@ object DjLearn {
     )
 
     class Learner(context: Context) :
-        SQLiteOpenHelper(context.applicationContext, "dj_learn.db", null, 4) {
+        SQLiteOpenHelper(context.applicationContext, "dj_learn.db", null, DATABASE_VERSION) {
 
         private fun createStats(db: SQLiteDatabase) {
             db.execSQL(
