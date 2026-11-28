@@ -30,11 +30,11 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.46):
-→ ESTABILIDAD Y ACTUALIZACIÓN
-• La publicación automática exige una versión nueva y valida paquete, versión y firma del APK antes de subirlo.
-• El historial del DJ crea la tabla de BPM también al actualizar desde versiones antiguas.
-• Las descargas en segundo plano entran en primer plano antes de detenerse y el prefetch de pódcasts sigue el trabajo correcto.
+    <string name="changelog">Novedades de esta versión (5.12.47):
+→ PERFIL MÁS CONSISTENTE
+• La copia y restauración incluyen el apodo y la foto del perfil, con un informe más claro.
+• Las estadísticas del Perfil salen del hilo principal y Rewind/Ajustes conservan la posición al girar.
+• El aviso de caché deja claro que las carátulas se conservan y los controles del Perfil son más accesibles.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -276,7 +276,7 @@
     <string name="download_hint">Descarga canciones y vídeos mediante el enlace directo del archivo (mp3, flac, ogg, m4a, wav, mp4, webm). Los vídeos van a la carpeta Películas y aparecen en la pestaña Vídeos.</string>
     <string name="cache_title">Limpiar caché</string>
     <string name="cache_size">Tamaño del caché: %1$s</string>
-    <string name="cache_confirm">¿Limpiar el caché de Pulsa? Se eliminarán archivos temporales y carátulas.</string>
+    <string name="cache_confirm">¿Limpiar el caché de Pulsa? Se eliminarán archivos temporales; las carátulas guardadas se conservarán.</string>
     <string name="cache_cleared">Caché limpiado (%1$s)</string>
 
     <string name="edit_song">Editar canción</string>
@@ -587,6 +587,7 @@
     <string name="video_subtitle_time_found">%1$s — %2$s</string>
     <string name="video_subtitle_time_none">No hay texto de subtítulos a esa hora.</string>
     <string name="video_subtitle_as_lyrics">Ver subtítulos como letra</string>
+    <string name="back">Volver</string>
     <string name="close">Cerrar</string>
     <string name="more">Más opciones</string>
     <string name="profile_title">Perfil</string>
@@ -1080,6 +1081,7 @@
     <string name="restore_n_playlists">%1$d listas</string>
     <string name="restore_n_songs">%1$d canciones en las listas</string>
     <string name="restore_n_favorites">%1$d favoritas</string>
+    <string name="restore_n_profile">Apodo y foto del perfil</string>
     <string name="restore_n_meta">%1$d nombres corregidos</string>
     <string name="restore_n_bookmarks">%1$d marcadores de podcast</string>
     <string name="restore_n_bookmarks_missing">%1$d marcadores de podcast no volvieron: el episodio no está en este dispositivo</string>

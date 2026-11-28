@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -34,6 +35,7 @@ class RewindActivity : AppCompatActivity() {
     private lateinit var container: LinearLayout
     private var days = Int.MAX_VALUE
     private var loadSeq = 0
+    private var pendingScroll = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(Settings.accentStyle(this))
@@ -41,6 +43,7 @@ class RewindActivity : AppCompatActivity() {
         setContentView(R.layout.activity_rewind)
         AnimatedBackground.apply(this)
         days = savedInstanceState?.getInt(KEY_DAYS) ?: Int.MAX_VALUE
+        pendingScroll = savedInstanceState?.getInt(KEY_SCROLL, 0) ?: 0
 
         findViewById<View>(R.id.btn_rw_back).setOnClickListener { finish() }
 
@@ -59,6 +62,7 @@ class RewindActivity : AppCompatActivity() {
         findViewById<View>(id).apply {
             setOnClickListener {
                 days = d
+                pendingScroll = 0
                 styleTabs()
                 load(d)
             }
@@ -118,6 +122,7 @@ class RewindActivity : AppCompatActivity() {
             empty.textSize = 14f
             empty.text = getString(R.string.rw_empty)
             container.addView(empty)
+            restoreScroll()
             return
         }
 
@@ -187,6 +192,14 @@ class RewindActivity : AppCompatActivity() {
         ))
         container.addView(factCard(getString(R.string.rw_fact_night), owl,
             getString(R.string.rw_night_owl)))
+        restoreScroll()
+    }
+
+    private fun restoreScroll() {
+        if (pendingScroll <= 0) return
+        val target = pendingScroll
+        pendingScroll = 0
+        findViewById<ScrollView>(R.id.rewind_scroll).post { scrollY = target }
     }
 
     private fun Int.toLocal(): String = String.format(Locale.getDefault(), "%,d", this)
@@ -342,6 +355,7 @@ class RewindActivity : AppCompatActivity() {
             val byId = all.associateBy { it.id }
             val queue = DjLearn.rewindQueue(top, byId.keys)
             ThreadPool.onUi {
+                if (isFinishing || isDestroyed) return@onUi
                 if (queue.isNotEmpty()) {
                     val startIndex = DjLearn.rewindQueueIndex(top, queue, index)
                     Playback.start(queue.mapNotNull { byId[it.first] }, startIndex)
@@ -469,6 +483,7 @@ class RewindActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt(KEY_DAYS, days)
+        outState.putInt(KEY_SCROLL, findViewById<ScrollView>(R.id.rewind_scroll).scrollY)
         super.onSaveInstanceState(outState)
     }
 
@@ -476,5 +491,6 @@ class RewindActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_DAYS = "rw_days"
+        const val KEY_SCROLL = "rw_scroll"
     }
 }

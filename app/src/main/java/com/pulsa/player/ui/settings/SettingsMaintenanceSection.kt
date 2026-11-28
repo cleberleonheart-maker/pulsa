@@ -1,5 +1,6 @@
 package com.pulsa.player.ui.settings
 
+import android.app.Activity
 import android.content.Intent
 import android.widget.TextView
 import android.widget.Toast
@@ -32,11 +33,11 @@ internal fun SettingsActivity.confirmLogout() {
         .show()
 }
 
-internal fun SettingsActivity.updateCacheLabel(view: TextView?) {
+internal fun Activity.updateCacheLabel(view: TextView?) {
     view?.text = getString(R.string.cache_size, Helper.formatBytes(Settings.cacheSize(this)))
 }
 
-internal fun SettingsActivity.clearCache(valueView: TextView?) {
+internal fun Activity.clearCache(valueView: TextView?) {
     val size = Settings.cacheSize(this)
     MaterialAlertDialogBuilder(this)
         .setTitle(R.string.cache_title)

@@ -2,8 +2,10 @@ package com.pulsa.player.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.json.JSONObject
 import java.io.File
 
 /**
@@ -77,6 +79,33 @@ class BackupRulesTest {
         // de secrets, voltam a ir em texto puro para o backup do Google.
         assertTrue(Settings.secretKeys.contains("rec_token"))
         assertTrue(Settings.secretKeys.contains("kids_pin"))
+    }
+
+    @Test
+    fun backupDoPerfilLevaApelidoEFoto() {
+        val root = JSONObject().put(
+            "profile",
+            Profile.exportBackup("  Ana  ", "Zm9v")
+        )
+        val data = Profile.importBackup(root)!!
+        assertEquals("Ana", data.nick)
+        assertEquals("Zm9v", data.photoB64)
+    }
+
+    @Test
+    fun backupDoPerfilAceitaBackupsAntigosSemOBlock() {
+        assertNull(Profile.importBackup(JSONObject().put("app", "pulsa")))
+    }
+
+    @Test
+    fun backupDoPerfilIgnoraFotoVazia() {
+        val root = JSONObject().put(
+            "profile",
+            JSONObject().put("nick", "Bia").put("photo_b64", "  ")
+        )
+        val data = Profile.importBackup(root)!!
+        assertEquals("Bia", data.nick)
+        assertNull(data.photoB64)
     }
 
     private fun ocorrencias(texto: String, agulha: String): Int {

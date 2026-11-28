@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,9 +24,11 @@ import com.pulsa.player.ui.AnimatedBackground
 import com.pulsa.player.ui.VoiceDiagnostics
 import com.pulsa.player.core.Changelog
 import com.pulsa.player.dj.DjLearn
-import com.pulsa.player.core.Helper
 import com.pulsa.player.core.Profile
 import com.pulsa.player.core.Settings
+import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.ui.settings.clearCache
+import com.pulsa.player.ui.settings.updateCacheLabel
 
 class PerfilActivity : AppCompatActivity() {
 
@@ -109,6 +112,10 @@ class PerfilActivity : AppCompatActivity() {
         setupAccentSwatches()
         findAccentValue().text = getString(Settings.accentLabelRes(Settings.accent(this)))
 
+        findViewById<ScrollView>(R.id.perfil_scroll).post {
+            scrollY = savedInstanceState?.getInt(KEY_SCROLL, 0) ?: 0
+        }
+
         com.pulsa.player.util.TvFocus.applyTo(findViewById(android.R.id.content))
     }
 
@@ -125,6 +132,11 @@ class PerfilActivity : AppCompatActivity() {
     override fun onPause() {
         saveNick(findViewById(R.id.profile_nick))
         super.onPause()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(KEY_SCROLL, findViewById<ScrollView>(R.id.perfil_scroll).scrollY)
+        super.onSaveInstanceState(outState)
     }
 
     private fun saveNick(input: EditText) {
@@ -227,26 +239,30 @@ class PerfilActivity : AppCompatActivity() {
         (value * resources.displayMetrics.density).toInt()
 
     private fun showStats() {
-        val songsById = Library.allSongs(this).associateBy { it.id }
-        val top = DjLearn.topSongs(this, 30, 10)
-        val total = DjLearn.topSongs(this, 30, 10000).sumOf { it.second }
-        val lines = if (top.isEmpty()) {
-            listOf(getString(R.string.stats_empty))
-        } else {
-            top.mapNotNull { (id, count) ->
-                val song = songsById[id] ?: return@mapNotNull null
-                getString(
-                    R.string.stats_item,
-                    "${song.title} · ${song.artist}",
-                    count
-                )
+        ThreadPool.post {
+            val now = System.currentTimeMillis() / 1000L
+            val summary = DjLearn.rangeSummary(this, now - 30L * 24 * 60 * 60, now, 10)
+            val songsById = Library.allSongs(this).associateBy { it.id }
+            val lines = if (summary.top.isEmpty()) {
+                listOf(getString(R.string.stats_empty))
+            } else {
+                summary.top.mapNotNull { (id, count) ->
+                    val song = songsById[id] ?: return@mapNotNull null
+                    getString(R.string.stats_item, "${song.title} · ${song.artist}", count)
+                }
+            }
+            ThreadPool.onUi {
+                if (isFinishing || isDestroyed) return@onUi
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(
+                        getString(R.string.stats_title) + "  ·  " +
+                            getString(R.string.stats_recent, summary.plays)
+                    )
+                    .setMessage(lines.joinToString("\n"))
+                    .setNegativeButton(R.string.close, null)
+                    .show()
             }
         }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.stats_title) + "  ·  " + getString(R.string.stats_recent, total))
-            .setMessage(lines.joinToString("\n"))
-            .setNegativeButton(R.string.close, null)
-            .show()
     }
 
     private fun showVoiceDiagnostics() {
@@ -326,26 +342,7 @@ class PerfilActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateCacheLabel(view: TextView) {
-        view.text = getString(R.string.cache_size, Helper.formatBytes(Settings.cacheSize(this)))
-    }
-
-    private fun clearCache(valueView: TextView) {
-        val size = Settings.cacheSize(this)
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.cache_title)
-            .setMessage(getString(R.string.cache_confirm, Helper.formatBytes(size)))
-            .setPositiveButton(R.string.delete) { d, _ ->
-                d.dismiss()
-                val freed = Settings.clearCache(this)
-                Toast.makeText(
-                    this,
-                    getString(R.string.cache_cleared, Helper.formatBytes(freed)),
-                    Toast.LENGTH_SHORT
-                ).show()
-                updateCacheLabel(valueView)
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+    private companion object {
+        const val KEY_SCROLL = "perfil_scroll"
     }
 }

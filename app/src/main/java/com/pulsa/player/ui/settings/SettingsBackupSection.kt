@@ -3,6 +3,7 @@ package com.pulsa.player.ui.settings
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.R
 import com.pulsa.player.SettingsActivity
+import com.pulsa.player.core.Profile
 import com.pulsa.player.core.Settings
 import com.pulsa.player.data.PlaylistBackup
 import com.pulsa.player.data.PlaylistDb
@@ -33,10 +34,17 @@ internal fun SettingsActivity.buildBackup(): String {
     }
     return JSONObject().apply {
         put("app", "pulsa")
-        // 3 = acrescenta os marcadores de podcast ao bloco de biblioteca. Um
-        // `pulsa-backup.json` da v1 continua restaurando normalmente: o `applyRestore`
-        // lê o bloco novo com `optJSONObject`, que devolve `null` quando ele não existe.
-        put("backupVersion", 3)
+        // 4 = acrescenta apelido/foto ao bloco `profile`; 3 já tinha marcadores de podcast.
+        // Backups antigos continuam restaurando: o `applyRestore` lê cada bloco com
+        // `optJSONObject` e ignora o que não existe.
+        put("backupVersion", 4)
+        put(
+            "profile",
+            Profile.exportBackup(
+                Profile.nick(applicationContext),
+                Profile.photoBase64(applicationContext)
+            )
+        )
         put("learn", learn)
         put("memoryFacts", memoryFacts)
         put("eq", eq)
@@ -54,7 +62,8 @@ internal fun SettingsActivity.buildBackup(): String {
  */
 internal data class RestoreOutcome(
     val settingsChanged: Boolean,
-    val report: PlaylistBackup.Report
+    val report: PlaylistBackup.Report,
+    val profileChanged: Boolean = false
 )
 
 internal fun SettingsActivity.applyRestore(text: String): RestoreOutcome {
@@ -64,6 +73,11 @@ internal fun SettingsActivity.applyRestore(text: String): RestoreOutcome {
         return RestoreOutcome(false, PlaylistBackup.Report())
     }
     var changed = false
+    var profileChanged = false
+    Profile.importBackup(root)?.let { backup ->
+        Profile.applyBackup(applicationContext, backup)
+        profileChanged = true
+    }
     root.optJSONObject("learn")?.let {
         changed = DjLearn.mergeRemote(applicationContext, it) || changed
     }
@@ -96,7 +110,11 @@ internal fun SettingsActivity.applyRestore(text: String): RestoreOutcome {
         PlaylistDb.get(applicationContext),
         root.optJSONObject("library")
     )
-    return RestoreOutcome(settingsChanged = changed, report = report)
+    return RestoreOutcome(
+        settingsChanged = changed,
+        report = report,
+        profileChanged = profileChanged
+    )
 }
 
 /**
@@ -108,7 +126,10 @@ internal fun SettingsActivity.applyRestore(text: String): RestoreOutcome {
  * novo precisa saber a diferença entre "minha playlist veio pela metade" e "o backup está
  * estragado" — e essa diferença está no diálogo, não num toast que some em dois segundos.
  */
-internal fun SettingsActivity.showRestoreReport(report: PlaylistBackup.Report) {
+internal fun SettingsActivity.showRestoreReport(
+    report: PlaylistBackup.Report,
+    profileChanged: Boolean = false
+) {
     val title: Int
     val body: String
     if (report.mediaPermissionMissing) {
@@ -116,13 +137,14 @@ internal fun SettingsActivity.showRestoreReport(report: PlaylistBackup.Report) {
         // Os marcadores de podcast não dependem da permissão de mídia: podem ter voltado
         // mesmo com a biblioteca bloqueada, e o diálogo precisa dizer isso.
         body = getString(R.string.restore_needs_permission_body) +
-            restoreBookmarksSummary(report).let { if (it.isEmpty()) "" else "\n\n" + it }
-    } else if (!report.changed && report.missing == 0) {
+            restoreBookmarksSummary(report).let { if (it.isEmpty()) "" else "\n\n" + it } +
+            restoreProfileSummary(profileChanged).let { if (it.isEmpty()) "" else "\n\n" + it }
+    } else if (!report.changed && report.missing == 0 && !profileChanged) {
         title = R.string.restore_done
         body = getString(R.string.restore_empty)
     } else {
-        title = if (report.changed) R.string.restore_done else R.string.restore_failed
-        body = restoreSummary(report)
+        title = if (report.changed || profileChanged) R.string.restore_done else R.string.restore_failed
+        body = restoreSummary(report, profileChanged)
     }
 
     MaterialAlertDialogBuilder(this)
@@ -132,12 +154,16 @@ internal fun SettingsActivity.showRestoreReport(report: PlaylistBackup.Report) {
         .show()
 }
 
-internal fun SettingsActivity.restoreSummary(r: PlaylistBackup.Report): String {
+internal fun SettingsActivity.restoreSummary(
+    r: PlaylistBackup.Report,
+    profileChanged: Boolean = false
+): String {
     val sb = StringBuilder()
     if (r.playlists > 0) sb.append("• ").append(getString(R.string.restore_n_playlists, r.playlists)).append('\n')
     if (r.songs > 0) sb.append("• ").append(getString(R.string.restore_n_songs, r.songs)).append('\n')
     if (r.favorites > 0) sb.append("• ").append(getString(R.string.restore_n_favorites, r.favorites)).append('\n')
     if (r.metaOverrides > 0) sb.append("• ").append(getString(R.string.restore_n_meta, r.metaOverrides)).append('\n')
+    restoreProfileSummary(profileChanged).let { if (it.isNotEmpty()) sb.append(it).append('\n') }
     val bookmarks = restoreBookmarksSummary(r)
     if (bookmarks.isNotEmpty()) sb.append(bookmarks).append('\n')
     if (r.missing > 0) {
@@ -147,6 +173,9 @@ internal fun SettingsActivity.restoreSummary(r: PlaylistBackup.Report): String {
     }
     return sb.toString().trim()
 }
+
+internal fun SettingsActivity.restoreProfileSummary(profileChanged: Boolean): String =
+    if (profileChanged) "• ${getString(R.string.restore_n_profile)}" else ""
 
 /**
  * As linhas dos marcadores de podcast, e só delas.

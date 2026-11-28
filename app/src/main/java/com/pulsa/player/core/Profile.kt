@@ -4,11 +4,14 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
+import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
 object Profile {
     private const val FILE = "pulsa_profile"
     private const val MAX_DIM = 320
+
+    data class Backup(val nick: String?, val photoB64: String?)
 
     private fun prefs(context: Context) =
         DataStorePreferences.preferences(context, FILE)
@@ -36,11 +39,34 @@ object Profile {
     }
 
     fun getPhoto(context: Context): Bitmap? {
-        val b64 = prefs(context).getString("photo_b64", null) ?: return null
+        val b64 = photoBase64(context) ?: return null
         return runCatching {
             val bytes = Base64.decode(b64, Base64.NO_WRAP)
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
         }.getOrNull()
+    }
+
+    fun photoBase64(context: Context): String? =
+        prefs(context).getString("photo_b64", null)
+
+    fun exportBackup(nick: String, photoB64: String?): JSONObject =
+        JSONObject().put("nick", nick.trim()).apply {
+            if (!photoB64.isNullOrBlank()) put("photo_b64", photoB64)
+        }
+
+    fun importBackup(root: JSONObject): Backup? {
+        val block = root.optJSONObject("profile") ?: return null
+        val nick = if (block.has("nick")) block.optString("nick", "").trim() else null
+        val photo = block.optString("photo_b64", "").ifBlank { null }
+        if (nick == null && photo == null) return null
+        return Backup(nick, photo)
+    }
+
+    fun applyBackup(context: Context, backup: Backup) {
+        prefs(context).edit().apply {
+            backup.nick?.let { putString("nick", it) }
+            backup.photoB64?.let { putString("photo_b64", it) }
+        }.apply()
     }
 
     private fun scaleDown(source: Bitmap): Bitmap {

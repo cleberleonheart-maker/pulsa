@@ -32,13 +32,14 @@ internal class SettingsSectionNav(activity: SettingsActivity) {
 
     private var current = 0
     private var suppressScrollSync = false
+    private var restoring = false
 
     fun setup() {
         sections.forEach { tabs.addTab(tabs.newTab().setText(it.titleRes)) }
 
         tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
-                goTo(tab.position)
+                if (!restoring) goTo(tab.position)
             }
 
             override fun onTabUnselected(tab: TabLayout.Tab) = Unit
@@ -70,4 +71,19 @@ internal class SettingsSectionNav(activity: SettingsActivity) {
     }
 
     fun goBy(delta: Int) = goTo(current + delta)
+
+    fun snapshot(): Pair<Int, Int> = current to scroll.scrollY
+
+    fun restore(index: Int, scrollY: Int) {
+        val target = index.coerceIn(0, sections.size - 1)
+        current = target
+        scroll.post {
+            suppressScrollSync = true
+            restoring = true
+            scroll.scrollTo(0, scrollY)
+            if (tabs.selectedTabPosition != target) tabs.getTabAt(target)?.select()
+            restoring = false
+            scroll.postDelayed({ suppressScrollSync = false }, 100)
+        }
+    }
 }

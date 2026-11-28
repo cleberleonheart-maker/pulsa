@@ -30,11 +30,11 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.46):
-→ STABILITY &amp; UPDATES
-• Automatic publishing now requires a new version and checks the APK package, version and signature before uploading.
-• DJ history creates the BPM table on upgrades from older versions too.
-• Background downloads enter foreground before stopping and podcast prefetch follows the actual job.
+    <string name="changelog">What is new (5.12.47):
+→ MORE CONSISTENT PROFILE
+• Backup and restore now include the profile nickname and photo, with a clearer report.
+• Profile stats run off the main thread and Rewind/Settings keep their position after rotation.
+• The cache warning now says saved cover art is kept, and Profile controls are easier to use with assistive tools.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -276,7 +276,7 @@
     <string name="download_hint">Download songs and videos by direct file link (mp3, flac, ogg, m4a, wav, mp4, webm). Videos go to the Movies folder and appear in the Videos tab.</string>
     <string name="cache_title">Clear cache</string>
     <string name="cache_size">Cache size: %1$s</string>
-    <string name="cache_confirm">Clear Pulsa\'s cache? Temporary files and cover art will be deleted.</string>
+    <string name="cache_confirm">Clear Pulsa\'s cache? Temporary files will be deleted; saved cover art is kept.</string>
     <string name="cache_cleared">Cache cleared (%1$s)</string>
 
     <string name="edit_song">Edit song</string>
@@ -585,6 +585,7 @@
     <string name="video_subtitle_time_found">%1$s — %2$s</string>
     <string name="video_subtitle_time_none">No subtitle text at that time.</string>
     <string name="video_subtitle_as_lyrics">Show subtitles as lyrics</string>
+    <string name="back">Back</string>
     <string name="close">Close</string>
     <string name="more">More options</string>
     <string name="profile_title">Profile</string>
@@ -1078,6 +1079,7 @@
     <string name="restore_n_playlists">%1$d playlists</string>
     <string name="restore_n_songs">%1$d songs in the playlists</string>
     <string name="restore_n_favorites">%1$d favorites</string>
+    <string name="restore_n_profile">Profile nickname and photo</string>
     <string name="restore_n_meta">%1$d fixed names</string>
     <string name="restore_n_bookmarks">%1$d podcast bookmarks</string>
     <string name="restore_n_bookmarks_missing">%1$d podcast bookmarks did not come back: the episode is not on this device</string>

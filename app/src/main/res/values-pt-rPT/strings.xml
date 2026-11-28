@@ -9,11 +9,11 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.46):
-→ ESTABILIDADE E ATUALIZAÇÃO
-• A publicação automática só corre com versão nova e valida pacote, versão e assinatura do APK antes de o enviar.
-• O histórico do DJ cria a tabela de BPM mesmo ao atualizar de versões antigas.
-• As transferências em segundo plano entram em primeiro plano antes de parar e o prefetch de podcasts acompanha o trabalho correto.
+    <string name="changelog">Novidades desta versão (5.12.47):
+→ PERFIL MAIS CONSISTENTE
+• A cópia e a restauração incluem o apelido e a fotografia do perfil, com um relatório mais claro.
+• As estatísticas do Perfil saem da main thread e o Rewind/Ajustes mantêm a posição ao girar.
+• O aviso da cache deixa claro que as capas são mantidas e os controlos do Perfil ficam mais acessíveis.
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -208,7 +208,7 @@
     <string name="covers_failed">Não foi possível transferir as capas</string>
     <string name="ringtone_phone">Toque do telemóvel</string>
     <string name="quality_auto">Automático (por género)</string>
-    <string name="cache_confirm">Limpar a cache da Pulsa? Ficheiros temporários e capas serão eliminados.</string>
+    <string name="cache_confirm">Limpar a cache da Pulsa? Os ficheiros temporários serão eliminados; as capas guardadas são mantidas.</string>
 
     <string name="delete_song">Eliminar música</string>
     <string name="delete_song_confirm">Eliminar \"%1$s\" do dispositivo? Esta ação não pode ser desfeita.</string>
@@ -394,6 +394,8 @@
     <string name="restore_n_playlists">%1$d playlists</string>
     <string name="restore_n_songs">%1$d músicas nas playlists</string>
     <string name="restore_n_favorites">%1$d favoritas</string>
+    <string name="back">Voltar</string>
+    <string name="restore_n_profile">Apelido e fotografia do perfil</string>
     <string name="restore_n_meta">%1$d nomes corrigidos</string>
     <string name="restore_n_bookmarks">%1$d marcadores de podcast</string>
     <string name="restore_n_bookmarks_missing">%1$d marcadores de podcast não voltaram: o episódio não está neste aparelho</string>

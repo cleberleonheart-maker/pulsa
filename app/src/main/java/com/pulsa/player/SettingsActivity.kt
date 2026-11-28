@@ -80,7 +80,7 @@ class SettingsActivity : AppCompatActivity() {
                 }.getOrNull() ?: return@post
                 ThreadPool.onUi {
                     if (applied.settingsChanged) Playback.refreshFx()
-                    showRestoreReport(applied.report)
+                    showRestoreReport(applied.report, applied.profileChanged)
                 }
             }
         }
@@ -129,6 +129,22 @@ class SettingsActivity : AppCompatActivity() {
         sectionNav = SettingsSectionNav(this).also { it.setup() }
 
         com.pulsa.player.util.TvFocus.applyTo(findViewById(android.R.id.content))
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        sectionNav?.restore(
+            savedInstanceState.getInt(KEY_SECTION, 0),
+            savedInstanceState.getInt(KEY_SCROLL, 0)
+        )
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        sectionNav?.snapshot()?.let { (section, scroll) ->
+            outState.putInt(KEY_SECTION, section)
+            outState.putInt(KEY_SCROLL, scroll)
+        }
+        super.onSaveInstanceState(outState)
     }
 
     /**
@@ -216,5 +232,7 @@ class SettingsActivity : AppCompatActivity() {
 
     internal companion object {
         const val TAG = "PulsaSettings"
+        const val KEY_SECTION = "settings_section"
+        const val KEY_SCROLL = "settings_scroll"
     }
 }
