@@ -1148,5 +1148,5 @@
     <string name="ime_choose_keyboard">Choose keyboard</string>
     <string name="dj_commands_mood_wild">"Virgin, get hyped / pump it up / boost it" — high energy mix</string>
     <string name="dj_commands_relax">"Virgin, relax / calm down" — calm queue, not sleep</string>
-    <string name="v_rec_offline">AI is off; I'll pick from your library.</string>
+    <string name="v_rec_offline">AI is off; I\'ll pick from your library.</string>
 </resources>
