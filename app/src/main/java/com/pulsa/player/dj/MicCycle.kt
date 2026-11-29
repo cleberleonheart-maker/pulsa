@@ -11,8 +11,10 @@ package com.pulsa.player.dj
  */
 class MicCycle(
     private val mode: MicMode,
-    private val backoff: MicBackoff
+    private val backoff: MicBackoff,
+    private val maxFollowUps: Int = 0
 ) {
+    private var followUpsLeft = maxFollowUps.coerceAtLeast(0)
     /**
      * Quanto esperar antes de reabrir o microfone, ou `null` para nunca mais abrir.
      *
@@ -24,10 +26,18 @@ class MicCycle(
         // laço é para ouvir a conversa, nao para procurar uma palavra.
         MicMode.CONTINUOUS -> if (heard) 0L else backoff.next()
 
-        // Escuta por pedido (maos-livres e Virgin): uma janela, acabou, fecha. Nao reabre
+        // Escuta por pedido (Virgin na tela): uma janela, acabou, fecha. Nao reabre
         // por conta propria em nenhum caso — se reabrisse, era o "pisca sem parar" que o
         // usuario reclamou tres vezes.
         MicMode.ONE_SHOT -> null
+
+        MicMode.FOLLOW_UP ->
+            if (heard && followUpsLeft > 0) {
+                followUpsLeft--
+                0L
+            } else {
+                null
+            }
     }
 
     /** Alguem realmente falou: a proxima espera volta ao comeco. */

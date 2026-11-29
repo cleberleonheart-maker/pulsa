@@ -31,18 +31,22 @@ enum class MicMode {
 
     /**
      * Uma unica janela de escuta, pelo tempo que o chamador passa em `start()`, e depois
-     * fecha sozinha. Nao reabre em hipotese alguma. E o caso do botao "Ouvir" da notificacao
-     * de maos-livres e da escuta da Virgin na tela — o indicador de microfone so acende
+     * fecha sozinha. Nao reabre em hipotese alguma. E o caso da escuta da Virgin na tela —
+     * o indicador de microfone so acende
      * quando o usuario pediu, e apaga quando a janela acaba.
      */
-    ONE_SHOT
+    ONE_SHOT,
+
+    FOLLOW_UP
 }
 
 class DjCommandListener(
     context: Context,
     private val mode: MicMode = MicMode.CONTINUOUS,
     private val onResult: (text: String) -> Unit,
-    private val onClosed: ((expired: Boolean) -> Unit)? = null
+    private val onClosed: ((expired: Boolean) -> Unit)? = null,
+    private val followUpReady: (() -> Boolean)? = null,
+    private val onFollowUpOpen: (() -> Unit)? = null
 ) {
     private val appContext = context.applicationContext
 
@@ -74,8 +78,15 @@ class DjCommandListener(
     private val mainHandler = Handler(Looper.getMainLooper())
     private var lastStartMs = 0L
     private val minGapMs = 3000L
-    private val cycle = MicCycle(mode, MicBackoff(FIRST_RETRY_MS, MAX_RETRY_MS))
+    private val cycle = MicCycle(
+        mode,
+        MicBackoff(FIRST_RETRY_MS, MAX_RETRY_MS),
+        if (mode == MicMode.FOLLOW_UP) MAX_FOLLOW_UPS else 0
+    )
     private val retryRunnable = Runnable { restart() }
+    private val followUpRunnable = Runnable { tryFollowUp() }
+    private var activeWindowMs = 0L
+    private var followUpStartedMs = 0L
 
     /**
      * A janela de [ONE_SHOT] acabou, e não a escuta: parou porque alguém chamou [stop]
@@ -179,12 +190,40 @@ class DjCommandListener(
     private fun scheduleNext(heard: Boolean) {
         if (!listening) return
         mainHandler.removeCallbacks(retryRunnable)
+        mainHandler.removeCallbacks(followUpRunnable)
         val wait = cycle.waitBeforeReopen(heard)
         if (wait == null) {
             stop()
             return
         }
-        if (wait <= 0L) restart() else mainHandler.postDelayed(retryRunnable, wait)
+        if (mode == MicMode.FOLLOW_UP) {
+            followUpStartedMs = SystemClock.elapsedRealtime()
+            mainHandler.removeCallbacks(windowRunnable)
+            mainHandler.postDelayed(followUpRunnable, FOLLOW_UP_DELAY_MS)
+        } else if (wait <= 0L) {
+            restart()
+        } else {
+            mainHandler.postDelayed(retryRunnable, wait)
+        }
+    }
+
+    private fun tryFollowUp() {
+        if (!listening) return
+        if (followUpReady?.invoke() == false) {
+            if (SystemClock.elapsedRealtime() - followUpStartedMs >= MAX_FOLLOW_UP_WAIT_MS) {
+                stop()
+            } else {
+                mainHandler.postDelayed(followUpRunnable, FOLLOW_UP_POLL_MS)
+            }
+            return
+        }
+        onFollowUpOpen?.invoke()
+        windowExpired = false
+        if (windowed) {
+            mainHandler.removeCallbacks(windowRunnable)
+            mainHandler.postDelayed(windowRunnable, activeWindowMs)
+        }
+        restart()
     }
 
     /**
@@ -201,6 +240,7 @@ class DjCommandListener(
         listening = true
         cycle.reset()
         windowRetryMs = 500L
+        activeWindowMs = windowMs
         windowed = windowMs > 0L
         // Cada janela nasce sem expiração: se a anterior expirou com `wasListening` já
         // falso, `runClosed` não rodou e o `true` sobraria para a janela seguinte, que
@@ -218,6 +258,7 @@ class DjCommandListener(
         listening = false
         cycle.reset()
         mainHandler.removeCallbacks(retryRunnable)
+        mainHandler.removeCallbacks(followUpRunnable)
         mainHandler.removeCallbacks(windowRunnable)
         runCatching { recognizer?.cancel() }
         if (wasListening) runClosed()
@@ -227,6 +268,7 @@ class DjCommandListener(
         val wasListening = listening
         listening = false
         mainHandler.removeCallbacks(retryRunnable)
+        mainHandler.removeCallbacks(followUpRunnable)
         mainHandler.removeCallbacks(windowRunnable)
         runCatching { recognizer?.cancel() }
         runCatching { recognizer?.destroy() }
@@ -276,5 +318,10 @@ class DjCommandListener(
 
         /** Teto do backoff do retry dentro de uma janela de escuta por pedido. */
         private const val MAX_WINDOW_RETRY_MS = 3000L
+
+        private const val MAX_FOLLOW_UPS = 2
+        private const val FOLLOW_UP_DELAY_MS = 2200L
+        private const val FOLLOW_UP_POLL_MS = 400L
+        private const val MAX_FOLLOW_UP_WAIT_MS = 10000L
     }
 }

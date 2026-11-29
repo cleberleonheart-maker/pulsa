@@ -33,11 +33,10 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.50):
-→ BOMBAR, RELAXAR, RECOMENDAR E RÁDIO VIRGIN FM
-• "Relaxar" agora monta uma seleção calma sem ativar o modo sono; "dormir" continua disponível.
-• "Bombar" aceita mais sinônimos, e as recomendações da IA entram na fila e tocam.
-• Rádio Virgin FM anuncia a hora mesmo quando o aviso cai um minuto depois; ajuda de voz e textos em português ampliados.
+    <string name="changelog">Novidades desta versão (5.12.51):
+→ MÃOS-LIVRES EM SEQUÊNCIA
+• Depois de um comando reconhecido, o microfone reabre por até duas janelas curtas para você falar de novo sem tocar em "Ouvir".
+• A janela só reabre quando a Virgin termina de responder; silêncio ou o limite encerra a escuta.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>

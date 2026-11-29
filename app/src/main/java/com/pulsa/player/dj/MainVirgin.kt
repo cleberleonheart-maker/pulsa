@@ -294,6 +294,11 @@ class MainVirgin(
         ThreadPool.onUi { resolveHandsFreeCommand(text) }
     }
 
+    fun canHandsFreeFollowUp(): Boolean =
+        !virginOn && !activity.isFinishing && !activity.isDestroyed &&
+            virginVoice?.isSpeaking != true &&
+            SystemClock.elapsedRealtime() - virginLastSpeechEndMs >= 1500L
+
     private fun resolveHandsFreeCommand(text: String) {
         if (activity.isFinishing || activity.isDestroyed) {
             Hotword.stopIfRunning(activity.applicationContext)

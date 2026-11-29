@@ -14,6 +14,9 @@ class MicCycleTest {
 
     private fun cycle(mode: MicMode) = MicCycle(mode, MicBackoff(2000L, 15000L))
 
+    private fun followUp(max: Int = 2) =
+        MicCycle(MicMode.FOLLOW_UP, MicBackoff(2000L, 15000L), max)
+
     @Test
     fun `botao de microfone reabre na hora depois de ouvir`() {
         val c = cycle(MicMode.CONTINUOUS)
@@ -60,5 +63,36 @@ class MicCycleTest {
         }
         // Era aqui que morava o bug: o laço abria o microfone sem parar e o ponto laranja
         // ficava aceso enquanto a maos-livres estivesse ligada.
+    }
+
+    @Test
+    fun `maos-livres reabre ate o limite depois de comandos`() {
+        val c = followUp(2)
+        assertEquals(0L, c.waitBeforeReopen(heard = true))
+        assertEquals(0L, c.waitBeforeReopen(heard = true))
+        assertEquals(null, c.waitBeforeReopen(heard = true))
+    }
+
+    @Test
+    fun `maos-livres nao reabre depois de silencio`() {
+        val c = followUp(2)
+        assertEquals(null, c.waitBeforeReopen(heard = false))
+        assertEquals(0L, c.waitBeforeReopen(heard = true))
+        assertEquals(null, c.waitBeforeReopen(heard = false))
+    }
+
+    @Test
+    fun `reset da espera nao devolve o orcamento de janelas`() {
+        val c = followUp(1)
+        assertEquals(0L, c.waitBeforeReopen(heard = true))
+        c.reset()
+        assertEquals(null, c.waitBeforeReopen(heard = true))
+    }
+
+    @Test
+    fun `sem follow-up permitido a escuta por pedido continua de um disparo`() {
+        val c = followUp(0)
+        assertEquals(null, c.waitBeforeReopen(heard = true))
+        assertEquals(null, c.waitBeforeReopen(heard = false))
     }
 }

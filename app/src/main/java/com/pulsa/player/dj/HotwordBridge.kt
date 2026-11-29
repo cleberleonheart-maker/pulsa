@@ -24,6 +24,8 @@ object HotwordBridge {
     /** Há uma Virgínia viva para receber os comandos. */
     fun hasTarget(): Boolean = virg != null
 
+    fun canHandsFreeFollowUp(): Boolean = virg?.canHandsFreeFollowUp() == true
+
     /** Entrega o texto reconhecido ao mãos-livres. Retorna false se não há ninguém para tratar. */
     fun deliver(text: String): Boolean {
         val target = virg ?: return false

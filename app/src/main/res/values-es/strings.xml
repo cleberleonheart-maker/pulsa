@@ -30,11 +30,10 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.50):
-→ ANIMAR, RELAJAR, RECOMENDAR Y RADIO VIRGIN FM
-• «Relajar» ahora crea una cola tranquila sin activar el modo sueño; «dormir» sigue disponible.
-• «Animar» acepta más sinónimos y las recomendaciones de IA entran en la cola y suenan.
-• Radio Virgin FM anuncia la hora aunque el aviso llegue un minuto tarde; más ayuda de voz y textos en portugués.
+    <string name="changelog">Novedades de esta versión (5.12.51):
+→ MANOS LIBRES CON SECUENCIA
+• Tras un comando reconocido, el micrófono se reabre hasta dos veces para hablar de nuevo sin tocar «Escuchar».
+• Solo se reabre cuando Virgin termina de responder; el silencio o el límite cierran la escucha.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>

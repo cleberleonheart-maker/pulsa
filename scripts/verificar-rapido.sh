@@ -32,6 +32,7 @@ cd "$RAIZ"
 WORK="${TMPDIR:-/tmp}/pulsa-verify"
 CPFILE="$WORK/classpath.txt"
 KOTLIN_VER="${KOTLIN_VER:-1.9.24}"
+KOTLIN_STDLIB_VER="${KOTLIN_STDLIB_VER:-$KOTLIN_VER}"
 mkdir -p "$WORK"
 
 erro() { echo "ERRO: $*" >&2; exit 1; }
@@ -70,7 +71,8 @@ for p in [
 # na lista e faz `buildList` sumir, com um erro que não existe no build de verdade)
 k = os.path.expanduser("~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin")
 kv = os.environ.get("KOTLIN_VER", "1.9.24")
-for pat in (f"kotlin-stdlib/{kv}/*/kotlin-stdlib-{kv}.jar",
+sv = os.environ.get("KOTLIN_STDLIB_VER", kv)
+for pat in (f"kotlin-stdlib/{sv}/*/kotlin-stdlib-{sv}.jar",
             f"kotlin-compiler-embeddable/{kv}/*/*.jar"):
     cp += sorted(glob.glob(os.path.join(k, pat)))
 
@@ -226,7 +228,7 @@ KCP=$(python3 - <<'PY'
 import glob, os
 k = os.path.expanduser(f"~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin")
 parts = glob.glob(f"{k}/kotlin-compiler-embeddable/{os.environ.get('KOTLIN_VER','1.9.24')}/*/*.jar")
-parts += glob.glob(f"{k}/kotlin-stdlib/{os.environ.get('KOTLIN_VER','1.9.24')}/*/*.jar")
+parts += glob.glob(f"{k}/kotlin-stdlib/{os.environ.get('KOTLIN_STDLIB_VER', os.environ.get('KOTLIN_VER','1.9.24'))}/*/*.jar")
 parts += glob.glob(os.path.expanduser("~/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/*/*/annotations-*.jar"))
 parts += glob.glob(os.path.expanduser("~/.gradle/caches/modules-2/files-2.1/org.jetbrains.intellij.deps/trove4j/*/*/*.jar"))
 print(":".join(parts))

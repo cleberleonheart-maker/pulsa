@@ -30,11 +30,10 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.50):
-→ PUMP IT, RELAX, RECOMMEND AND VIRGIN FM RADIO
-• "Relax" now builds a calm queue without turning on sleep mode; "sleep" stays available.
-• "Pump it" accepts more synonyms, and AI recommendations now join the queue and play.
-• Virgin FM Radio announces the hour even when the tick lands a minute late; voice help and Portuguese translations expanded.
+    <string name="changelog">What is new (5.12.51):
+→ HANDS-FREE FOLLOW-UPS
+• After a recognized command, the mic reopens for up to two short windows so you can speak again without tapping "Listen".
+• It only reopens after the Virgin finishes replying; silence or the limit ends the conversation.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>

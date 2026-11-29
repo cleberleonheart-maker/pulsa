@@ -9,11 +9,10 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.50):
-→ BOMBAR, RELAXAR, RECOMENDAR E RÁDIO VIRGIN FM
-• «Relaxar» agora cria uma seleção calma sem ativar o modo sono; «dormir» continua disponível.
-• «Bombar» aceita mais sinónimos e as sugestões da IA entram na fila e tocam.
-• A Rádio Virgin FM anuncia a hora mesmo quando o aviso cai um minuto depois; ajuda de voz e textos em português alargados.
+    <string name="changelog">Novidades desta versão (5.12.51):
+→ MÃOS-LIVRES EM SEQUÊNCIA
+• Depois de um comando reconhecido, o microfone reabre até duas janelas curtas para falar de novo sem tocar em «Ouvir».
+• A janela só reabre quando a Virgin termina de responder; o silêncio ou o limite encerra a escuta.
 </string>
 
     <string name="now_playing">A tocar agora</string>

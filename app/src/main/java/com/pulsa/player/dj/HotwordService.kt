@@ -75,19 +75,23 @@ class HotwordService : Service() {
     }
 
     /**
-     * Abre a janela unica de escuta, chamada pelo botao "Ouvir" da notificacao. Abre,
-     * escuta ate [LISTEN_WINDOW_MS], fecha sozinho. Nao reabre por conta propria.
+     * Abre a janela de escuta, chamada pelo botao "Ouvir" da notificacao. Depois de um
+     * comando, reabre ate duas vezes para encadear outra fala; silencio ou limite fecha.
      */
     private fun openWindow() {
         listener?.destroy()
         listener = DjCommandListener(
-            this, MicMode.ONE_SHOT,
+            this, MicMode.FOLLOW_UP,
             onResult = { text ->
                 if (!HotwordBridge.deliver(text)) stopNow()
+            },
+            onClosed = { _ -> windowEnded() },
+            followUpReady = { HotwordBridge.canHandsFreeFollowUp() },
+            onFollowUpOpen = {
+                Playback.setMicListening(true)
+                refreshNotification()
             }
-        ) {
-            _ -> windowEnded()
-        }
+        )
         windowOpen = true
         listener?.start(LISTEN_WINDOW_MS)
         Playback.setMicListening(true)
