@@ -894,6 +894,33 @@ class DjCommanderTest {
     }
 
     @Test
+    fun relax_e_dormir_sao_intencoes_diferentes() {
+        assertEquals("relax", DjCommander.action(DjCommander.norm("virgi, relaxa um pouco")))
+        assertEquals("relax", DjCommander.action(DjCommander.norm("quero relaxar")))
+        assertEquals("relax", DjCommander.action(DjCommander.norm("modo chill")))
+        assertEquals("sleep", DjCommander.action(DjCommander.norm("quero dormir")))
+        assertEquals("sleep", DjCommander.action(DjCommander.norm("vou descansar")))
+        assertEquals("mood", DjCommander.action(DjCommander.norm("me acalma")))
+    }
+
+    @Test
+    fun bombar_aceita_sinonimos_de_energia() {
+        assertEquals("mood_wild", DjCommander.action(DjCommander.norm("bora dar um boost")))
+        assertEquals("mood_wild", DjCommander.action(DjCommander.norm("modo hype")))
+        assertEquals("mood_wild", DjCommander.action(DjCommander.norm("pump it up")))
+        assertEquals("mood_wild", DjCommander.action(DjCommander.norm("energia total")))
+        assertEquals("mood", DjCommander.action(DjCommander.norm("to sem energia")))
+    }
+
+    @Test
+    fun radio_virgin_anuncia_a_hora_sem_perder_a_virada() {
+        assertTrue(TamiRadioClock.shouldAnnounceHour(0, 0, 23))
+        assertTrue(TamiRadioClock.shouldAnnounceHour(1, 1, 0))
+        assertFalse(TamiRadioClock.shouldAnnounceHour(1, 2, 0))
+        assertFalse(TamiRadioClock.shouldAnnounceHour(1, 0, 1))
+    }
+
+    @Test
     fun ambient_mix_starts_sound_without_touching_queue() {
         assertEquals("ambient_mix", DjCommander.action(DjCommander.norm("toca chuva com a musica")))
         assertEquals("ambient_mix", DjCommander.action(DjCommander.norm("coloca oceano junto com a musica")))

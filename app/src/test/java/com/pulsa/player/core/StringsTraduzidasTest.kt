@@ -72,6 +72,33 @@ class StringsTraduzidasTest {
         }
     }
 
+    @Test
+    fun ajudaDeVozDosQuatroFluxosExisteEmTodasAsTraducoes() {
+        val novas = listOf("dj_commands_mood_wild", "dj_commands_relax", "v_rec_offline")
+        for (locale in tradicoes) {
+            val faltando = novas - chaves(leStrings(locale))
+            assertTrue(
+                "$locale está sem ${faltando.size} string(s) nova(s): $faltando",
+                faltando.isEmpty()
+            )
+        }
+    }
+
+    @Test
+    fun traducaoPortuguesaCobreOsQuatroFluxos() {
+        val fluxo = listOf(
+            "btn_party", "btn_relax", "v_relax_msg", "v_sleep_sub",
+            "v_rec", "v_rec_thinking", "v_rec_fail", "v_radio",
+            "tami_radio_title", "tami_radio_status_off", "radio_title_format",
+            "radio_need_format"
+        )
+        val faltando = fluxo - chaves(leStrings("values-pt-rPT"))
+        assertTrue(
+            "values-pt-rPT está sem ${faltando.size} string(s) dos fluxos: $faltando",
+            faltando.isEmpty()
+        )
+    }
+
     private fun chaves(xml: String): Set<String> =
         Regex("name=\"([^\"]+)\"").findAll(xml).map { it.groupValues[1] }.toSet()
 

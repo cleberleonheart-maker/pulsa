@@ -437,7 +437,11 @@ class DjSession(
         }
     }
 
-    fun startSleepMix() {
+    fun startSleepMix() = startCalmMix(sleep = true, speakRes = R.string.dj_voice_sleep, tag = "DJ Virgin sleep")
+
+    fun startRelaxMix() = startCalmMix(sleep = false, speakRes = R.string.v_relax_msg, tag = "DJ Virgin relaxar")
+
+    private fun startCalmMix(sleep: Boolean, speakRes: Int, tag: String) {
         if (!Permissions.hasAccess(activity)) {
             Toast.makeText(activity, R.string.dj_no_permission, Toast.LENGTH_LONG).show()
             return
@@ -458,10 +462,10 @@ class DjSession(
                     Toast.makeText(activity, R.string.dj_empty, Toast.LENGTH_LONG).show()
                     return@onUi
                 }
-                Telemetry.log(activity, "DJ Virgin sleep n=${set.size}")
+                Telemetry.log(activity, "$tag n=${set.size}")
                 Playback.setShuffle(false)
                 Playback.setRepeatAll(true)
-                Playback.setSleepMix(true)
+                Playback.setSleepMix(sleep)
                 djActive = true
                 DjSessionMemory.notePlayed(set.map { it.id })
                 learnId = -1L
@@ -470,7 +474,7 @@ class DjSession(
                 Playback.start(set, 0)
                 host.resetCrossfader()
                 host.render()
-                speak(activity.getString(R.string.dj_voice_sleep, set.size))
+                speak(activity.getString(speakRes, set.size))
             }
         }
     }
@@ -1155,6 +1159,7 @@ class DjSession(
             "memory_save" -> voiceMemorySave(norm)
             "memory_recall" -> voiceMemoryRecall(norm)
             "mood_wild" -> startWildMix()
+            "relax" -> startRelaxMix()
             "sleep" -> startSleepMix()
             "repeat" -> {
                 val on = !Playback.repeatOne

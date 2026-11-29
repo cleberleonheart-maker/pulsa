@@ -155,6 +155,33 @@ class DjSuggestTest {
 
     private fun song(id: Long) = Song(id, "t$id", "a", "al", 0L, 1000L, "/x/$id.mp3", 2020)
 
+    private fun namedSong(id: Long, title: String, artist: String) =
+        Song(id, title, artist, "al", 0L, 1000L, "/x/$id.mp3", 2020)
+
+    @Test
+    fun findSong_prefers_exact_title_over_loose_substring() {
+        val songs = listOf(
+            namedSong(1, "Lover", "Taylor Swift"),
+            namedSong(2, "Love", "Taylor Swift")
+        )
+        val sug = DjSuggest.Suggestion("Love", "Taylor Swift", "Combina")
+        assertEquals(2L, DjSuggest.findSong(songs, sug)!!.id)
+    }
+
+    @Test
+    fun findSong_nao_devolve_qualquer_musica_com_titulo_vazio() {
+        val songs = listOf(namedSong(1, "Qualquer", "Ninguém"))
+        assertNull(DjSuggest.findSong(songs, DjSuggest.Suggestion("", "", "x")))
+        assertNull(DjSuggest.findSong(songs, DjSuggest.Suggestion("   ", "", "x")))
+    }
+
+    @Test
+    fun findSong_fallback_por_artista_quando_o_titulo_nao_bate() {
+        val songs = listOf(namedSong(1, "Outra", "Charlie Brown Jr."))
+        val sug = DjSuggest.Suggestion("Evidências", "Charlie Brown Jr.", "Combina")
+        assertEquals(1L, DjSuggest.findSong(songs, sug)!!.id)
+    }
+
     @Test
     fun rankForMoment_prefers_time_affinity_then_favorite_then_plays() {
         val a = song(1) // só plays alto

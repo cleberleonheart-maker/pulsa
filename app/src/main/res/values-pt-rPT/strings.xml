@@ -9,11 +9,11 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.49):
-→ MODO CRIANÇAS MAIS SEGURO
-• O filtro também atua no serviço de reprodução, na restauração da fila e no Android Auto.
-• Ao ligar o modo, a fila atual é refiltrada; rádio, streams, vídeos e faixas impróprias ficam de fora.
-• Palavra-passe de 4 a 8 dígitos, alteração protegida e transferências bloqueadas enquanto o modo está ligado.
+    <string name="changelog">Novidades desta versão (5.12.50):
+→ BOMBAR, RELAXAR, RECOMENDAR E RÁDIO VIRGIN FM
+• «Relaxar» agora cria uma seleção calma sem ativar o modo sono; «dormir» continua disponível.
+• «Bombar» aceita mais sinónimos e as sugestões da IA entram na fila e tocam.
+• A Rádio Virgin FM anuncia a hora mesmo quando o aviso cai um minuto depois; ajuda de voz e textos em português alargados.
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -623,4 +623,33 @@
     <string name="ime_setup_message">Ative o Teclado Pulsa nas definições de teclado do Android e depois escolha-o com o botão de globo.</string>
     <string name="ime_open_system_settings">Abrir definições</string>
     <string name="ime_choose_keyboard">Escolher teclado</string>
+    <string name="btn_party">Bombar</string>
+    <string name="btn_relax">Relaxar</string>
+    <string name="dj_commands_mood_wild">\"Virgin, bora bombar / animar / dar um boost\" — mistura com energia</string>
+    <string name="dj_commands_relax">\"Virgin, relaxar / acalmar\" — seleção calma, sem adormecer</string>
+    <string name="v_rec">Recomendar</string>
+    <string name="v_rec_sub">Gemini</string>
+    <string name="v_rec_off">Ative a IA da Virgin nas definições para eu recomendar.</string>
+    <string name="v_rec_offline">IA desligada; vou escolher pela sua biblioteca.</string>
+    <string name="v_rec_thinking">Deixa eu pensar numa boa recomendação...</string>
+    <string name="v_rec_fail">Não consegui pensar em nada agora. Tente de novo.</string>
+    <string name="v_relax_msg">Pode relaxar. Deixa comigo o clima.</string>
+    <string name="v_sleep">Sono</string>
+    <string name="v_sleep_sub">Seleção calma</string>
+    <string name="v_radio">Rádio Virgin FM</string>
+    <string name="v_radio_format">Rádio %1$s FM</string>
+    <string name="v_radio_sub">Estações de rádio online</string>
+    <string name="tami_radio_title">Rádio Virgin</string>
+    <string name="tami_radio_badge">Modo rádio da Virgin — todas as suas músicas, sem parar</string>
+    <string name="tami_radio_start">Ligar Rádio Virgin</string>
+    <string name="tami_radio_stop">Desligar Rádio Virgin</string>
+    <string name="tami_radio_status_off">Parada — toque para ligar</string>
+    <string name="tami_radio_off">Rádio desligada.</string>
+    <string name="tami_radio_need">Importe músicas para a Rádio Virgin tocar.</string>
+    <string name="radio_title_format">Rádio %1$s</string>
+    <string name="radio_badge_format">Modo rádio da %1$s — todas as suas músicas, sem parar</string>
+    <string name="radio_start_format">Ligar Rádio %1$s</string>
+    <string name="radio_stop_format">Desligar Rádio %1$s</string>
+    <string name="radio_fav_format">E abrindo a Rádio %1$s com a minha música favorita: %2$s, de %3$s.</string>
+    <string name="radio_need_format">Importe músicas para a Rádio %1$s tocar.</string>
 </resources>

@@ -30,11 +30,11 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.49):
-→ MODO INFANTIL MÁS SEGURO
-• El filtro también actúa en el servicio de reproducción, en la restauración de la cola y en Android Auto.
-• Al activarlo se vuelve a filtrar la cola; radio, streams, vídeos y pistas inapropiadas quedan fuera.
-• Contraseña de 4 a 8 dígitos, cambio protegido y descargas bloqueadas mientras está activo.
+    <string name="changelog">Novedades de esta versión (5.12.50):
+→ ANIMAR, RELAJAR, RECOMENDAR Y RADIO VIRGIN FM
+• «Relajar» ahora crea una cola tranquila sin activar el modo sueño; «dormir» sigue disponible.
+• «Animar» acepta más sinónimos y las recomendaciones de IA entran en la cola y suenan.
+• Radio Virgin FM anuncia la hora aunque el aviso llegue un minuto tarde; más ayuda de voz y textos en portugués.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -1148,4 +1148,7 @@
     <string name="ime_setup_message">Activa el Teclado Pulsa en los ajustes de teclado de Android y luego elígelo con el botón del globo.</string>
     <string name="ime_open_system_settings">Abrir ajustes</string>
     <string name="ime_choose_keyboard">Elegir teclado</string>
+    <string name="dj_commands_mood_wild">"Virgin, anima / sube el ritmo / dale un boost" — mezcla con energía</string>
+    <string name="dj_commands_relax">"Virgin, relaja / calma" — selección tranquila, sin dormir</string>
+    <string name="v_rec_offline">IA desactivada; elegiré de tu biblioteca.</string>
 </resources>

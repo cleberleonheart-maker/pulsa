@@ -11,6 +11,8 @@ import com.pulsa.player.R
 object VoiceCommands {
     val ALL: List<Pair<Int, Int>> = listOf(
         R.string.dj_commands_mix to R.drawable.ic_shuffle,
+        R.string.dj_commands_mood_wild to R.drawable.ic_play_circle,
+        R.string.dj_commands_relax to R.drawable.ic_sleep,
         R.string.dj_commands_sleep to R.drawable.ic_sleep,
         R.string.dj_commands_only to R.drawable.ic_music_note,
         R.string.dj_commands_mixwith to R.drawable.ic_queue_music,

@@ -14,7 +14,7 @@ import java.util.Calendar
 
 /**
  * Modo "Rádio TAMI": embaralha todas as músicas e toca sem parar, com
- * saudação + hora em ponto a cada virada de hora (sem clima), igual à TAMI.
+ * saudação + hora na virada (ou no tick seguinte, até 1 minuto depois), sem clima.
  * Não interfere no rádio de estações (RadioActivity) nem na locutora do DJ.
  */
 object TamiRadio {
@@ -37,14 +37,14 @@ object TamiRadio {
 
     private val tick = object : Runnable {
         override fun run() {
-            handler.postDelayed(this, POLL_MS)
             if (!active) return
             val now = Calendar.getInstance()
             val hour = now.get(Calendar.HOUR_OF_DAY)
-            if (now.get(Calendar.MINUTE) == 0 && hour != lastHour) {
+            if (TamiRadioClock.shouldAnnounceHour(hour, now.get(Calendar.MINUTE), lastHour)) {
                 lastHour = hour
                 speakClock()
             }
+            handler.postDelayed(this, POLL_MS)
         }
     }
 
@@ -52,9 +52,9 @@ object TamiRadio {
         val ctx = context.applicationContext
         app = ctx
         active = Settings.tamiRadio(ctx)
-        lastHour = -1
+        lastHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         handler.removeCallbacks(tick)
-        handler.postDelayed(tick, POLL_MS)
+        if (active) handler.postDelayed(tick, POLL_MS)
     }
 
     fun bind(callback: (() -> Unit)?) {
@@ -191,4 +191,9 @@ object TamiRadio {
         voice ?: DjVoice(ctx, Settings.languageTag(Settings.language(ctx))).also { voice = it }
         voice?.init { ready -> if (ready) voice?.speak(text) }
     }
+}
+
+object TamiRadioClock {
+    fun shouldAnnounceHour(hour: Int, minute: Int, previousHour: Int): Boolean =
+        hour != previousHour && minute <= 1
 }

@@ -118,8 +118,12 @@ object DjCommander {
     }
 
     private fun sleepMatch(norm: String): Boolean =
-        listOf("dormir", "dorme", "dormi", "sono", "relaxar", "relaxa", "calma", "calmo",
-            "descansar", "acalma", "tranquila", "tranquilo", "modo sono").any { norm.contains(it) }
+        listOf("dormir", "dorme", "dormi", "sono", "descansar", "modo sono")
+            .any { norm.contains(it) }
+
+    private fun relaxMatch(norm: String): Boolean =
+        listOf("relaxar", "relaxa", "relax", "chill", "lounge", "descontrair",
+            "calma", "calmo", "acalma", "tranquila", "tranquilo").any { norm.contains(it) }
 
     private fun monthFavsMatch(norm: String): Boolean {
         val ptEsPeriod = norm.contains("do mes") || norm.contains("desse mes") ||
@@ -131,7 +135,8 @@ object DjCommander {
 
     private fun moodWildMatch(norm: String): Boolean =
         listOf("bombar", "bombra", "anima", "animar", "acelera", "acelerar",
-            "festa", "agit", "empolg", "firmeza", "pancadao").any { norm.contains(it) }
+            "festa", "agit", "empolg", "firmeza", "pancadao",
+            "hype", "pump", "boost", "modo energia", "energia total").any { norm.contains(it) }
 
     /**
      * Rádio do humor: "tô nervoso" → fila calmante; "tô pra baixo" → fila pra cima.
@@ -1558,6 +1563,7 @@ object DjCommander {
         memoryRecall(norm) -> "memory_recall"
         moodStateMatch(norm) != null -> "mood"
         moodWildMatch(norm) -> "mood_wild"
+        relaxMatch(norm) -> "relax"
         sleepMatch(norm) -> "sleep"
         monthFavsMatch(norm) -> "month_favs"
         norm.contains("repete essa") || norm.contains("repete a musica") ||

@@ -33,11 +33,11 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.49):
-→ MODO CRIANÇA MAIS SEGURO
-• O filtro agora também atua no serviço de reprodução, na restauração da fila e no Android Auto.
-• Ao ligar o modo, a fila atual é refiltrada; rádio, streams, vídeos e faixas impróprias ficam de fora.
-• Senha de 4 a 8 dígitos, troca protegida e downloads bloqueados enquanto o modo está ligado.
+    <string name="changelog">Novidades desta versão (5.12.50):
+→ BOMBAR, RELAXAR, RECOMENDAR E RÁDIO VIRGIN FM
+• "Relaxar" agora monta uma seleção calma sem ativar o modo sono; "dormir" continua disponível.
+• "Bombar" aceita mais sinônimos, e as recomendações da IA entram na fila e tocam.
+• Rádio Virgin FM anuncia a hora mesmo quando o aviso cai um minuto depois; ajuda de voz e textos em português ampliados.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -1389,4 +1389,7 @@
     <string name="ime_setup_message">Ative o Teclado Pulsa nas configurações de teclado do Android e depois escolha-o com o botão de globo.</string>
     <string name="ime_open_system_settings">Abrir configurações</string>
     <string name="ime_choose_keyboard">Escolher teclado</string>
+    <string name="dj_commands_mood_wild">"Virgin, bora bombar / animar / dar um boost" — mix com energia total</string>
+    <string name="dj_commands_relax">"Virgin, relaxar / acalmar" — seleção calma, sem dormir</string>
+    <string name="v_rec_offline">IA desligada; vou escolher pela sua biblioteca.</string>
 </resources>

@@ -222,12 +222,21 @@ object DjSuggest {
     fun findSong(songs: List<Song>, suggestion: Suggestion): Song? {
         val targetTitle = DjCommander.norm(suggestion.title)
         val targetArtist = DjCommander.norm(suggestion.artist)
-        return songs.firstOrNull {
-            DjCommander.norm(it.title).contains(targetTitle) || targetTitle.contains(DjCommander.norm(it.title))
-        } ?: songs.firstOrNull {
-            if (targetArtist.isBlank()) false
-            else DjCommander.norm(it.artist).contains(targetArtist)
+        if (targetTitle.isBlank() && targetArtist.isBlank()) return null
+        fun Song.artistMatches(): Boolean {
+            if (targetArtist.isBlank()) return true
+            return DjCommander.norm(this.artist).contains(targetArtist)
         }
+        if (targetTitle.isNotBlank()) {
+            songs.firstOrNull { DjCommander.norm(it.title) == targetTitle && it.artistMatches() }
+                ?.let { return it }
+            songs.firstOrNull {
+                val title = DjCommander.norm(it.title)
+                (title.contains(targetTitle) || targetTitle.contains(title)) && it.artistMatches()
+            }?.let { return it }
+        }
+        if (targetArtist.isBlank()) return null
+        return songs.firstOrNull { DjCommander.norm(it.artist).contains(targetArtist) }
     }
 
     fun generate(

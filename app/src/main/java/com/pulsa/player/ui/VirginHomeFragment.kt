@@ -595,7 +595,7 @@ class VirginHomeFragment : Fragment() {
             Toast.makeText(requireActivity(), R.string.dj_empty, Toast.LENGTH_LONG).show()
             return
         }
-        speak(getString(R.string.v_rec_thinking))
+        speak(getString(if (DjSuggest.isReady(ctx)) R.string.v_rec_thinking else R.string.v_rec_offline))
         ThreadPool.post {
             val suggestion = DjSuggest.suggestOrOffline(ctx, songs)
             ThreadPool.onUi {

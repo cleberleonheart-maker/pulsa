@@ -30,11 +30,11 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.49):
-→ SAFER KIDS MODE
-• Filtering now also runs in the playback service, queue restore and Android Auto.
-• Turning it on re-filters the current queue; radio, streams, videos and explicit tracks stay out.
-• 4 to 8 digit PIN, protected change and downloads blocked while the mode is on.
+    <string name="changelog">What is new (5.12.50):
+→ PUMP IT, RELAX, RECOMMEND AND VIRGIN FM RADIO
+• "Relax" now builds a calm queue without turning on sleep mode; "sleep" stays available.
+• "Pump it" accepts more synonyms, and AI recommendations now join the queue and play.
+• Virgin FM Radio announces the hour even when the tick lands a minute late; voice help and Portuguese translations expanded.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -1146,4 +1146,7 @@
     <string name="ime_setup_message">Enable Pulsa Keyboard in Android keyboard settings, then select it with the globe button.</string>
     <string name="ime_open_system_settings">Open settings</string>
     <string name="ime_choose_keyboard">Choose keyboard</string>
+    <string name="dj_commands_mood_wild">"Virgin, get hyped / pump it up / boost it" — high energy mix</string>
+    <string name="dj_commands_relax">"Virgin, relax / calm down" — calm queue, not sleep</string>
+    <string name="v_rec_offline">AI is off; I'll pick from your library.</string>
 </resources>

@@ -510,7 +510,11 @@ class MainVirgin(
 
     private fun reactCtx(): android.content.Context = langContext() ?: activity
 
-    private fun virgSleepMix() {
+    private fun virgSleepMix() = virgCalmMix(sleep = true, speakRes = R.string.dj_voice_sleep, tag = "Virgin sleep")
+
+    private fun virgRelaxMix() = virgCalmMix(sleep = false, speakRes = R.string.v_relax_msg, tag = "Virgin relaxar")
+
+    private fun virgCalmMix(sleep: Boolean, speakRes: Int, tag: String) {
         ThreadPool.post {
             val songs = Library.allSongs(activity.applicationContext)
             if (songs.isEmpty()) {
@@ -531,13 +535,13 @@ class MainVirgin(
                     virginSpeak(say(R.string.dj_voice_only_none, ""))
                     return@onUi
                 }
-                Telemetry.log(activity, "Virgin sleep n=${set.size}")
+                Telemetry.log(activity, "$tag n=${set.size}")
                 Playback.setShuffle(false)
                 Playback.setRepeatAll(true)
-                Playback.setSleepMix(true)
+                Playback.setSleepMix(sleep)
                 DjSessionMemory.notePlayed(set.map { it.id })
                 Playback.start(set, 0)
-                virginSpeak(say(R.string.dj_voice_sleep, set.size) + avoidNote(learn, songs))
+                virginSpeak(say(speakRes, set.size) + avoidNote(learn, songs))
             }
         }
     }
@@ -1509,6 +1513,7 @@ class MainVirgin(
             "memory_save" -> virgMemorySave(norm)
             "memory_recall" -> virgMemoryRecall(norm)
             "mood_wild" -> virgWildMix()
+            "relax" -> virgRelaxMix()
             "sleep" -> virgSleepMix()
             "ambient_vol" -> {
                 val vol = DjCommander.ambientVolume(norm)
@@ -1819,7 +1824,15 @@ class MainVirgin(
             }
             ThreadPool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
-                virginSpeak(DjSuggest.toSpeech(suggestion))
+                val speech = DjSuggest.toSpeech(suggestion)
+                val found = DjSuggest.findSong(songs, suggestion)
+                if (found == null) {
+                    virginSpeak(speech + " " + activity.getString(R.string.dj_suggest_not_found))
+                    return@onUi
+                }
+                Telemetry.log(activity, "Virgin AI sugeriu: ${found.title}")
+                virginSpeak(speech)
+                Playback.start(listOf(found) + songs.filter { it.id != found.id }, 0)
             }
         }
     }
