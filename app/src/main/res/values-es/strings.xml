@@ -30,11 +30,11 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.48):
-→ ESTADO EN EL PERFIL
-• Campo de estado opcional en el Perfil, de hasta 80 caracteres, guardado junto al apodo.
-• El estado entra en la copia/restauración y aparece en el informe con los demás datos del perfil.
-• Las copias antiguas y los perfiles sin estado siguen funcionando normalmente.
+    <string name="changelog">Novedades de esta versión (5.12.49):
+→ MODO INFANTIL MÁS SEGURO
+• El filtro también actúa en el servicio de reproducción, en la restauración de la cola y en Android Auto.
+• Al activarlo se vuelve a filtrar la cola; radio, streams, vídeos y pistas inapropiadas quedan fuera.
+• Contraseña de 4 a 8 dígitos, cambio protegido y descargas bloqueadas mientras está activo.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -455,19 +455,23 @@
     <string name="data_saver">Ahorro de datos en vídeo</string>
     <string name="data_saver_hint">En 4G/5G, el vídeo baja a ~480p para no gastar tus datos; en Wi‑Fi la calidad no cambia.</string>
     <string name="kids_mode">Modo familia/infantil</string>
-    <string name="kids_mode_hint">Bloquea el volumen, quita radio y stream, y oculta pistas con contenido inapropiado. Activarlo o desactivarlo pide contraseña.</string>
+    <string name="kids_mode_hint">Bloquea el volumen, oculta radio, streams, vídeos y podcasts en Android Auto y filtra pistas inapropiadas. Activarlo o desactivarlo pide contraseña.</string>
     <string name="kids_pin">Contraseña del modo infantil</string>
     <string name="kids_pin_hint">Protege el modo familia/infantil y su salida.</string>
     <string name="kids_pin_change">Cambiar contraseña</string>
+    <string name="kids_pin_change_new">Nueva contraseña del modo infantil (4 a 8 dígitos)</string>
     <string name="kids_pin_create">Crear contraseña del modo infantil</string>
-    <string name="kids_pin_new">Nueva contraseña (números)</string>
+    <string name="kids_pin_new">Nueva contraseña (4 a 8 dígitos)</string>
     <string name="kids_pin_confirm">Confirma la contraseña</string>
     <string name="kids_pin_ask_off">Escribe la contraseña para desactivar</string>
     <string name="kids_pin_ask_change">Escribe la contraseña actual</string>
     <string name="kids_pin_saved">Contraseña actualizada</string>
     <string name="kids_pin_wrong">Contraseña incorrecta</string>
     <string name="kids_pin_empty">Escribe una contraseña</string>
+    <string name="kids_pin_short">Usa de 4 a 8 dígitos</string>
     <string name="kids_pin_mismatch">Las contraseñas no coinciden</string>
+    <string name="kids_queue_cleared">Modo infantil activo: la cola no tiene pistas permitidas.</string>
+    <string name="kids_download_blocked">Desactiva el modo infantil para descargar archivos.</string>
     <string name="podcast_prefetch">Adelantar el próximo episodio</string>
     <string name="podcast_prefetch_hint">Mientras suena un episodio, descarga el siguiente de la cola por Wi‑Fi para que el cambio no se detenga a cargar. Solo por Wi‑Fi; nunca usa tus datos móviles.</string>
     <string name="podcast_auto_download">Descargar episodios nuevos</string>

@@ -10,8 +10,10 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.pulsa.player.R
+import com.pulsa.player.core.KidsFilter
 import com.pulsa.player.core.Permissions
 import com.pulsa.player.core.RadioStations
+import com.pulsa.player.core.Settings
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.data.VideoLibrary
@@ -165,25 +167,41 @@ internal class PulsaLibraryTree(private val context: Context) {
      */
     private fun str(id: Int) = context.getString(id)
 
+    private fun kidsMode(): Boolean = Settings.kidsMode(context)
+
+    private fun List<Song>.visibleForKids(): List<Song> = KidsFilter.filter(this, kidsMode())
+
+    private fun Song.allowedForKids(): Boolean = KidsFilter.allow(this, kidsMode())
+
     fun childrenOf(parentId: String): ImmutableList<MediaItem> = when (parentId) {
-        "pulsa" -> ImmutableList.of(
-            folder("musicas", str(R.string.tab_songs), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED),
-            folder("favoritas", str(R.string.tab_favorites), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED),
-            folder("podcasts", str(R.string.podcasts), MediaMetadata.MEDIA_TYPE_FOLDER_PODCASTS),
-            folder("radio", str(R.string.radio), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED),
-            folder("videos", str(R.string.tab_videos), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED),
-            folder("playlists", str(R.string.tab_playlists), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED),
-            folder("recentes", str(R.string.home_recent_title), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
-        )
-        "musicas", "favoritas", "recentes", "videos" -> ImmutableList.copyOf(itemsOf(parentId))
-        "podcasts" -> ImmutableList.copyOf(
-            podcastDb.feeds().map {
-                folder("podcast:${it.id}", it.title.orEmpty(), MediaMetadata.MEDIA_TYPE_PODCAST)
+        "pulsa" -> {
+            val folders = ArrayList<MediaItem>()
+            folders.add(folder("musicas", str(R.string.tab_songs), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED))
+            folders.add(folder("favoritas", str(R.string.tab_favorites), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED))
+            if (!kidsMode()) {
+                folders.add(folder("podcasts", str(R.string.podcasts), MediaMetadata.MEDIA_TYPE_FOLDER_PODCASTS))
+                folders.add(folder("radio", str(R.string.radio), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED))
+                folders.add(folder("videos", str(R.string.tab_videos), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED))
             }
-        )
-        "radio" -> ImmutableList.copyOf(
-            RadioStations.list(context).map { playable(it) }
-        )
+            folders.add(folder("playlists", str(R.string.tab_playlists), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED))
+            folders.add(folder("recentes", str(R.string.home_recent_title), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED))
+            ImmutableList.copyOf(folders)
+        }
+        "musicas", "favoritas", "recentes", "videos" -> ImmutableList.copyOf(itemsOf(parentId))
+        "podcasts" -> if (kidsMode()) {
+            ImmutableList.of()
+        } else {
+            ImmutableList.copyOf(
+                podcastDb.feeds().map {
+                    folder("podcast:${it.id}", it.title.orEmpty(), MediaMetadata.MEDIA_TYPE_PODCAST)
+                }
+            )
+        }
+        "radio" -> if (kidsMode()) {
+            ImmutableList.of()
+        } else {
+            ImmutableList.copyOf(RadioStations.list(context).map { playable(it) })
+        }
         "playlists" -> ImmutableList.copyOf(
             db.playlists().map {
                 folder("playlist:${it.id}", it.name, MediaMetadata.MEDIA_TYPE_PLAYLIST)
@@ -193,11 +211,11 @@ internal class PulsaLibraryTree(private val context: Context) {
             parentId.startsWith("playlist:") -> {
                 val id = parentId.removePrefix("playlist:").toLongOrNull()
                 if (id == null) ImmutableList.of()
-                else ImmutableList.copyOf(db.songs(id).mapNotNull { playable(it) })
+                else ImmutableList.copyOf(db.songs(id).visibleForKids().mapNotNull { playable(it) })
             }
             parentId.startsWith("podcast:") -> {
                 val id = parentId.removePrefix("podcast:").toLongOrNull()
-                if (id == null) ImmutableList.of()
+                if (id == null || kidsMode()) ImmutableList.of()
                 else {
                     // `episodes()` popula o PodcastCache no mesmo acesso, então os itens
                     // montados aqui já têm a URL certa para o browser tocar.
@@ -212,21 +230,21 @@ internal class PulsaLibraryTree(private val context: Context) {
 
     private fun itemsOf(id: String): List<MediaItem> = when (id) {
         "musicas" -> if (Permissions.hasAccess(context)) {
-            Library.allSongs(context).mapNotNull { playable(it) }
+            Library.allSongs(context).visibleForKids().mapNotNull { playable(it) }
         } else {
             emptyList()
         }
         "favoritas" -> if (Permissions.hasAccess(context)) {
-            db.favorites().mapNotNull { playable(it) }
+            db.favorites().visibleForKids().mapNotNull { playable(it) }
         } else {
             emptyList()
         }
         "recentes" -> if (Permissions.hasAccess(context)) {
-            Library.recentSongs(context).mapNotNull { playable(it) }
+            Library.recentSongs(context).visibleForKids().mapNotNull { playable(it) }
         } else {
             emptyList()
         }
-        "videos" -> if (Permissions.hasVideo(context)) {
+        "videos" -> if (!kidsMode() && Permissions.hasVideo(context)) {
             VideoLibrary.all(context).map { playable(it) }
         } else {
             emptyList()
@@ -243,6 +261,7 @@ internal class PulsaLibraryTree(private val context: Context) {
         val q = query.trim()
         if (q.isEmpty()) return ImmutableList.of()
         val needle = q.lowercase()
+        val kids = kidsMode()
         val out = LinkedHashMap<String, MediaItem>()
         fun add(items: List<MediaItem>) {
             for (item in items) {
@@ -255,22 +274,22 @@ internal class PulsaLibraryTree(private val context: Context) {
             // sobre os `Song` ANTES de montar o `MediaItem`: antes ele vinha depois, o que
             // convertia a biblioteca inteira em MediaItem para depois descartar quase tudo.
             Library.allSongs(context).filter { it.matches(needle) }
-                .take(limit).mapNotNull { playable(it) }
+                .visibleForKids().take(limit).mapNotNull { playable(it) }
         } else {
             emptyList()
         }
         add(songs)
         if (out.size < limit && Permissions.hasAccess(context)) {
-            add(db.favorites().filter { it.matches(needle) }.mapNotNull { playable(it) })
+            add(db.favorites().filter { it.matches(needle) }.visibleForKids().mapNotNull { playable(it) })
         }
-        if (out.size < limit) {
+        if (!kids && out.size < limit) {
             add(RadioStations.list(context).filter { it.matches(needle) }.map { playable(it) })
         }
-        if (out.size < limit && Permissions.hasVideo(context)) {
+        if (!kids && out.size < limit && Permissions.hasVideo(context)) {
             add(VideoLibrary.all(context).filter { it.title.lowercase().contains(needle) }
                 .mapNotNull { playable(it) })
         }
-        if (out.size < limit) {
+        if (!kids && out.size < limit) {
             val feeds = podcastDb.feeds().associateBy({ it.id }, { it.title.orEmpty() })
             add(podcastDb.allEpisodes().filter {
                 it.title.lowercase().contains(needle) ||
@@ -290,23 +309,27 @@ internal class PulsaLibraryTree(private val context: Context) {
         if (mediaId.startsWith("musica:")) {
             if (!Permissions.hasAccess(context)) return null
             val id = mediaId.removePrefix("musica:").toLongOrNull() ?: return null
-            return Library.songsById(context, id).firstOrNull()?.let { playable(it) }
+            return Library.songsById(context, id).firstOrNull()
+                ?.takeIf { it.allowedForKids() }?.let { playable(it) }
         }
         if (mediaId.startsWith("video:")) {
-            if (!Permissions.hasVideo(context)) return null
+            if (kidsMode() || !Permissions.hasVideo(context)) return null
             val id = mediaId.removePrefix("video:").toLongOrNull() ?: return null
             return VideoLibrary.all(context).firstOrNull { it.id == id }?.let { playable(it) }
         }
         if (mediaId.startsWith("radio:")) {
+            if (kidsMode()) return null
             val url = mediaId.removePrefix("radio:")
             return RadioStations.list(context).firstOrNull { it.url == url }?.let { playable(it) }
         }
         if (mediaId.startsWith("podcast:")) {
+            if (kidsMode()) return null
             val id = mediaId.removePrefix("podcast:").toLongOrNull() ?: return null
             val row = podcastDb.feeds().firstOrNull { it.id == id } ?: return null
             return folder("podcast:$id", row.title.orEmpty(), MediaMetadata.MEDIA_TYPE_PODCAST)
         }
         if (mediaId.startsWith("e:")) {
+            if (kidsMode()) return null
             val id = mediaId.removePrefix("e:").toLongOrNull() ?: return null
             val ep = podcastDb.episode(id) ?: return null
             val title = podcastDb.feeds().firstOrNull { it.id == ep.podcastId }?.title.orEmpty()
@@ -331,10 +354,10 @@ internal class PulsaLibraryTree(private val context: Context) {
                 // biblioteca com a permissão negada
                 if (!Permissions.hasAccess(context)) return null
                 val id = mediaId.removePrefix("musica:").toLongOrNull() ?: return null
-                Library.songsById(context, id).firstOrNull()
+                Library.songsById(context, id).firstOrNull()?.takeIf { it.allowedForKids() }
             }
             mediaId.startsWith("video:") -> {
-                if (!Permissions.hasVideo(context)) return null
+                if (kidsMode() || !Permissions.hasVideo(context)) return null
                 val id = mediaId.removePrefix("video:").toLongOrNull() ?: return null
                 val video = VideoLibrary.all(context).firstOrNull { it.id == id } ?: return null
                 // Mesmo `album` que o resto do app usa ao enfileirar um vídeo (F2b):
@@ -342,6 +365,7 @@ internal class PulsaLibraryTree(private val context: Context) {
                 video.toSong(str(R.string.tab_videos))
             }
             mediaId.startsWith("radio:") -> {
+                if (kidsMode()) return null
                 val url = mediaId.removePrefix("radio:")
                 val station = RadioStations.list(context).firstOrNull { it.url == url } ?: return null
                 Song(
@@ -358,6 +382,7 @@ internal class PulsaLibraryTree(private val context: Context) {
                 )
             }
             mediaId.startsWith("e:") -> {
+                if (kidsMode()) return null
                 val id = mediaId.removePrefix("e:").toLongOrNull() ?: return null
                 val ep = podcastDb.episode(id) ?: return null
                 val title = podcastDb.feeds().firstOrNull { it.id == ep.podcastId }?.title.orEmpty()

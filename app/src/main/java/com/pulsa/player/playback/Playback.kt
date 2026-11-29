@@ -265,6 +265,8 @@ object Playback {
             ?: songs
     ) ?: 0
 
+    fun applyKidsFilter(): Int = link?.applyKidsFilter() ?: -1
+
 
     /**
      * Fila universal — reordenação por voz ("virgi, joga o vídeo pro fim"). Move o item

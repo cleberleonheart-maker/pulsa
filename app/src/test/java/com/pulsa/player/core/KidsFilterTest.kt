@@ -62,6 +62,26 @@ class KidsFilterTest {
     }
 
     @Test
+    fun noModoKidsBarraMarcador18EVideo() {
+        val explicit18 = song(title = "Faixa 18+")
+        val video = song(path = Song.VIDEO_PREFIX + "9")
+        val podcastVideo = song(path = Song.PODCAST_PREFIX + Song.PODCAST_VIDEO_FLAG + "9")
+        assertTrue(KidsFilter.isBlocked("Seleção 18+"))
+        assertFalse(KidsFilter.allow(explicit18, kids = true))
+        assertFalse(KidsFilter.allow(video, kids = true))
+        assertFalse(KidsFilter.allow(podcastVideo, kids = true))
+    }
+
+    @Test
+    fun hashDoPinEDeterministicoENaoAceitaSenhaVazia() {
+        val hash = KidsMode.hash("1234")
+        assertTrue(hash.matches(Regex("^[0-9a-f]{64}$")))
+        assertTrue(KidsMode.matches("1234", hash))
+        assertFalse(KidsMode.matches("1234", ""))
+        assertFalse(KidsMode.matches("9999", hash))
+    }
+
+    @Test
     fun preservaAOrdemAoFiltrar() {
         val a = song(id = 1, title = "Um")
         val b = song(id = 2, title = "Sexo explícito")

@@ -33,11 +33,11 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.48):
-→ STATUS NO PERFIL
-• Campo de status opcional no Perfil, com até 80 caracteres, salvo junto com o apelido.
-• O status entra no backup/restauração e aparece no relatório com os outros dados do perfil.
-• Backups antigos e perfis sem status continuam funcionando normalmente.
+    <string name="changelog">Novidades desta versão (5.12.49):
+→ MODO CRIANÇA MAIS SEGURO
+• O filtro agora também atua no serviço de reprodução, na restauração da fila e no Android Auto.
+• Ao ligar o modo, a fila atual é refiltrada; rádio, streams, vídeos e faixas impróprias ficam de fora.
+• Senha de 4 a 8 dígitos, troca protegida e downloads bloqueados enquanto o modo está ligado.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -387,19 +387,23 @@
     <string name="data_saver">Economia de dados no vídeo</string>
     <string name="data_saver_hint">No 4G/5G, o vídeo cai para ~480p para não estourar a franquia; no Wi‑Fi a qualidade não muda.</string>
     <string name="kids_mode">Modo família/kids</string>
-    <string name="kids_mode_hint">Trava o volume, tira rádio e stream do ar e esconde faixas com conteúdo impróprio. Ligar e desligar pede senha.</string>
+    <string name="kids_mode_hint">Trava o volume, oculta rádio, streams, vídeos e podcasts no Auto e filtra faixas com conteúdo impróprio. Ligar e desligar pede senha.</string>
     <string name="kids_pin">Senha do modo kids</string>
     <string name="kids_pin_hint">Protege o modo família/kids e a saída dele.</string>
     <string name="kids_pin_change">Trocar senha</string>
+    <string name="kids_pin_change_new">Nova senha do modo kids (4 a 8 dígitos)</string>
     <string name="kids_pin_create">Criar senha do modo kids</string>
-    <string name="kids_pin_new">Nova senha (números)</string>
+    <string name="kids_pin_new">Nova senha (4 a 8 dígitos)</string>
     <string name="kids_pin_confirm">Confirme a senha</string>
     <string name="kids_pin_ask_off">Digite a senha para desligar</string>
     <string name="kids_pin_ask_change">Digite a senha atual</string>
     <string name="kids_pin_saved">Senha atualizada</string>
     <string name="kids_pin_wrong">Senha incorreta</string>
     <string name="kids_pin_empty">Digite uma senha</string>
+    <string name="kids_pin_short">Use de 4 a 8 dígitos</string>
     <string name="kids_pin_mismatch">As senhas não conferem</string>
+    <string name="kids_queue_cleared">Modo kids ligado: a fila não tem faixas permitidas.</string>
+    <string name="kids_download_blocked">Desligue o modo kids para baixar arquivos.</string>
     <string name="podcast_prefetch">Adiantar o próximo episódio</string>
     <string name="podcast_prefetch_hint">Enquanto um episódio toca, baixa o próximo da fila no Wi‑Fi para a troca não parar para carregar. Só no Wi‑Fi; nunca usa seus dados móveis.</string>
     <string name="podcast_auto_download">Baixar novos episódios</string>

@@ -18,6 +18,7 @@ import com.pulsa.player.media.DownloadService
 import com.pulsa.player.media.OfflineSpace
 import com.pulsa.player.media.OfficialMediaResolver
 import com.pulsa.player.media.UrlDownloader
+import com.pulsa.player.playback.Playback
 import com.pulsa.player.work.PulsaWork
 
 /**
@@ -25,6 +26,10 @@ import com.pulsa.player.work.PulsaWork
  */
 
 internal fun SettingsActivity.startDownload() {
+    if (Settings.kidsMode(this)) {
+        Toast.makeText(this, R.string.kids_download_blocked, Toast.LENGTH_SHORT).show()
+        return
+    }
     val url = findViewById<EditText>(R.id.download_url).text.toString().trim()
     val name = findViewById<EditText>(R.id.download_name).text.toString().trim()
     // #277 – a resolução vai para a rede em background: no main thread o
@@ -109,21 +114,30 @@ internal fun SettingsActivity.setupKidsMode() {
             if (Settings.kidsPin(self).isNotBlank()) View.VISIBLE else View.GONE
     }
 
+    fun enableKidsMode() {
+        Settings.setKidsMode(self, true)
+        KidsMode.clampVolume(self)
+        if (Playback.applyKidsFilter() == 0) {
+            Toast.makeText(self, R.string.kids_queue_cleared, Toast.LENGTH_LONG).show()
+        }
+        refreshPinRow()
+    }
+
     kidsSwitch.isChecked = Settings.kidsMode(this)
     refreshPinRow()
 
     kidsSwitch.setOnCheckedChangeListener { _, checked ->
         if (checked) {
             if (Settings.kidsPin(self).isBlank()) {
-                promptNewPin { hash ->
-                    Settings.setKidsPin(self, hash)
-                    Settings.setKidsMode(self, true)
-                    KidsMode.clampVolume(self)
-                    refreshPinRow()
-                }
+                promptNewPin(
+                    onOk = { hash ->
+                        Settings.setKidsPin(self, hash)
+                        enableKidsMode()
+                    },
+                    onCancel = { kidsSwitch.isChecked = false }
+                )
             } else {
-                Settings.setKidsMode(self, true)
-                KidsMode.clampVolume(self)
+                enableKidsMode()
             }
         } else {
             val stored = Settings.kidsPin(self)
@@ -151,13 +165,13 @@ internal fun SettingsActivity.setupKidsMode() {
         val stored = Settings.kidsPin(self)
         promptPin(R.string.kids_pin_ask_change) { pin ->
             if (pin != null && KidsMode.matches(pin, stored)) {
-                promptNewPin { hash ->
+                promptNewPin(titleRes = R.string.kids_pin_change_new, onOk = { hash ->
                     Settings.setKidsPin(self, hash)
                     Toast.makeText(
                         self, R.string.kids_pin_saved, Toast.LENGTH_SHORT
                     ).show()
                     refreshPinRow()
-                }
+                })
             } else if (pin != null) {
                 Toast.makeText(
                     self, R.string.kids_pin_wrong, Toast.LENGTH_SHORT
@@ -172,6 +186,7 @@ internal fun SettingsActivity.promptPin(titleRes: Int, onResult: (String?) -> Un
     val input = EditText(this).apply {
         inputType = android.text.InputType.TYPE_CLASS_NUMBER or
             android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        filters = arrayOf(android.text.InputFilter.LengthFilter(8))
     }
     MaterialAlertDialogBuilder(this)
         .setTitle(titleRes)
@@ -183,7 +198,11 @@ internal fun SettingsActivity.promptPin(titleRes: Int, onResult: (String?) -> Un
 }
 
 /** Diálogo de nova senha, com confirmação. Só chama [onOk] quando as duas batem. */
-internal fun SettingsActivity.promptNewPin(onOk: (String) -> Unit) {
+internal fun SettingsActivity.promptNewPin(
+    titleRes: Int = R.string.kids_pin_create,
+    onOk: (String) -> Unit,
+    onCancel: () -> Unit = {}
+) {
     val box = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         val pad = (20 * resources.displayMetrics.density).toInt()
@@ -192,6 +211,7 @@ internal fun SettingsActivity.promptNewPin(onOk: (String) -> Unit) {
     fun field(hint: Int) = EditText(this).apply {
         inputType = android.text.InputType.TYPE_CLASS_NUMBER or
             android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        filters = arrayOf(android.text.InputFilter.LengthFilter(8))
         this.hint = getString(hint)
     }
     val first = field(R.string.kids_pin_new)
@@ -199,7 +219,7 @@ internal fun SettingsActivity.promptNewPin(onOk: (String) -> Unit) {
     box.addView(first)
     box.addView(second)
     MaterialAlertDialogBuilder(this)
-        .setTitle(R.string.kids_pin_create)
+        .setTitle(titleRes)
         .setView(box)
         .setPositiveButton(R.string.save) { _, _ ->
             val a = first.text.toString()
@@ -207,12 +227,15 @@ internal fun SettingsActivity.promptNewPin(onOk: (String) -> Unit) {
             when {
                 a.isBlank() ->
                     Toast.makeText(this, R.string.kids_pin_empty, Toast.LENGTH_SHORT).show()
+                a.length < 4 ->
+                    Toast.makeText(this, R.string.kids_pin_short, Toast.LENGTH_SHORT).show()
                 a != b ->
                     Toast.makeText(this, R.string.kids_pin_mismatch, Toast.LENGTH_SHORT).show()
                 else -> onOk(KidsMode.hash(a))
             }
         }
-        .setNegativeButton(R.string.cancel, null)
+        .setNegativeButton(R.string.cancel) { _, _ -> onCancel() }
+        .setOnCancelListener { onCancel() }
         .show()
 }
 

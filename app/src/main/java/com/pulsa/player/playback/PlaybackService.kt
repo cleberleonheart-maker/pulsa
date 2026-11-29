@@ -82,6 +82,7 @@ import com.pulsa.player.audio.SleepTimer
 import com.pulsa.player.core.DataSaver
 import com.pulsa.player.core.NetworkStatus
 import com.pulsa.player.core.RadioStations
+import com.pulsa.player.core.KidsFilter
 import com.pulsa.player.core.Settings
 import com.pulsa.player.core.ThreadPool
 import com.pulsa.player.core.CrashLogger
@@ -1288,17 +1289,43 @@ class PlaybackService : MediaLibraryService() {
 
     fun start(songs: List<Song>, startIndex: Int) {
         if (songs.isEmpty()) return
+        val current = songs.getOrNull(startIndex)
+        val allowed = KidsFilter.filter(songs, Settings.kidsMode(this))
+        if (allowed.isEmpty()) {
+            stop()
+            return
+        }
+        val idx = current?.let { cur ->
+            allowed.indexOfFirst { it.id == cur.id && it.path == cur.path }
+        }?.takeIf { it >= 0 } ?: startIndex.coerceIn(0, allowed.lastIndex)
         // Uma fila nova não herda um ramp de alarme pendente (o alarme chama `rampVolumeUp`
         // logo depois, e aí sim ele vale).
         pendingAlarmRampMs = 0
-        queue = songs.toList()
-        index = startIndex.coerceIn(0, queue.size - 1)
+        queue = allowed.toList()
+        index = idx.coerceIn(0, queue.size - 1)
         prepareCurrent()
         // Grava a fila nova na hora. Sem isso, uma instalação de versão nova nos primeiros
         // segundos depois de dar play perderia a fila: o tick que grava a posição só roda a
         // cada 5s de reprodução. No restore isso é suprimido (ver suppressQueueSave) para
         // não sobrescrever a posição salva com 0 logo antes de aplicá-la.
         saveQueueState()
+    }
+
+    fun applyKidsFilter(): Int {
+        if (!Settings.kidsMode(this) || queue.isEmpty()) return -1
+        val current = currentSong
+        val kept = KidsFilter.filter(queue, true)
+        if (kept.isEmpty()) {
+            stop()
+            return 0
+        }
+        val idx = current?.let { cur ->
+            kept.indexOfFirst { it.id == cur.id && it.path == cur.path }
+        }?.takeIf { it >= 0 } ?: 0
+        queue = kept
+        index = idx.coerceIn(0, kept.lastIndex)
+        prepareCurrent()
+        return queue.size
     }
 
     /**
@@ -1350,8 +1377,10 @@ class PlaybackService : MediaLibraryService() {
      */
     fun enqueue(songs: List<Song>): Int {
         if (songs.isEmpty()) return 0
+        val allowed = KidsFilter.filter(songs, Settings.kidsMode(this))
+        if (allowed.isEmpty()) return 0
         val p = transport ?: return 0
-        val fresh = QueueKey.filterNew(queue, songs)
+        val fresh = QueueKey.filterNew(queue, allowed)
         if (fresh.isEmpty()) return 0
         queue = queue + fresh
         runCatching {
@@ -2145,9 +2174,19 @@ class PlaybackService : MediaLibraryService() {
             // Cópia dos ids e dos itens originais ANTES de ir para background: a lista
             // recebida é do Media3 e não pode ser lida de outra thread sem garantia.
             val pares = mediaItems.map { it.mediaId to it }
+            val kids = Settings.kidsMode(this@PlaybackService)
             val future = SettableFuture.create<MutableList<MediaItem>>()
             ThreadPool.post {
-                val out = pares.map { (id, orig) -> libraryTree.itemById(id) ?: orig }
+                val out = if (kids) {
+                    pares.mapNotNull { (id, orig) ->
+                        val song = libraryTree.songFor(id)
+                        if (song != null && KidsFilter.allow(song, true)) {
+                            libraryTree.itemById(id) ?: orig
+                        } else null
+                    }
+                } else {
+                    pares.map { (id, orig) -> libraryTree.itemById(id) ?: orig }
+                }
                 future.set(out.toMutableList())
             }
             return future
@@ -2172,9 +2211,11 @@ class PlaybackService : MediaLibraryService() {
             startPositionMs: Long
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
             val ids = mediaItems.map { it.mediaId }
+            val kids = Settings.kidsMode(this@PlaybackService)
             val future = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
             ThreadPool.post {
-                val songs = ids.mapNotNull { libraryTree.songFor(it) }
+                val resolved = ids.mapNotNull { libraryTree.songFor(it) }
+                val songs = KidsFilter.filter(resolved, kids)
                 if (songs.isEmpty()) {
                     future.set(
                         MediaSession.MediaItemsWithStartPosition(ImmutableList.of(), 0, 0L)
@@ -2188,7 +2229,10 @@ class PlaybackService : MediaLibraryService() {
                 // faixa na `copia`. Resultado: "tocar isto" pelo Auto/Wear começava na música
                 // errada. Agora derivamos os itens dos `songs` resolvidos, com os mesmos
                 // índices, e o `at` vale para os dois.
-                val at = startIndex.coerceIn(0, songs.size - 1)
+                val requested = resolved.getOrNull(startIndex)
+                val at = requested?.let { cur ->
+                    songs.indexOfFirst { it.id == cur.id && it.path == cur.path }
+                }?.takeIf { it >= 0 } ?: 0
                 val items = songs.map { mediaItemFor(it) }
                 ThreadPool.onUi {
                     start(songs, at)

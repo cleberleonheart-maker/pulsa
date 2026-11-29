@@ -26,12 +26,12 @@ object KidsFilter {
         // conteúdo adulto / marcações
         "explicit", "explicito", "explicitly", "uncensored", "adult", "adults", "porn",
         "porno", "pornografia", "sexo", "sexual", "sexy", "nude", "nudes", "erotic",
-        "erotico", "sensual", "xxx", "18+", "nsfw",
+        "erotico", "sensual", "xxx", "18", "nsfw", "pornstar",
         // palavrões (pt/en/es)
         "porra", "caralho", "merda", "bosta", "foda", "foder", "fodase", "puta", "putaria",
         "viado", "cacete", "pinto", "pica", "cuzao", "arrombado", "desgraca",
         "fuck", "fucking", "shit", "bitch", "asshole", "bastard", "cunt", "dick",
-        "mierda", "joder", "puta", "puto", "cojones", "verga", "polla", "cabron"
+        "mierda", "joder", "puto", "cojones", "verga", "polla", "cabron"
     )
 
     /** Normaliza para tokens: minúsculas, sem acento, pontuação vira espaço. */
@@ -55,7 +55,7 @@ object KidsFilter {
     /** Uma faixa pode passar na triagem? No modo kids, rádio/stream não passa. */
     fun allow(song: Song, kids: Boolean): Boolean {
         if (!kids) return true
-        if (song.isRadio || song.isStream) return false
+        if (song.isRadio || song.isStream || song.isVideo || song.isPodcastVideo) return false
         return !isBlocked(song.title, song.artist, song.album)
     }
 

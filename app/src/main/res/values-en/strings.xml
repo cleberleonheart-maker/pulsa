@@ -30,11 +30,11 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.48):
-→ PROFILE STATUS
-• Optional status field in Profile, up to 80 characters, saved along with the nickname.
-• Status is included in backup/restore and listed in the report with the other profile data.
-• Older backups and profiles without a status keep working normally.
+    <string name="changelog">What is new (5.12.49):
+→ SAFER KIDS MODE
+• Filtering now also runs in the playback service, queue restore and Android Auto.
+• Turning it on re-filters the current queue; radio, streams, videos and explicit tracks stay out.
+• 4 to 8 digit PIN, protected change and downloads blocked while the mode is on.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -455,19 +455,23 @@
     <string name="data_saver">Video data saver</string>
     <string name="data_saver_hint">On 4G/5G, video drops to ~480p so it doesn\'t burn your data; on Wi-Fi the quality is unchanged.</string>
     <string name="kids_mode">Family/kids mode</string>
-    <string name="kids_mode_hint">Locks the volume, blocks radio and streams, and hides tracks with inappropriate content. Turning it on or off asks for a password.</string>
+    <string name="kids_mode_hint">Locks the volume, hides radio, streams, videos and podcasts in Android Auto, and filters explicit tracks. Turning it on or off asks for a password.</string>
     <string name="kids_pin">Kids mode password</string>
     <string name="kids_pin_hint">Protects family/kids mode and leaving it.</string>
     <string name="kids_pin_change">Change password</string>
+    <string name="kids_pin_change_new">New kids mode password (4 to 8 digits)</string>
     <string name="kids_pin_create">Create kids mode password</string>
-    <string name="kids_pin_new">New password (digits)</string>
+    <string name="kids_pin_new">New password (4 to 8 digits)</string>
     <string name="kids_pin_confirm">Confirm password</string>
     <string name="kids_pin_ask_off">Enter the password to turn it off</string>
     <string name="kids_pin_ask_change">Enter the current password</string>
     <string name="kids_pin_saved">Password updated</string>
     <string name="kids_pin_wrong">Wrong password</string>
     <string name="kids_pin_empty">Enter a password</string>
+    <string name="kids_pin_short">Use 4 to 8 digits</string>
     <string name="kids_pin_mismatch">The passwords don\'t match</string>
+    <string name="kids_queue_cleared">Kids mode is on: the queue has no allowed tracks.</string>
+    <string name="kids_download_blocked">Turn off kids mode to download files.</string>
     <string name="podcast_prefetch">Preload the next episode</string>
     <string name="podcast_prefetch_hint">While an episode plays, it downloads the next one in the queue over Wi-Fi so the switch doesn\'t stop to buffer. Wi-Fi only; never uses your mobile data.</string>
     <string name="podcast_auto_download">Download new episodes</string>

@@ -6,6 +6,8 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings as AndroidSettings
+import java.security.MessageDigest
+import java.util.Locale
 
 /**
  * Modo família/kids (item 293) — a parte que fala com o Android.
@@ -20,13 +22,19 @@ object KidsMode {
 
     /** SHA-256 em hexadecimal — não guardamos a senha em texto puro nas preferências. */
     fun hash(pin: String): String {
-        val bytes = java.security.MessageDigest.getInstance("SHA-256")
+        val bytes = MessageDigest.getInstance("SHA-256")
             .digest(pin.toByteArray(Charsets.UTF_8))
-        return bytes.joinToString("") { "%02x".format(it) }
+        return bytes.joinToString("") { "%02x".format(Locale.ROOT, it) }
     }
 
-    fun matches(pin: String, storedHash: String): Boolean =
-        storedHash.isNotBlank() && hash(pin) == storedHash
+    fun matches(pin: String, storedHash: String): Boolean {
+        val stored = storedHash.trim()
+        if (stored.isEmpty()) return false
+        return MessageDigest.isEqual(
+            hash(pin).toByteArray(Charsets.UTF_8),
+            stored.toByteArray(Charsets.UTF_8)
+        )
+    }
 
     private fun audio(context: Context): AudioManager? =
         context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
