@@ -14,6 +14,7 @@ import com.pulsa.player.dj.DjCommander
 import com.pulsa.player.dj.VirginMedia
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
+import com.pulsa.player.util.GestureRules
 import org.json.JSONObject
 
 /**
@@ -39,7 +40,6 @@ class WearBridgeService : WearableListenerService() {
         private const val TAG = "PulsaWear"
         private const val CMD_PATH = "/pulsa/cmd"
         private const val STATE_PATH = "/pulsa/state"
-        private const val SEEK_STEP_MS = 15_000L
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -57,10 +57,10 @@ class WearBridgeService : WearableListenerService() {
                 cmd == "next" -> control(node) { Playback.next() }
                 cmd == "prev" -> control(node) { Playback.prev() }
                 cmd == "seekfwd" -> control(node) {
-                    Playback.seekBy(SEEK_STEP_MS, Playback.currentSong?.durationMs ?: 0L)
+                    Playback.seekBy(GestureRules.SEEK_STEP_MS, Playback.currentSong?.durationMs ?: 0L)
                 }
                 cmd == "seekback" -> control(node) {
-                    Playback.seekBy(-SEEK_STEP_MS, Playback.currentSong?.durationMs ?: 0L)
+                    Playback.seekBy(-GestureRules.SEEK_STEP_MS, Playback.currentSong?.durationMs ?: 0L)
                 }
                 cmd == "fav" -> toggleFavorite(node)
                 cmd.startsWith("play:") -> playQuery(node, cmd.removePrefix("play:"))

@@ -1,13 +1,18 @@
 package com.pulsa.player
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+import android.widget.AbsSeekBar
+import android.widget.HorizontalScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.tabs.TabLayout
 import com.journeyapps.barcodescanner.ScanContract
 import com.pulsa.player.dj.Hotword
 import com.pulsa.player.playback.Playback
@@ -16,6 +21,7 @@ import com.pulsa.player.sync.MirrorQr
 import com.pulsa.player.core.Settings
 import com.pulsa.player.core.ThreadPool
 import com.pulsa.player.data.PlaylistBackup
+import com.pulsa.player.util.GestureRules
 import com.pulsa.player.ui.settings.bindAppearance
 import com.pulsa.player.ui.settings.bindAudio
 import com.pulsa.player.ui.settings.bindSync
@@ -29,16 +35,18 @@ import com.pulsa.player.ui.settings.applyRestore
 import com.pulsa.player.ui.settings.showRestoreReport
 import com.pulsa.player.ui.settings.SettingsSectionNav
 import com.pulsa.player.ui.settings.refreshKeyboardStatus
-import kotlin.math.abs
 
 class SettingsActivity : AppCompatActivity() {
 
     private var sectionNav: SettingsSectionNav? = null
-    private val swipeSlop by lazy { 72f * resources.displayMetrics.density }
+    private val swipeSlop by lazy { GestureRules.SECTION_SWIPE_DP * resources.displayMetrics.density }
     private var swipeStartX = 0f
     private var swipeStartY = 0f
+    private var swipeDownAtMs = 0L
+    private var swipePointerId = MotionEvent.INVALID_POINTER_ID
     private var swipeActive = false
     private var swipeBlocked = false
+    private var swipeMulti = false
 
     internal val backupLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -149,53 +157,91 @@ class SettingsActivity : AppCompatActivity() {
 
     /**
      * Abas horizontais: deslizar troca de seção. O toque é cancelado na view de baixo para não
-     * virar clique acidental; sliders horizontais ficam de fora para não perderem o arrasto.
+     * virar clique acidental. Controles que já usam arrasto horizontal — sliders, abas e
+     * scrolls horizontais — ficam de fora, e multi-toque nunca troca de seção.
      */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         val nav = sectionNav
         if (nav != null) {
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    swipePointerId = ev.getPointerId(0)
                     swipeStartX = ev.rawX
                     swipeStartY = ev.rawY
+                    swipeDownAtMs = SystemClock.elapsedRealtime()
                     swipeActive = false
-                    swipeBlocked = touchStartsOnSeekBar(ev)
+                    swipeMulti = false
+                    swipeBlocked = touchStartsOnHorizontalControl(ev)
                 }
 
-                MotionEvent.ACTION_MOVE -> if (!swipeActive && !swipeBlocked) {
-                    val dx = ev.rawX - swipeStartX
-                    val dy = ev.rawY - swipeStartY
-                    if (abs(dx) > swipeSlop && abs(dx) > abs(dy) * 1.2f) {
-                        swipeActive = true
-                        val cancel = MotionEvent.obtain(ev)
-                        cancel.action = MotionEvent.ACTION_CANCEL
-                        super.dispatchTouchEvent(cancel)
-                        cancel.recycle()
-                        nav.goBy(if (dx < 0) 1 else -1)
-                        return true
+                MotionEvent.ACTION_POINTER_DOWN -> swipeMulti = true
+
+                MotionEvent.ACTION_MOVE -> {
+                    if (ev.pointerCount > 1 || ev.findPointerIndex(swipePointerId) < 0) {
+                        swipeMulti = true
+                    }
+                    if (swipeActive) return true
+                    if (!swipeBlocked && !swipeMulti) {
+                        val dx = ev.rawX - swipeStartX
+                        val dy = ev.rawY - swipeStartY
+                        val elapsedMs = SystemClock.elapsedRealtime() - swipeDownAtMs
+                        val direction = GestureRules.sectionDirection(dx, dy, elapsedMs, swipeSlop)
+                        if (direction != 0) {
+                            swipeActive = true
+                            val cancel = MotionEvent.obtain(ev)
+                            cancel.action = MotionEvent.ACTION_CANCEL
+                            super.dispatchTouchEvent(cancel)
+                            cancel.recycle()
+                            nav.goBy(direction)
+                            return true
+                        }
                     }
                 }
 
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (swipeActive) {
-                    swipeActive = false
-                    return true
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    swipePointerId = MotionEvent.INVALID_POINTER_ID
+                    swipeMulti = false
+                    if (swipeActive) {
+                        swipeActive = false
+                        return true
+                    }
                 }
             }
         }
         return super.dispatchTouchEvent(ev)
     }
 
-    private fun touchStartsOnSeekBar(ev: MotionEvent): Boolean {
+    private fun touchStartsOnHorizontalControl(ev: MotionEvent): Boolean {
+        var v: View? = findViewById(android.R.id.content)
         val location = IntArray(2)
-        for (id in intArrayOf(R.id.audio_3d_depth_seek, R.id.surround_intensity_seek)) {
-            val view = findViewById<View>(id) ?: continue
-            if (view.visibility != View.VISIBLE) continue
-            view.getLocationOnScreen(location)
-            val insideX = ev.rawX >= location[0] && ev.rawX <= location[0] + view.width
-            val insideY = ev.rawY >= location[1] && ev.rawY <= location[1] + view.height
-            if (insideX && insideY) return true
+        while (v != null) {
+            if (v.visibility != View.VISIBLE) return false
+            v.getLocationOnScreen(location)
+            val inside = ev.rawX >= location[0] &&
+                ev.rawX < location[0] + v.width &&
+                ev.rawY >= location[1] &&
+                ev.rawY < location[1] + v.height
+            if (!inside) return false
+            if (v is AbsSeekBar || v is TabLayout || v is HorizontalScrollView ||
+                v.canScrollHorizontally(1) || v.canScrollHorizontally(-1)
+            ) return true
+            v = childAtPoint(v as? ViewGroup, ev.rawX, ev.rawY)
         }
         return false
+    }
+
+    private fun childAtPoint(group: ViewGroup?, x: Float, y: Float): View? {
+        if (group == null) return null
+        val location = IntArray(2)
+        for (i in group.childCount - 1 downTo 0) {
+            val child = group.getChildAt(i) ?: continue
+            if (child.visibility != View.VISIBLE) continue
+            child.getLocationOnScreen(location)
+            if (x >= location[0] && x < location[0] + child.width &&
+                y >= location[1] && y < location[1] + child.height
+            ) return child
+        }
+        return null
     }
 
     override fun onStart() {

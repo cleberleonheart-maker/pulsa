@@ -30,12 +30,13 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.52):
-→ RADIO MÁS ESTABLE CON INFO EN VIVO
-• La búsqueda y la sintonía prueban varios servidores y reutilizan la última respuesta si falla la red.
-• Las emisoras pueden mostrar la canción que suena ahora en la pantalla y en la notificación.
-• Corregido el error que aparecía en la emisora equivocada y la carátula pegada al cambiar de radio.
-• Las emisoras guardadas y Android Auto/Wear usan la misma lista, sin duplicados.
+    <string name="changelog">Novedades de esta versión (5.12.53):
+→ GESTOS MÁS SEGUROS EN TODA LA APP
+• Un detector compartido controla el mini reproductor, la carátula, el vídeo y las pestañas: menos arrastres perdidos y ningún cambio accidental de canción.
+• El doble toque en los bordes del vídeo ahora salta 15 s; un gesto cancelado ya no deja la barra de tiempo trabada.
+• Deslizar hacia los lados en la cola quita una canción (la que suena se queda), y el multi-toque/los sliders ya no cambian de sección en Ajustes.
+• Android TV, Leanback y Automotive se detectan para el D-pad, y el paso de 15 s es el mismo del reloj.
+• La pulsación larga solo inicia la selección cuando hay selección disponible.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -735,6 +736,7 @@
 
     <string name="dj_voice_queue_move_done">Movido al final de la fila: %1$s.</string>
     <string name="dj_voice_queue_move_none">No encontré nada que mover al final de la fila.</string>
+    <string name="queue_cannot_remove_current">La pista que suena no se puede quitar de la cola.</string>
     <string name="dj_voice_queue_save_empty">La fila está vacía, no hay nada que guardar.</string>
     <string name="dj_voice_queue_save_ask">¿Con qué nombre? Di: guarda la fila como lista y el nombre.</string>
     <string name="dj_voice_queue_save_done">Guardé %2$d canciones en la lista %1$s.</string>

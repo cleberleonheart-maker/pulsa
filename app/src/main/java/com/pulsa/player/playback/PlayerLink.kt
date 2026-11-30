@@ -55,6 +55,9 @@ interface PlayerLink {
     /** Reordena um item da fila para outra posição (arrastar para reordenar). */
     fun moveQueueItem(from: Int, to: Int): Boolean
 
+    /** Remove um item da fila por swipe; nunca remove a faixa que está tocando. */
+    fun removeQueueItem(at: Int): Boolean
+
     /** Pula para um item da fila pelo índice (toque na lista da fila). */
     fun jumpTo(index: Int): Boolean
 
@@ -129,6 +132,7 @@ class ServicePlayerLink(val service: PlaybackService) : PlayerLink {
 
     override fun moveToEnd(kind: String?): Song? = service.moveToEnd(kind)
     override fun moveQueueItem(from: Int, to: Int): Boolean = service.moveQueueItem(from, to)
+    override fun removeQueueItem(at: Int): Boolean = service.removeQueueItem(at)
     override fun jumpTo(index: Int): Boolean = service.jumpTo(index)
 
 

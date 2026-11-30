@@ -30,12 +30,13 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.52):
-→ MORE STABLE RADIO WITH LIVE TRACK INFO
-• Search and tuning try several servers and reuse the last response when the network fails.
-• Stations can show the track playing now on screen and in the notification.
-• Fixed the error shown on the wrong station and the artwork stuck when switching radio stations.
-• Saved stations and Android Auto/Wear now use the same list, without duplicates.
+    <string name="changelog">What is new (5.12.53):
+→ SAFER GESTURES EVERYWHERE
+• One shared detector handles the mini player, artwork, video and tabs: fewer missed drags and no accidental track skips.
+• Double-taping the video edges is now a 15 s seek; a canceled gesture no longer leaves the time bar stuck.
+• Swiping sideways in the queue removes a track (the playing one stays), and multi-touch/sliders no longer switch Settings sections.
+• Android TV, Leanback and Automotive are detected for the D-pad, and the 15 s step matches the watch.
+• Long-press only starts selection when selection is available.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -733,6 +734,7 @@
 
     <string name="dj_voice_queue_move_done">Moved to the end of the queue: %1$s.</string>
     <string name="dj_voice_queue_move_none">I couldn\'t find anything to move to the end of the queue.</string>
+    <string name="queue_cannot_remove_current">The playing track can\'t be removed from the queue.</string>
     <string name="dj_voice_queue_save_empty">The queue is empty, there\'s nothing to save.</string>
     <string name="dj_voice_queue_save_ask">What name? Say: save the queue as playlist and the name.</string>
     <string name="dj_voice_queue_save_done">Saved %2$d songs to the playlist %1$s.</string>

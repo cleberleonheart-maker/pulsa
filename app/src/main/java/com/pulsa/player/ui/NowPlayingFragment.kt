@@ -3,11 +3,7 @@ package com.pulsa.player.ui
 import android.os.Bundle
 
 import android.os.SystemClock
-import android.view.GestureDetector
-
-
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -37,7 +33,8 @@ import com.pulsa.player.audio.SleepTimer
 import com.pulsa.player.core.ThreadPool
 import com.pulsa.player.podcast.Chapters
 import com.pulsa.player.podcast.PodcastDb
-import kotlin.math.abs
+import com.pulsa.player.util.GestureRules
+import com.pulsa.player.util.GestureSwipeListener
 
 class NowPlayingFragment : Fragment() {
 
@@ -72,10 +69,7 @@ class NowPlayingFragment : Fragment() {
     private var lyricsLoading = false
     private var captionLines: List<Lyrics.Line> = emptyList()
     private var captionKey: String? = null
-    private var artSwipe: GestureDetector? = null
-
-    /** O passo dos botões de salto: 15 s, o mesmo do vídeo. */
-    private val SEEK_15_MS = 15_000L
+    private var artSwipe: GestureSwipeListener? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return inflater.inflate(R.layout.fragment_now_playing, container, false)
@@ -137,30 +131,21 @@ class NowPlayingFragment : Fragment() {
         // isso na tela de vídeo). A velocidade de episódio é separada da de vídeo no Settings.
         speedRow = view.findViewById(R.id.np_speed_row)
         speedView = view.findViewById(R.id.np_speed)
-        view.findViewById<View>(R.id.np_rewind).setOnClickListener { podcastJump(-SEEK_15_MS) }
-        view.findViewById<View>(R.id.np_forward).setOnClickListener { podcastJump(SEEK_15_MS) }
+        view.findViewById<View>(R.id.np_rewind).setOnClickListener { podcastJump(-GestureRules.SEEK_STEP_MS) }
+        view.findViewById<View>(R.id.np_forward).setOnClickListener { podcastJump(GestureRules.SEEK_STEP_MS) }
         speedView?.setOnClickListener { cyclePodcastSpeed() }
         view.findViewById<View>(R.id.np_chapters).setOnClickListener { showChapters() }
 
-        // Arrastar a capa para cima abre a fila (mesmo padrão de gesto do mini player).
-        artSwipe = GestureDetector(requireContext(), object : GestureDetector.SimpleOnGestureListener() {
-            override fun onFling(
-                e1: MotionEvent?,
-                e2: MotionEvent,
-                velocityX: Float,
-                velocityY: Float
-            ): Boolean {
-                val dx = e2.x - (e1?.x ?: e2.x)
-                val dy = e2.y - (e1?.y ?: e2.y)
-                if (dy < -60 && abs(dy) > abs(dx) && velocityY < -400) {
-                    QueueSheetFragment.show(parentFragmentManager)
-                    return true
-                }
-                return false
-            }
-        })
-        view.findViewById<View>(R.id.np_art_frame).setOnTouchListener { _, event ->
-            artSwipe?.onTouchEvent(event) ?: false
+        // Arrastar a capa para cima abre a fila. A capa vive dentro de um ScrollView: o
+        // `requestDisallowInterceptTouchEvent` impede que o pai roube o arrasto vertical.
+        artSwipe = GestureSwipeListener(
+            requireContext(),
+            GestureSwipeListener.Direction.UP,
+            onSwipe = { QueueSheetFragment.show(parentFragmentManager) },
+            onDrag = { v, _ -> v.parent?.requestDisallowInterceptTouchEvent(true) }
+        )
+        view.findViewById<View>(R.id.np_art_frame).setOnTouchListener { v, event ->
+            artSwipe?.onTouch(v, event) ?: false
         }
         if (com.pulsa.player.util.UiMode.isTv(requireContext())) {
             val artFrame = view.findViewById<View>(R.id.np_art_frame)

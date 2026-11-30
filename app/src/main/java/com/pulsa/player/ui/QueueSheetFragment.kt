@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.view.doOnLayout
 import com.pulsa.player.util.TvFocus
 import androidx.fragment.app.FragmentManager
@@ -21,7 +22,8 @@ import com.pulsa.player.ui.adapter.QueueAdapter
  * A fila de reprodução, aberta arrastando a capa para cima na tela de reprodução.
  *
  * Mostra a fila atual ([Playback.queue]) com o item que está tocando em destaque e permite
- * arrastar para reordenar ([Playback.moveQueueItem]) ou tocar para pular ([Playback.jumpTo]).
+ * arrastar para reordenar ([Playback.moveQueueItem]), arrastar para os lados para remover
+ * ([Playback.removeQueueItem]) ou tocar para pular ([Playback.jumpTo]).
  */
 class QueueSheetFragment : BottomSheetDialogFragment() {
 
@@ -66,7 +68,7 @@ class QueueSheetFragment : BottomSheetDialogFragment() {
 
         val callback = object : ItemTouchHelper.SimpleCallback(
             ItemTouchHelper.UP or ItemTouchHelper.DOWN,
-            0
+            ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
         ) {
             override fun onMove(
                 recyclerView: RecyclerView,
@@ -80,7 +82,25 @@ class QueueSheetFragment : BottomSheetDialogFragment() {
                 return true
             }
 
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val pos = viewHolder.bindingAdapterPosition
+                if (pos == RecyclerView.NO_POSITION) return
+                if (pos == Playback.index) {
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.queue_cannot_remove_current,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    a.submit(Playback.queue, Playback.index)
+                    return
+                }
+                if (Playback.removeQueueItem(pos)) {
+                    a.removeItem(pos)
+                    a.markCurrent(Playback.index)
+                } else {
+                    a.submit(Playback.queue, Playback.index)
+                }
+            }
         }
         ItemTouchHelper(callback).attachToRecyclerView(list)
     }

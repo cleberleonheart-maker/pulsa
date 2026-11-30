@@ -33,12 +33,13 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.52):
-→ RÁDIO MAIS ESTÁVEL E COM INFORMAÇÃO AO VIVO
-• A busca e a sintonia tentam vários servidores e reaproveitam a última resposta quando a rede falha.
-• A emissora pode mostrar a faixa que está tocando agora na tela e na notificação.
-• Corrigido o erro que aparecia na estação errada e a capa que ficava presa ao trocar de rádio.
-• As estações salvas e as do Android Auto/Wear usam a mesma lista, sem duplicatas.
+    <string name="changelog">Novidades desta versão (5.12.53):
+→ GESTOS MAIS SEGUROS EM TODO O APP
+• Um detector compartilhado cuida do mini player, da capa, do vídeo e das abas: menos arrastos perdidos e nenhuma troca acidental de faixa.
+• O toque duplo nas bordas do vídeo virou salto de 15 s; gesto cancelado não deixa a barra de tempo travada.
+• Arrastar para os lados na fila remove a música (a que está tocando fica), e multi-toque/sliders não trocam mais de seção nos Ajustes.
+• Android TV, Leanback e Automotive são reconhecidos para o D-pad, e o salto de 15 s é o mesmo do relógio.
+• Long-press só inicia a seleção quando há seleção disponível.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -739,6 +740,7 @@
 
     <string name="dj_voice_queue_move_done">Movido para o fim da fila: %1$s.</string>
     <string name="dj_voice_queue_move_none">Não achei nada para mover para o fim da fila.</string>
+    <string name="queue_cannot_remove_current">A faixa que está tocando não pode sair da fila.</string>
     <string name="dj_voice_history_none">Ainda não tocou nada desse tipo hoje.</string>
     <string name="dj_voice_history_all">Já tocou hoje: %1$s.</string>
     <string name="dj_voice_history_none_yesterday">Ontem também não tocou nada desse tipo.</string>

@@ -283,6 +283,9 @@ object Playback {
     /** Reordena um item da fila (arrastar para reordenar na tela de reprodução). */
     fun moveQueueItem(from: Int, to: Int): Boolean = link?.moveQueueItem(from, to) ?: false
 
+    /** Remove um item da fila por swipe; a faixa atual fica (para não interromper a música). */
+    fun removeQueueItem(at: Int): Boolean = link?.removeQueueItem(at) ?: false
+
     /** Pula para um item da fila pelo índice (toque na lista da fila). */
     fun jumpTo(index: Int): Boolean = link?.jumpTo(index) ?: false
 

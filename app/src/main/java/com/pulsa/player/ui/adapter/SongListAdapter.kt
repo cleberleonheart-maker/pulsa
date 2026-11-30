@@ -187,9 +187,10 @@ class SongListAdapter(
                 }
             }
             itemView.setOnLongClickListener {
-                selection?.start(song.id)
-                // true = consumiu o toque, senão o sistema acha que é um clique e dispara
-                // o `setOnClickListener` logo em seguida, marcando e desmarcando.
+                val s = selection ?: return@setOnLongClickListener false
+                s.start(song.id)
+                // Só consome quando a seleção realmente começou. Sem controlador de seleção,
+                // devolver true engolia o long-press de outros gestos (menu/contexto).
                 true
             }
             // Em modo seleção o menu de três pontinhos não faz sentido: ele age em UM item,

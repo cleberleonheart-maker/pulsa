@@ -5,10 +5,8 @@ import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
-import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.Menu
-import android.view.MotionEvent
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -65,10 +63,10 @@ import com.pulsa.player.core.Settings
 import com.pulsa.player.sync.AccountRegister
 import com.pulsa.player.sync.Telemetry
 import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.util.GestureSwipeListener
 import com.pulsa.player.util.TvFocus
 import com.pulsa.player.util.UiMode
 import com.pulsa.player.util.UpdateChecker
-import kotlin.math.abs
 
 class MainActivity : AppCompatActivity(), Playback.Listener {
 
@@ -97,7 +95,7 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
     private lateinit var miniLike: ImageView
     private lateinit var miniVirgin: ImageView
     private lateinit var miniRadioNext: ImageView
-    private var miniSwipeDetector: GestureDetector? = null
+    private var miniSwipe: GestureSwipeListener? = null
     private var currentTag = VirginHomeFragment::class.java.simpleName
     private var playbackBind: Playback.Bind? = null
     private var appliedAccent: String = Settings.ACCENT_PURPLE
@@ -375,27 +373,16 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
             true
         }
         miniPlayer.setOnClickListener { openNowPlaying() }
-        miniSwipeDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onFling(
-                e1: MotionEvent?,
-                e2: MotionEvent,
-                velocityX: Float,
-                velocityY: Float
-            ): Boolean {
-                val dx = e2.x - (e1?.x ?: e2.x)
-                val dy = e2.y - (e1?.y ?: e2.y)
-                if (abs(dx) > abs(dy) && abs(dx) > 60 && abs(velocityX) > 400) {
-                    if (Playback.queue.isNotEmpty()) {
-                        if (dx < 0) Playback.prev() else Playback.next()
-                    }
-                    return true
-                }
-                return false
+        // Sentido usual do player: dedo para a esquerda avança, para a direita volta.
+        miniSwipe = GestureSwipeListener(
+            this,
+            GestureSwipeListener.Direction.HORIZONTAL
+        ) { direction ->
+            if (Playback.queue.isNotEmpty()) {
+                if (direction > 0) Playback.next() else Playback.prev()
             }
-        })
-        miniPlayer.setOnTouchListener { _, event ->
-            miniSwipeDetector?.onTouchEvent(event) ?: false
         }
+        miniPlayer.setOnTouchListener { v, event -> miniSwipe?.onTouch(v, event) ?: false }
         // Android TV: sem toque, o D-pad precisa focar o mini player inteiro para abrir a
         // reprodução; o foco cai primeiro nele quando há algo tocando.
         if (UiMode.isTv(this)) {

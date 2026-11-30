@@ -56,6 +56,13 @@ class QueueAdapter(
         onMove(from, to)
     }
 
+    /** Remove o item já aceito pelo motor; o índice atual é re-sincronizado por `markCurrent`. */
+    fun removeItem(at: Int) {
+        if (at !in items.indices) return
+        items.removeAt(at)
+        notifyItemRemoved(at)
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_song, parent, false)
         TvFocus.apply(view)

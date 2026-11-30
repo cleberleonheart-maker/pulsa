@@ -20,10 +20,9 @@ android {
     defaultConfig {
         applicationId = "com.pulsa.player"
         minSdk = 23
-targetSdk = 34
-
-        versionCode = 249
-        versionName = "5.12.52"
+        targetSdk = 34
+        versionCode = 250
+        versionName = "5.12.53"
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 

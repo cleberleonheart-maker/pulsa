@@ -1521,6 +1521,38 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
+     * Fila universal — remove um item por swipe na folha da fila.
+     *
+     * A faixa atual nunca sai: remover o item corrente faria o ExoPlayer avançar e interromperia
+     * a reprodução por um gesto que era só de limpeza da fila. Para os outros itens usamos
+     * `removeMediaItem` do Media3, que preserva a posição corrente — o mesmo caminho de
+     * `moveQueueItem`, sem `prepareCurrent()` (que zeraria o ponto da música).
+     */
+    fun removeQueueItem(at: Int): Boolean {
+        val p = transport ?: return false
+        val size = queue.size
+        if (size < 2) return false
+        val curIdx = index.coerceIn(0, size - 1)
+        if (at !in 0 until size || at == curIdx) return false
+        val original = queue
+        val mutable = original.toMutableList()
+        mutable.removeAt(at)
+        queue = mutable
+        val ok = runCatching {
+            p.removeMediaItem(at)
+            true
+        }.getOrDefault(false)
+        if (!ok) {
+            queue = original
+            return false
+        }
+        if (at < curIdx) index = curIdx - 1
+        Playback.notifySong(currentSong, index)
+        saveQueueState()
+        return true
+    }
+
+    /**
      * Fila universal — pula para um item da fila pelo índice (toque na lista da fila).
      *
      * Usa `seekTo(índice)` e deixa o [adoptPlayerIndex] reconciliar `queue`/`index` — é o

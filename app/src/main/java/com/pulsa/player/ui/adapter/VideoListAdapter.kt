@@ -167,9 +167,10 @@ class VideoListAdapter(
                 }
             }
             itemView.setOnLongClickListener {
-                selection?.start(video.id)
-                // Consome o toque: sem isto o `setOnClickListener` dispara logo em
-                // seguida e o item entra e sai da seleção no mesmo gesto.
+                val s = selection ?: return@setOnLongClickListener false
+                s.start(video.id)
+                // Só consome quando a seleção realmente começou; sem controlador, o
+                // long-press precisa continuar livre para o menu de contexto do sistema.
                 true
             }
             // O menu age em um item só, e em modo seleção a barra age em todos os marcados.

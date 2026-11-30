@@ -53,6 +53,7 @@ import com.pulsa.player.podcast.Chapters
 import com.pulsa.player.podcast.FeedParser
 import com.pulsa.player.ui.ChapterSheetFragment
 import com.pulsa.player.sync.Lyrics
+import com.pulsa.player.util.GestureRules
 import com.pulsa.player.util.TvFocus
 import com.pulsa.player.util.UiMode
 import java.io.File
@@ -81,14 +82,8 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
         private const val EXTRA_ATTACH = "video_attach"
         private const val HIDE_DELAY = 3000L
 
-        /** Quanto o dedo anda antes de o arrasto virar seek (px). */
-        private const val SCRUB_TOUCH_SLOP = 24f
-
-        /** Salto do toque duplo: 10 s, o mesmo que o YouTube usa. */
-        private const val SEEK_STEP_MS = 10_000L
-
-        /** Salto dos botões: 15 s, o outro valor do YouTube. */
-        private const val SEEK_15_MS = 15_000L
+        /** Quanto o dedo anda antes de o arrasto virar seek (dp). */
+        private const val SCRUB_TOUCH_SLOP_DP = 24f
 
         fun start(context: Context, videos: List<Video>, index: Int) {
             val ids = ArrayList(videos.map { it.id })
@@ -236,9 +231,18 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
     private var scrubbing = false
     private var scrubStart = 0L
     private var scrubDuration = 0L
+    private var scrubPointerId = MotionEvent.INVALID_POINTER_ID
+    private var touchMulti = false
+
+    private val scrubSlopPx: Float
+        get() = SCRUB_TOUCH_SLOP_DP * resources.displayMetrics.density
 
     private val scrubWidth: Float
-        get() = findViewById<View>(R.id.vp_root)?.width?.toFloat() ?: 0f
+        get() = if (seekBar.width > 0) {
+            seekBar.width.toFloat()
+        } else {
+            findViewById<View>(R.id.vp_root)?.width?.toFloat() ?: 0f
+        }
 
     /** Texto do botão de legenda: "CC" quando há uma trilha, "CC 2" quando há várias. */
     private var currentTrackLabel = ""
@@ -336,8 +340,8 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
 
         // F2: saltos de 15s. São passos de *tempo*, então ficam perto do play/pause —
         // é onde o dedo já está, e é a operação mais usada depois de pausa.
-        findViewById<ImageButton>(R.id.vp_rewind).setOnClickListener { seekBy(-SEEK_15_MS) }
-        findViewById<ImageButton>(R.id.vp_forward).setOnClickListener { seekBy(SEEK_15_MS) }
+        findViewById<ImageButton>(R.id.vp_rewind).setOnClickListener { seekBy(-GestureRules.SEEK_STEP_MS) }
+        findViewById<ImageButton>(R.id.vp_forward).setOnClickListener { seekBy(GestureRules.SEEK_STEP_MS) }
 
         speedView = findViewById(R.id.vp_speed)
         speedView.setOnClickListener { cycleSpeed() }
@@ -393,9 +397,8 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
              * player de vídeo. Antes esse gesto trocava de faixa — e era o gesto mais usado
              * da tela, então "voltar 10 segundos" era impossível.
              *
-             * Next/prev continuam existindo, mas por toque duplo nas bordas (que é o padrão
-             * do YouTube) e pelos botões: são ações de faixa, e pular de faixa por um arrasto
-             * sem querer é pior do que não ter.
+             * Next/prev continuam nos botões e nas teclas; o toque duplo nas bordas é o
+             * salto temporal padrão de player. Pular de faixa por arrasto sem querer é pior.
              */
             override fun onScroll(
                 e1: MotionEvent?,
@@ -403,13 +406,13 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
                 distanceX: Float,
                 distanceY: Float
             ): Boolean {
-                if (e1 == null) return false
+                if (e1 == null || touchMulti) return false
                 val dx = e1.x - e2.x
                 val dy = e1.y - e2.y
                 // Só horizontal, e só quando ainda não começou: o vertical é do sistema.
                 if (abs(dy) > abs(dx)) return false
                 if (!scrubbing) {
-                    if (abs(dx) < SCRUB_TOUCH_SLOP) return false
+                    if (abs(dx) < scrubSlopPx) return false
                     scrubbing = true
                     // Congela o cursor: sem isso a posição segue correndo por baixo do dedo e
                     // o texto de tempo mostra um número que não é o que está sendo arrastado.
@@ -426,26 +429,54 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
             }
 
             override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                val w = scrubWidth
-                if (w > 0f) {
-                    // Bordas de 1/3 da tela: toque duplo à esquerda volta, à direita avança.
-                    // No meio, o toque duplo não tem ação — aí vale o toque simples.
-                    when {
-                        e.x < w / 3f -> return seekBy(-SEEK_STEP_MS)
-                        e.x > w * 2f / 3f -> return seekBy(SEEK_STEP_MS)
-                    }
-                }
                 toggleControls()
                 return true
             }
+
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                val w = scrubWidth
+                if (w <= 0f) return false
+                // Bordas de 1/3 da tela: toque duplo à esquerda volta, à direita avança.
+                // No meio não há ação — o toque simples já abre/fecha os controles.
+                return when {
+                    e.x < w / 3f -> seekBy(-GestureRules.SEEK_STEP_MS)
+                    e.x > w * 2f / 3f -> seekBy(GestureRules.SEEK_STEP_MS)
+                    else -> false
+                }
+            }
         })
         findViewById<View>(R.id.vp_root).setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    scrubPointerId = e.getPointerId(0)
+                    touchMulti = false
+                }
+                MotionEvent.ACTION_POINTER_DOWN -> {
+                    touchMulti = true
+                    cancelScrub()
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (e.pointerCount > 1 || e.findPointerIndex(scrubPointerId) < 0) {
+                        touchMulti = true
+                        cancelScrub()
+                    }
+                }
+                MotionEvent.ACTION_CANCEL -> cancelScrub()
+            }
+            val handled = if (touchMulti && e.actionMasked == MotionEvent.ACTION_MOVE) {
+                false
+            } else {
+                detector.onTouchEvent(e)
+            }
             // O `onScroll` do detector já reposiciona a barra a cada pixel; o `ACTION_UP`
             // é o que entrega a posição ao motor, porque durante o arrasto ela é só
             // pré-visualização — o vídeo não deve pular 40 vezes enquanto o dedo anda.
-            detector.onTouchEvent(e)
             if (e.actionMasked == MotionEvent.ACTION_UP) commitScrub()
-            true
+            if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) {
+                scrubPointerId = MotionEvent.INVALID_POINTER_ID
+                touchMulti = false
+            }
+            e.actionMasked == MotionEvent.ACTION_DOWN || handled
         }
 
         // F2b: terceiro modo de entrada — a tela gruda no que a fila já está tocando. Vem
@@ -731,6 +762,16 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         applyOrientation(newConfig.orientation)
+    }
+
+    /** Gesto cancelado (barra do sistema, interrupção): devolve a barra ao tempo real. */
+    private fun cancelScrub() {
+        if (!scrubbing) return
+        scrubbing = false
+        val real = Playback.position
+        seekBar.progress = real.coerceIn(0L, seekBar.max.toLong()).toInt()
+        currentText.text = Helper.formatDuration(real)
+        scheduleHide()
     }
 
     /** Fim do arrasto: o que o dedo deixou vira a posição real do motor. */
@@ -1373,11 +1414,11 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
                 return true
             }
             KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
-                seekBy(SEEK_15_MS)
+                seekBy(GestureRules.SEEK_STEP_MS)
                 return true
             }
             KeyEvent.KEYCODE_MEDIA_REWIND -> {
-                seekBy(-SEEK_15_MS)
+                seekBy(-GestureRules.SEEK_STEP_MS)
                 return true
             }
             KeyEvent.KEYCODE_DPAD_LEFT,
@@ -1391,8 +1432,8 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
                 // invisível. Esquerda/direita mantém o salto de 15 s do toque duplo.
                 if (topBar.visibility != View.VISIBLE) {
                     when (keyCode) {
-                        KeyEvent.KEYCODE_DPAD_LEFT -> seekBy(-SEEK_15_MS)
-                        KeyEvent.KEYCODE_DPAD_RIGHT -> seekBy(SEEK_15_MS)
+                        KeyEvent.KEYCODE_DPAD_LEFT -> seekBy(-GestureRules.SEEK_STEP_MS)
+                        KeyEvent.KEYCODE_DPAD_RIGHT -> seekBy(GestureRules.SEEK_STEP_MS)
                         else -> showControls()
                     }
                     playBtn.requestFocus()

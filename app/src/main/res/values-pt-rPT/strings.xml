@@ -9,12 +9,13 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.52):
-→ RÁDIO MAIS ESTÁVEL E COM INFORMAÇÃO EM DIRETO
-• A pesquisa e a sintonia tentam vários servidores e reaproveitam a última resposta quando a rede falha.
-• As emissoras podem mostrar a faixa a tocar agora no ecrã e na notificação.
-• Corrigido o erro que aparecia na estação errada e a capa que ficava presa ao mudar de rádio.
-• As estações guardadas e o Android Auto/Wear usam a mesma lista, sem duplicados.
+    <string name="changelog">Novidades desta versão (5.12.53):
+→ GESTOS MAIS SEGUROS EM TODA A APP
+• Um detetor partilhado trata do mini reprodutor, da capa, do vídeo e dos separadores: menos arrastos perdidos e nenhuma troca acidental de faixa.
+• O toque duplo nas bordas do vídeo passou a salto de 15 s; um gesto cancelado já não deixa a barra de tempo presa.
+• Arrastar para os lados na fila remove a faixa (a que está a tocar fica), e o multi-toque/os controlos deslizantes já não mudam de secção nos Ajustes.
+• Android TV, Leanback e Automotive são reconhecidos para o D-pad, e o passo de 15 s é o mesmo do relógio.
+• O toque longo só inicia a seleção quando há seleção disponível.
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -341,6 +342,7 @@
     <string name="dj_voice_week_none">Esta semana ainda não registei nenhuma reprodução. Vamos dar o play!</string>
     <string name="dj_voice_year_none">Ainda não tenho um ano de histórico. Continua a ouvir que eu monto o seu replay.</string>
     <string name="dj_voice_queue_save_empty">A fila está vazia, não há nada para guardar.</string>
+    <string name="queue_cannot_remove_current">A faixa que está a tocar não pode sair da fila.</string>
     <string name="dj_voice_queue_save_ask">Com que nome? Diga: salva a fila como playlist e o nome.</string>
     <string name="dj_voice_queue_save_done">Guardei %2$d músicas na playlist %1$s.</string>
     <string name="dj_voice_history_none">Ainda não tocou nada desse tipo hoje.</string>
