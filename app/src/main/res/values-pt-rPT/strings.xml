@@ -9,10 +9,12 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.51):
-→ MÃOS-LIVRES EM SEQUÊNCIA
-• Depois de um comando reconhecido, o microfone reabre até duas janelas curtas para falar de novo sem tocar em «Ouvir».
-• A janela só reabre quando a Virgin termina de responder; o silêncio ou o limite encerra a escuta.
+    <string name="changelog">Novidades desta versão (5.12.52):
+→ RÁDIO MAIS ESTÁVEL E COM INFORMAÇÃO EM DIRETO
+• A pesquisa e a sintonia tentam vários servidores e reaproveitam a última resposta quando a rede falha.
+• As emissoras podem mostrar a faixa a tocar agora no ecrã e na notificação.
+• Corrigido o erro que aparecia na estação errada e a capa que ficava presa ao mudar de rádio.
+• As estações guardadas e o Android Auto/Wear usam a mesma lista, sem duplicados.
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -558,6 +560,7 @@
     <string name="radio_add_search_btn">Procurar estações online</string>
     <string name="radio_tune_fail">Não foi possível procurar rádios</string>
     <string name="radio_search_fail">Não foi possível procurar estações. Verifique a sua ligação.</string>
+    <string name="radio_search_cached">Sem rede — a mostrar as estações da última pesquisa</string>
 
     <string name="gestures_desc">Agite o dispositivo para trocar de música e incline para mudar o volume</string>
     <string name="v_scan">Procurar no dispositivo</string>

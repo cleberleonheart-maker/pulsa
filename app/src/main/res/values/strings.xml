@@ -33,10 +33,12 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.51):
-→ MÃOS-LIVRES EM SEQUÊNCIA
-• Depois de um comando reconhecido, o microfone reabre por até duas janelas curtas para você falar de novo sem tocar em "Ouvir".
-• A janela só reabre quando a Virgin termina de responder; silêncio ou o limite encerra a escuta.
+    <string name="changelog">Novidades desta versão (5.12.52):
+→ RÁDIO MAIS ESTÁVEL E COM INFORMAÇÃO AO VIVO
+• A busca e a sintonia tentam vários servidores e reaproveitam a última resposta quando a rede falha.
+• A emissora pode mostrar a faixa que está tocando agora na tela e na notificação.
+• Corrigido o erro que aparecia na estação errada e a capa que ficava presa ao trocar de rádio.
+• As estações salvas e as do Android Auto/Wear usam a mesma lista, sem duplicatas.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -671,6 +673,7 @@
     <string name="radio_remove_confirm">Remover %1$s das suas estações?</string>
     <string name="radio_search_empty">Nenhuma estação encontrada com esse nome</string>
     <string name="radio_search_fail">Não foi possível buscar estações. Verifique sua conexão.</string>
+    <string name="radio_search_cached">Sem rede — mostrando as estações da última busca</string>
     <string name="radio_your_stations">Suas estações</string>
 
     <string name="dj_title">DJ Virtual</string>

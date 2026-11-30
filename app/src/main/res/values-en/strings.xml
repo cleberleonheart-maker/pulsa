@@ -30,10 +30,12 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.51):
-→ HANDS-FREE FOLLOW-UPS
-• After a recognized command, the mic reopens for up to two short windows so you can speak again without tapping "Listen".
-• It only reopens after the Virgin finishes replying; silence or the limit ends the conversation.
+    <string name="changelog">What is new (5.12.52):
+→ MORE STABLE RADIO WITH LIVE TRACK INFO
+• Search and tuning try several servers and reuse the last response when the network fails.
+• Stations can show the track playing now on screen and in the notification.
+• Fixed the error shown on the wrong station and the artwork stuck when switching radio stations.
+• Saved stations and Android Auto/Wear now use the same list, without duplicates.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -665,6 +667,7 @@
     <string name="radio_remove_confirm">Remove %1$s from your stations?</string>
     <string name="radio_search_empty">No stations found with that name</string>
     <string name="radio_search_fail">Could not search stations. Check your connection.</string>
+    <string name="radio_search_cached">Offline — showing stations from the last search</string>
     <string name="radio_your_stations">Your stations</string>
 
     <string name="dj_title">Virtual DJ</string>

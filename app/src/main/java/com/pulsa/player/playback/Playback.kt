@@ -37,6 +37,9 @@ object Playback {
 
         /** F2: a velocidade efetiva mudou (usuário mexeu, ou a faixa mudou de tipo). */
         fun onSpeedChanged(speed: Float) {}
+
+        /** Rádio: a emissora informou a faixa tocando agora (metadata ICY). */
+        fun onRadioMeta(title: String?) {}
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -432,5 +435,11 @@ object Playback {
     fun notifySpeedChanged(speed: Float) {
         val l = listener ?: return
         onMain { l.onSpeedChanged(speed) }
+    }
+
+    /** Rádio — a faixa tocando agora mudou (metadata ICY). */
+    fun notifyRadioMeta(title: String?) {
+        val l = listener ?: return
+        onMain { l.onRadioMeta(title) }
     }
 }

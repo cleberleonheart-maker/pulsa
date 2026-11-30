@@ -200,7 +200,7 @@ internal class PulsaLibraryTree(private val context: Context) {
         "radio" -> if (kidsMode()) {
             ImmutableList.of()
         } else {
-            ImmutableList.copyOf(RadioStations.list(context).map { playable(it) })
+            ImmutableList.copyOf(RadioStations.all(context).map { playable(it) })
         }
         "playlists" -> ImmutableList.copyOf(
             db.playlists().map {
@@ -283,7 +283,7 @@ internal class PulsaLibraryTree(private val context: Context) {
             add(db.favorites().filter { it.matches(needle) }.visibleForKids().mapNotNull { playable(it) })
         }
         if (!kids && out.size < limit) {
-            add(RadioStations.list(context).filter { it.matches(needle) }.map { playable(it) })
+            add(RadioStations.all(context).filter { it.matches(needle) }.map { playable(it) })
         }
         if (!kids && out.size < limit && Permissions.hasVideo(context)) {
             add(VideoLibrary.all(context).filter { it.title.lowercase().contains(needle) }
@@ -320,7 +320,9 @@ internal class PulsaLibraryTree(private val context: Context) {
         if (mediaId.startsWith("radio:")) {
             if (kidsMode()) return null
             val url = mediaId.removePrefix("radio:")
-            return RadioStations.list(context).firstOrNull { it.url == url }?.let { playable(it) }
+            return RadioStations.all(context).firstOrNull {
+                RadioStations.normUrl(it.url) == RadioStations.normUrl(url)
+            }?.let { playable(it) }
         }
         if (mediaId.startsWith("podcast:")) {
             if (kidsMode()) return null
@@ -367,7 +369,9 @@ internal class PulsaLibraryTree(private val context: Context) {
             mediaId.startsWith("radio:") -> {
                 if (kidsMode()) return null
                 val url = mediaId.removePrefix("radio:")
-                val station = RadioStations.list(context).firstOrNull { it.url == url } ?: return null
+                val station = RadioStations.all(context).firstOrNull {
+                    RadioStations.normUrl(it.url) == RadioStations.normUrl(url)
+                } ?: return null
                 Song(
                     // mesmo id sintético do `PlaybackService.restoreRadioResume`, para o item
                     // entrar na fila com a mesma identidade de quando o rádio é retomado

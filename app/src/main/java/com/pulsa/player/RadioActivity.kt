@@ -19,14 +19,10 @@ import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.ui.AnimatedBackground
 import com.pulsa.player.core.CrashLogger
+import com.pulsa.player.core.RadioBrowser
 import com.pulsa.player.core.RadioStations
 import com.pulsa.player.core.Settings
 import com.pulsa.player.core.ThreadPool
-import org.json.JSONArray
-import java.io.BufferedReader
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
 
 class RadioActivity : AppCompatActivity() {
 
@@ -40,6 +36,7 @@ class RadioActivity : AppCompatActivity() {
     private var playbackBind: Playback.Bind? = null
     private var activeStation: Station? = null
     private var errorShownFor: String? = null
+    private var radioNowPlaying: String? = null
 
     /** Botão de sintonia do diálogo de adicionar, para mostrar a contagem de locais. */
     private var tuneButton: Button? = null
@@ -69,9 +66,11 @@ class RadioActivity : AppCompatActivity() {
         super.onStart()
         playbackBind = Playback.connect(this) {
             pendingStation?.let { flushPending(it) }
+            syncActiveFromPlayback()
             renderStatus()
             highlightActive()
         }
+        Playback.listener = playbackListener
     }
 
     override fun onStop() {
@@ -101,14 +100,11 @@ class RadioActivity : AppCompatActivity() {
                 Toast.makeText(this@RadioActivity, R.string.radio_error, Toast.LENGTH_SHORT).show()
             }
         }
-    }
 
-    override fun onResume() {
-        super.onResume()
-        Playback.listener = playbackListener
-        syncActiveFromPlayback()
-        renderStatus()
-        highlightActive()
+        override fun onRadioMeta(title: String?) {
+            radioNowPlaying = title
+            renderStatus()
+        }
     }
 
     private fun rebuildList() {
@@ -237,7 +233,9 @@ class RadioActivity : AppCompatActivity() {
      * o do número que o motor aceitou, e não o do que foi pedido.
      */
     private fun showStationMenu(station: Station) {
-        val saved = RadioStations.list(this).any { it.url == station.url }
+        val saved = RadioStations.list(this).any {
+            RadioStations.normUrl(it.url) == RadioStations.normUrl(station.url)
+        }
         val labels = mutableListOf(
             getString(R.string.radio_play),
             getString(R.string.add_to_queue)
@@ -277,7 +275,9 @@ class RadioActivity : AppCompatActivity() {
             .setPositiveButton(R.string.delete) { d, _ ->
                 d.dismiss()
                 RadioStations.remove(this, station.url)
-                if (activeStation?.url == station.url) Playback.toggle()
+                if (activeStation?.url?.let { RadioStations.normUrl(it) } ==
+                    RadioStations.normUrl(station.url)
+                ) Playback.toggle()
                 Toast.makeText(this, R.string.radio_removed, Toast.LENGTH_SHORT).show()
                 rebuildList()
             }
@@ -288,40 +288,31 @@ class RadioActivity : AppCompatActivity() {
     private fun searchOnline(query: String) {
         statusText.text = getString(R.string.radio_status_connecting)
         ThreadPool.postNetwork {
-            val results = try {
-                val encoded = URLEncoder.encode(query, "UTF-8")
-                val url = URL("https://de1.api.radio-browser.info/json/stations/search?name=$encoded&limit=15&hidebroken=true")
-                val conn = (url.openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 8000
-                    readTimeout = 8000
-                    requestMethod = "GET"
-                    setRequestProperty("User-Agent", "PulsaRadio/3.42 (Android)")
-                }
-                val body = try {
-                    val reader = BufferedReader(conn.inputStream.reader(Charsets.UTF_8))
-                    reader.use { it.readText() }
-                } finally {
-                    conn.disconnect()
-                }
-                parseStations(body, 10)
+            val result = try {
+                RadioBrowser.search(this, query)
             } catch (e: Exception) {
                 CrashLogger.writeLog(this, "RADIO busca falhou $query -> $e")
                 null
             }
             ThreadPool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
-                setStatusStopped()
-                if (results == null) {
+                renderStatus()
+                if (result == null) {
                     Toast.makeText(this@RadioActivity, R.string.radio_search_fail, Toast.LENGTH_SHORT).show()
                     return@onUi
                 }
-                if (results.isEmpty()) {
+                if (result.stations.isEmpty()) {
                     Toast.makeText(this@RadioActivity, R.string.radio_search_empty, Toast.LENGTH_SHORT).show()
                     return@onUi
                 }
-                showSearchResults(results)
+                if (result.cached) toastCached()
+                showSearchResults(result.stations)
             }
         }
+    }
+
+    private fun toastCached() {
+        Toast.makeText(this, R.string.radio_search_cached, Toast.LENGTH_SHORT).show()
     }
 
     /**
@@ -338,34 +329,16 @@ class RadioActivity : AppCompatActivity() {
         val state = RadioStations.state(this)
         statusText.text = getString(R.string.radio_status_connecting)
         ThreadPool.postNetwork {
-            val found = try {
-                val url = URL(
-                    "https://de1.api.radio-browser.info/json/stations/search" +
-                        "?state=${URLEncoder.encode(state, "UTF-8")}" +
-                        "&countrycode=BR&limit=60&hidebroken=true" +
-                        "&order=clickcount&reverse=true"
-                )
-                val conn = (url.openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10000
-                    readTimeout = 10000
-                    requestMethod = "GET"
-                    setRequestProperty("User-Agent", "PulsaRadio/3.42 (Android)")
-                }
-                val body = try {
-                    val reader = BufferedReader(conn.inputStream.reader(Charsets.UTF_8))
-                    reader.use { it.readText() }
-                } finally {
-                    conn.disconnect()
-                }
-                parseStations(body, 60)
+            val result = try {
+                RadioBrowser.byState(this, state)
             } catch (e: Exception) {
                 CrashLogger.writeLog(this, "RADIO sintonia $state falhou -> $e")
                 null
             }
             ThreadPool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
-                setStatusStopped()
-                if (found.isNullOrEmpty()) {
+                renderStatus()
+                if (result == null || result.stations.isEmpty()) {
                     Toast.makeText(
                         this@RadioActivity,
                         R.string.radio_tune_fail,
@@ -373,50 +346,16 @@ class RadioActivity : AppCompatActivity() {
                     ).show()
                     return@onUi
                 }
-                RadioStations.saveLocals(this, found)
+                RadioStations.saveLocals(this, result.stations)
                 rebuildList()
+                if (result.cached) toastCached()
                 Toast.makeText(
                     this@RadioActivity,
-                    getString(R.string.radio_tune_done, found.size),
+                    getString(R.string.radio_tune_done, result.stations.size),
                     Toast.LENGTH_SHORT
                 ).show()
             }
         }
-    }
-
-    /**
-     * Parser do radio-browser, usado tanto pela busca por nome quanto pela sintonia
-     * automática — os dois endpoints devolvem o mesmo formato.
-     *
-     * Descarta URL quebrada/não-http e nome vazio, e remove duplicata por URL. O estado entra
-     * no rótulo porque a lista é do estado inteiro: sem isso a tela mostra "Atlântida - ATL" e
-     * o usuário não sabe de onde é.
-     */
-    private fun parseStations(body: String, limit: Int): List<UserStation> {
-        if (body.isBlank()) return emptyList()
-        val out = mutableListOf<UserStation>()
-        val arr = JSONArray(body)
-        val seen = HashSet<String>()
-        for (i in 0 until arr.length()) {
-            val obj = arr.optJSONObject(i) ?: continue
-            val rawUrl = obj.optString("url_resolved").ifBlank { obj.optString("url") }
-            if (rawUrl.isBlank() || !rawUrl.startsWith("http")) continue
-            // Mesma normalização do RadioStations.all(): o mesmo stream volta com query
-            // e barra diferentes dependendo do host, e entrava duplicado na sintonia.
-            if (!seen.add(rawUrl.trim().lowercase()
-                    .removePrefix("https://").removePrefix("http://")
-                    .substringBefore('?').removeSuffix("/"))) continue
-            val name = obj.optString("name").trim()
-            if (name.isEmpty()) continue
-            var genre = obj.optString("tags").trim()
-            val st = obj.optString("state").trim()
-            val city = obj.optString("city").trim()
-            val local = listOf(city, st).filter { it.isNotEmpty() }.joinToString("/")
-            if (local.isNotEmpty()) genre = if (genre.isEmpty()) local else "$genre · $local"
-            out += UserStation(name, genre, rawUrl)
-            if (out.size >= limit) break
-        }
-        return out
     }
 
     private fun showSearchResults(results: List<UserStation>) {
@@ -459,7 +398,8 @@ class RadioActivity : AppCompatActivity() {
     }
 
     private fun flushPending(station: Station) {
-        if (pendingStation?.url != station.url) return
+        val pending = pendingStation ?: return
+        if (RadioStations.normUrl(pending.url) != RadioStations.normUrl(station.url)) return
         pendingStation = null
         activeStation = station
         errorShownFor = null
@@ -477,10 +417,15 @@ class RadioActivity : AppCompatActivity() {
     private fun syncActiveFromPlayback() {
         val current = Playback.currentSong
         if (current?.isRadio == true) {
+            val url = current.radioUrl ?: ""
+            val previous = activeStation?.url
+            if (previous != null && RadioStations.normUrl(previous) != RadioStations.normUrl(url)) {
+                radioNowPlaying = null
+            }
             activeStation = stations.firstOrNull {
-                RadioStations.normUrl(it.url) == RadioStations.normUrl(current.radioUrl ?: "")
+                RadioStations.normUrl(it.url) == RadioStations.normUrl(url)
             } ?: Station(
-                current.title, current.artist, current.radioUrl ?: ""
+                current.title, current.artist, url
             )
             errorShownFor = null
         }
@@ -493,11 +438,12 @@ class RadioActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return
                 setStatusStopped()
             }
-            errorShownFor == station.url -> {
+            errorShownFor != null &&
+                RadioStations.normUrl(errorShownFor!!) == RadioStations.normUrl(station.url) -> {
                 if (isFinishing || isDestroyed) return
                 setStatusError()
             }
-            Playback.isPlaying -> setStatusLive(station.name)
+            Playback.isPlaying -> setStatusLive(station.name, radioNowPlaying)
             else -> {
                 if (isFinishing || isDestroyed) return
                 setStatusStopped()
@@ -537,8 +483,9 @@ class RadioActivity : AppCompatActivity() {
         statusText.text = getString(R.string.radio_status_connecting)
     }
 
-    private fun setStatusLive(stationName: String) {
-        statusText.text = getString(R.string.radio_status_live) + " · " + stationName
+    private fun setStatusLive(stationName: String, nowPlaying: String? = null) {
+        val title = if (nowPlaying.isNullOrBlank()) stationName else "$stationName · $nowPlaying"
+        statusText.text = getString(R.string.radio_status_live) + " · " + title
     }
 
     private fun setStatusError() {

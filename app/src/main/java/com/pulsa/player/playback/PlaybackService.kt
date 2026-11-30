@@ -46,6 +46,7 @@ import androidx.media3.cast.CastPlayer
 import com.google.android.gms.cast.framework.CastContext
 import com.pulsa.player.cast.CastBridge
 import com.pulsa.player.cast.SwitchablePlayer
+import com.pulsa.player.media.IcyDataSourceFactory
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.ListenableFuture
@@ -291,6 +292,10 @@ class PlaybackService : MediaLibraryService() {
     private var lyricKey: String? = null
     private var lastNotifLyric: String? = null
     private var lastNotifPct = -1
+
+    /** Faixa que a emissora está tocando agora (metadata ICY), quando ela informa. */
+    @Volatile
+    private var radioNowPlaying: String? = null
 
     @Volatile
     private var ducked = false
@@ -1733,6 +1738,8 @@ class PlaybackService : MediaLibraryService() {
         val song = currentSong ?: return
         cancelCrossfade()
         positionMs = 0L
+        radioNowPlaying = null
+        Playback.notifyRadioMeta(null)
         resetAbLoop()
         try {
             if (song.path.isBlank()) throw IllegalStateException("sem arquivo")
@@ -1850,6 +1857,16 @@ class PlaybackService : MediaLibraryService() {
      * duplo (item 130) precisa de uma **segunda** instância idêntica à principal.
      */
     private fun buildPlayer(): ExoPlayer {
+        var owner: ExoPlayer? = null
+        val http = DefaultHttpDataSource.Factory()
+            .setUserAgent(USER_AGENT)
+            .setConnectTimeoutMs(10000)
+            .setReadTimeoutMs(10000)
+            .setAllowCrossProtocolRedirects(true)
+            .setRequestProperties(mapOf("Icy-MetaData" to "1"))
+        val icy = IcyDataSourceFactory(http) { title ->
+            if (owner != null && owner === player) onRadioTitle(title)
+        }
         val p = ExoPlayer.Builder(this, SpatialRenderersFactory(this))
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -1860,19 +1877,11 @@ class PlaybackService : MediaLibraryService() {
             )
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .setMediaSourceFactory(
-                DefaultMediaSourceFactory(
-                    DefaultDataSource.Factory(
-                        this,
-                        DefaultHttpDataSource.Factory()
-                            .setUserAgent(USER_AGENT)
-                            .setConnectTimeoutMs(10000)
-                            .setReadTimeoutMs(10000)
-                            .setAllowCrossProtocolRedirects(true)
-                    )
-                )
+                DefaultMediaSourceFactory(DefaultDataSource.Factory(this, icy))
                     .setSubtitleParserFactory(DefaultSubtitleParserFactory())
             )
             .build()
+        owner = p
         val l = listenerFor(p)
         playerListeners[p] = l
         p.addListener(l)
@@ -2993,11 +3002,16 @@ class PlaybackService : MediaLibraryService() {
         // acompanha a posição.
         val lyric = currentLyricLine(positionMs)
         val dur = transport?.duration?.takeIf { it > 0L } ?: 0L
+        val subtitle = if (song.isRadio) {
+            radioNowPlaying ?: (song.artist + " • " + song.album)
+        } else {
+            lyric ?: (song.artist + " • " + song.album)
+        }
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_music_note)
             .setContentTitle(song.title)
-            .setContentText(lyric ?: (song.artist + " • " + song.album))
+            .setContentText(subtitle)
             .setContentIntent(contentIntent)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -3114,7 +3128,10 @@ class PlaybackService : MediaLibraryService() {
      * a capa da música podia virar a capa do vídeo.
      */
     private fun loadLargeIcon(song: Song) {
-        if (song.isVideo || song.isStream) return
+        if (song.isVideo || song.isStream || song.isRadio) {
+            largeIcon = null
+            return
+        }
         // Chave capturada agora: no `onUi` a fila pode já ter andado, e comparar `id` direto
         // deixaria a capa de uma faixa antiga virar a notificação da nova.
         val key = QueueKey.encode(song) ?: return
@@ -3156,6 +3173,22 @@ class PlaybackService : MediaLibraryService() {
                 if (QueueKey.sameType(QueueKey.encode(currentSong ?: return@onUi), key)) {
                     lyricLines = result?.lines.orEmpty()
                 }
+            }
+        }
+    }
+
+    /** Metadata ICY chegou na thread do player: publica na fachada e na notificação. */
+    private fun onRadioTitle(title: String) {
+        if (currentSong?.isRadio != true) return
+        val clean = title.trim()
+        if (clean.isEmpty() || clean == radioNowPlaying) return
+        radioNowPlaying = clean
+        ThreadPool.onUi {
+            val song = currentSong
+            if (song?.isRadio != true) return@onUi
+            Playback.notifyRadioMeta(clean)
+            notificationChangedCallback?.let { cb ->
+                cb.onNotificationChanged(MediaNotification(NOTIFICATION_ID, buildNotification(song)))
             }
         }
     }

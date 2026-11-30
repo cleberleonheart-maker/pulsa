@@ -99,7 +99,9 @@ object RadioStations {
     }
 
     fun saveLocals(context: Context, stations: List<UserStation>) {
-        prefs(context).edit().putString("locals", encode(stations)).apply()
+        val unique = LinkedHashMap<String, UserStation>()
+        for (station in stations) unique.putIfAbsent(normUrl(station.url), station)
+        prefs(context).edit().putString("locals", encode(unique.values)).apply()
     }
 
     fun hasLocals(context: Context) = locals(context).isNotEmpty()
@@ -140,13 +142,13 @@ object RadioStations {
         val cleanName = name.trim()
         val cleanUrl = url.trim()
         if (cleanName.isBlank() || cleanUrl.isBlank()) return
-        current.removeAll { it.url == cleanUrl }
+        current.removeAll { normUrl(it.url) == normUrl(cleanUrl) }
         current += UserStation(cleanName, genre.trim(), cleanUrl)
         prefs(context).edit().putString("stations", encode(current)).apply()
     }
 
     fun remove(context: Context, url: String) {
-        val current = list(context).filterNot { it.url == url }
+        val current = list(context).filterNot { normUrl(it.url) == normUrl(url) }
         prefs(context).edit().putString("stations", encode(current)).apply()
     }
 
