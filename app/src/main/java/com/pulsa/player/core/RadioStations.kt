@@ -101,7 +101,7 @@ object RadioStations {
     fun saveLocals(context: Context, stations: List<UserStation>) {
         val unique = LinkedHashMap<String, UserStation>()
         for (station in stations) unique.putIfAbsent(normUrl(station.url), station)
-        prefs(context).edit().putString("locals", encode(unique.values)).apply()
+        prefs(context).edit().putString("locals", encode(unique.values.toList())).apply()
     }
 
     fun hasLocals(context: Context) = locals(context).isNotEmpty()

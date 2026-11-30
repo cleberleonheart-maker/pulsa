@@ -1863,7 +1863,7 @@ class PlaybackService : MediaLibraryService() {
             .setConnectTimeoutMs(10000)
             .setReadTimeoutMs(10000)
             .setAllowCrossProtocolRedirects(true)
-            .setRequestProperties(mapOf("Icy-MetaData" to "1"))
+            .setDefaultRequestProperties(mapOf("Icy-MetaData" to "1"))
         val icy = IcyDataSourceFactory(http) { title ->
             if (owner != null && owner === player) onRadioTitle(title)
         }

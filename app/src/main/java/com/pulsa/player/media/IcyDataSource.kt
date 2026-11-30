@@ -124,8 +124,4 @@ class IcyDataSourceFactory(
     private val onTitle: (String) -> Unit
 ) : DataSource.Factory {
     override fun createDataSource(): DataSource = IcyDataSource(delegate.createDataSource(), onTitle)
-
-    override fun addTransferListener(transferListener: TransferListener) {
-        delegate.addTransferListener(transferListener)
-    }
 }
