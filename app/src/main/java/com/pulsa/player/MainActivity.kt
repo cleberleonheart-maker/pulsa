@@ -376,12 +376,13 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
         // Sentido usual do player: dedo para a esquerda avança, para a direita volta.
         miniSwipe = GestureSwipeListener(
             this,
-            GestureSwipeListener.Direction.HORIZONTAL
-        ) { direction ->
-            if (Playback.queue.isNotEmpty()) {
-                if (direction > 0) Playback.next() else Playback.prev()
+            GestureSwipeListener.Direction.HORIZONTAL,
+            onSwipe = { direction ->
+                if (Playback.queue.isNotEmpty()) {
+                    if (direction > 0) Playback.next() else Playback.prev()
+                }
             }
-        }
+        )
         miniPlayer.setOnTouchListener { v, event -> miniSwipe?.onTouch(v, event) ?: false }
         // Android TV: sem toque, o D-pad precisa focar o mini player inteiro para abrir a
         // reprodução; o foco cai primeiro nele quando há algo tocando.
