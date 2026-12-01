@@ -47,6 +47,8 @@ Documentação organizada de todas as preferências e configurações do projeto
 | `spatial_3d` / `spatial_3d_depth` | Bool/Int | `spatial3d()`, `spatial3dDepth()` | `false` / `60` | 0..100 |
 | `spatial_surround` / `spatial_surround_intensity` | Bool/Int | `surround()`, `surroundIntensity()` | `false` / `50` | 0..100 |
 | `crossfade` | String | `crossfade()` / `setCrossfade()` | `off` | off/short/medium/long |
+| `sound_profiles_auto` | Bool | `soundProfilesAuto()` / `setSoundProfilesAuto()` | `false` | Aplica o perfil ao conectar/trocar a saída |
+| `sound_profiles` | String (JSON) | `soundProfilesJson()` / `setSoundProfilesJson()` | `{}` | Mapa saída → EQ/efeitos/crossfade |
 | `ambient_tone` | Float | `ambientTone()` / `setAmbientTone()` | `0.5` | 0..1 |
 | `karaoke_on` | Bool | `karaokeOn()` / `setKaraokeOn()` | `false` | |
 | `video_speed` / `podcast_speed` | Float | `videoSpeed()`, `podcastSpeed()` | `1f` | 0.5..2.0 |

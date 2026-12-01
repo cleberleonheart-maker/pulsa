@@ -406,6 +406,24 @@
     <string name="crossfade_medium">Medium (5s)</string>
     <string name="crossfade_long">Long (8s)</string>
 
+    <string name="sound_profiles">Sound profiles</string>
+    <string name="sound_profiles_subtitle">Change EQ and effects when headphones, car or speaker connect</string>
+    <string name="sound_profile_current">Current output profile</string>
+    <string name="sound_profile_current_subtitle">Save the sound you tuned for this output</string>
+    <string name="sound_profile_value_saved">%1$s · saved</string>
+    <string name="sound_profile_value_none">%1$s · no profile</string>
+    <string name="sound_profile_dialog_title">Sound on %1$s</string>
+    <string name="sound_profile_dialog_body">Save the current settings for this output. When it connects again, Pulsa restores them.</string>
+    <string name="sound_profile_save">Save current settings</string>
+    <string name="sound_profile_remove">Remove profile</string>
+    <string name="sound_profile_saved_toast">%1$s profile saved</string>
+    <string name="sound_profile_removed_toast">%1$s profile removed</string>
+    <string name="sound_output_speaker">Speaker</string>
+    <string name="sound_output_wired">Wired headphones</string>
+    <string name="sound_output_bluetooth">Bluetooth</string>
+    <string name="sound_output_usb">USB</string>
+    <string name="sound_output_other">Other output</string>
+
     <string name="tab_videos">Videos</string>
     <string name="videos_header">Phone videos</string>
     <string name="empty_videos">No videos found on this device</string>

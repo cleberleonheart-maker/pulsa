@@ -66,6 +66,7 @@ import com.pulsa.player.model.Video
 import com.pulsa.player.model.toSong
 import com.pulsa.player.audio.AudioFx
 import com.pulsa.player.audio.BpmTap
+import com.pulsa.player.audio.SoundProfiles
 import com.pulsa.player.audio.SilenceSkipper
 import com.pulsa.player.audio.SpatialAudio
 import com.pulsa.player.audio.SpatialRenderersFactory
@@ -411,11 +412,13 @@ class PlaybackService : MediaLibraryService() {
         val am = audioManager ?: return
         val cb = object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
-                if (!addedDevices.any { isBluetoothOutput(it) }) return
-                maybeHandoffToBluetooth()
+                if (addedDevices.any { isBluetoothOutput(it) }) maybeHandoffToBluetooth()
+                if (addedDevices.any { it.isSink }) applyOutputProfile()
             }
 
-            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {}
+            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
+                if (removedDevices.any { it.isSink }) applyOutputProfile()
+            }
         }
         // Registrado na main (onCreate): o callback chega na mesma thread, então dá pra
         // chamar o Handoff direto — ele mesmo manda o trabalho de rede pro pool.
@@ -440,6 +443,11 @@ class PlaybackService : MediaLibraryService() {
             AudioDeviceInfo.TYPE_BLE_SPEAKER -> true
             else -> false
         }
+    }
+
+    private fun applyOutputProfile() {
+        if (SoundProfiles.applyForCurrentOutput(applicationContext) == null) return
+        refreshFx()
     }
 
     private fun maybeHandoffToBluetooth() {
@@ -811,6 +819,7 @@ class PlaybackService : MediaLibraryService() {
         // F2: a fachada precisa do contexto para ler/gravar a velocidade escolhida, e só
         // o serviço tem um `Context` de verdade (a tela de vídeo tem a Activity, que morre).
         Playback.appContext = applicationContext
+        applyOutputProfile()
         if (queue.isEmpty()) {
             // Processo renasceu com rádio no ar (ex.: encerrado no gesto): volta a tocar.
             runCatching { restoreRadioResume() }

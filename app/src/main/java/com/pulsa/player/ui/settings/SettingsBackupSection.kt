@@ -32,12 +32,20 @@ internal fun SettingsActivity.buildBackup(): String {
         put("spatial_surround", p.getBoolean("spatial_surround", false))
         put("spatial_surround_intensity", p.getInt("spatial_surround_intensity", 50))
     }
+    val soundProfiles = JSONObject().apply {
+        put("auto", p.getBoolean("sound_profiles_auto", false))
+        put(
+            "profiles",
+            runCatching { JSONObject(p.getString("sound_profiles", "{}") ?: "{}") }
+                .getOrElse { JSONObject() }
+        )
+    }
     return JSONObject().apply {
         put("app", "pulsa")
-        // 5 = acrescenta `status` ao bloco `profile`; 4 já tinha apelido/foto e 3, marcadores.
-        // Backups antigos continuam restaurando: o `applyRestore` lê cada bloco com
-        // `optJSONObject` e ignora o que não existe.
-        put("backupVersion", 5)
+        // 6 = acrescenta perfis por saída; 5 = acrescenta `status` ao bloco `profile`;
+        // 4 já tinha apelido/foto e 3, marcadores. Backups antigos continuam restaurando:
+        // o `applyRestore` lê cada bloco com `optJSONObject` e ignora o que não existe.
+        put("backupVersion", 6)
         put(
             "profile",
             Profile.exportBackup(
@@ -50,6 +58,7 @@ internal fun SettingsActivity.buildBackup(): String {
         put("memoryFacts", memoryFacts)
         put("eq", eq)
         put("spatial", spatial)
+        put("soundProfiles", soundProfiles)
         put("library", PlaylistBackup.export(applicationContext, PlaylistDb.get(applicationContext)))
     }.toString()
 }
@@ -100,6 +109,16 @@ internal fun SettingsActivity.applyRestore(text: String): RestoreOutcome {
             .putInt("spatial_3d_depth", spatial.optInt("spatial_3d_depth", 60))
             .putBoolean("spatial_surround", spatial.optBoolean("spatial_surround", false))
             .putInt("spatial_surround_intensity", spatial.optInt("spatial_surround_intensity", 50))
+            .apply()
+        changed = true
+    }
+    root.optJSONObject("soundProfiles")?.let { profiles ->
+        Settings.dataPrefs(applicationContext).edit()
+            .putBoolean("sound_profiles_auto", profiles.optBoolean("auto", false))
+            .putString(
+                "sound_profiles",
+                (profiles.optJSONObject("profiles") ?: JSONObject()).toString()
+            )
             .apply()
         changed = true
     }

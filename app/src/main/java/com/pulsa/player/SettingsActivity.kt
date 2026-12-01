@@ -35,6 +35,7 @@ import com.pulsa.player.ui.settings.applyRestore
 import com.pulsa.player.ui.settings.showRestoreReport
 import com.pulsa.player.ui.settings.SettingsSectionNav
 import com.pulsa.player.ui.settings.refreshKeyboardStatus
+import com.pulsa.player.ui.settings.refreshSoundProfileLabel
 
 class SettingsActivity : AppCompatActivity() {
 
@@ -253,6 +254,7 @@ class SettingsActivity : AppCompatActivity() {
         window.decorView.setBackgroundResource(R.drawable.bg_aurora)
         AnimatedBackground.stop()
         refreshKeyboardStatus()
+        refreshSoundProfileLabel()
     }
 
     override fun onStop() {

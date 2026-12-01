@@ -83,19 +83,28 @@ object AudioFx {
             release()
         }
         karaoke = Settings.karaokeOn(context)
-        if (sessionId <= 0) return
-        currentSessionId = sessionId
-        if (!Settings.equalizerOn(context) && !karaoke) return
-        val eq = try {
-            Equalizer(0, sessionId).apply { enabled = true }
-        } catch (t: Throwable) {
+        if (sessionId <= 0) {
+            release()
             return
         }
-        val bb = try {
+        currentSessionId = sessionId
+        if (!Settings.equalizerOn(context) && !karaoke) {
+            releaseEffects()
+            return
+        }
+        val eq = equalizer ?: try {
+            Equalizer(0, sessionId).apply { enabled = true }
+        } catch (t: Throwable) {
+            releaseEffects()
+            return
+        }
+        val bb = bassBoost ?: try {
             BassBoost(0, sessionId).apply { enabled = true }
         } catch (t: Throwable) {
             null
         }
+        runCatching { eq.enabled = true }
+        bb?.let { runCatching { it.enabled = true } }
         val key = presetKey(Settings.audioQuality(context), genre, isPodcast)
         applyPreset(eq, key, if (Settings.customEqOn(context)) customBands(context) else IntArray(0))
         bb?.let {
@@ -105,11 +114,15 @@ object AudioFx {
         bassBoost = bb
     }
 
-    fun release() {
+    private fun releaseEffects() {
         runCatching { equalizer?.release() }
         runCatching { bassBoost?.release() }
         equalizer = null
         bassBoost = null
+    }
+
+    fun release() {
+        releaseEffects()
         currentSessionId = -1
     }
 

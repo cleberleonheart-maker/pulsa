@@ -406,6 +406,24 @@
     <string name="crossfade_medium">Medio (5s)</string>
     <string name="crossfade_long">Largo (8s)</string>
 
+    <string name="sound_profiles">Perfiles por salida</string>
+    <string name="sound_profiles_subtitle">Cambia el EQ y los efectos al conectar auriculares, coche o altavoz</string>
+    <string name="sound_profile_current">Perfil de la salida actual</string>
+    <string name="sound_profile_current_subtitle">Guarda el sonido que ajustaste para esta salida</string>
+    <string name="sound_profile_value_saved">%1$s · guardado</string>
+    <string name="sound_profile_value_none">%1$s · sin perfil</string>
+    <string name="sound_profile_dialog_title">Sonido en %1$s</string>
+    <string name="sound_profile_dialog_body">Guarda los ajustes actuales para esta salida. Al conectarla de nuevo, Pulsa los restaura.</string>
+    <string name="sound_profile_save">Guardar ajustes actuales</string>
+    <string name="sound_profile_remove">Eliminar perfil</string>
+    <string name="sound_profile_saved_toast">Perfil de %1$s guardado</string>
+    <string name="sound_profile_removed_toast">Perfil de %1$s eliminado</string>
+    <string name="sound_output_speaker">Altavoz</string>
+    <string name="sound_output_wired">Auriculares con cable</string>
+    <string name="sound_output_bluetooth">Bluetooth</string>
+    <string name="sound_output_usb">USB</string>
+    <string name="sound_output_other">Otra salida</string>
+
     <string name="tab_videos">Vídeos</string>
     <string name="videos_header">Vídeos del teléfono</string>
     <string name="empty_videos">No se encontraron vídeos en este dispositivo</string>

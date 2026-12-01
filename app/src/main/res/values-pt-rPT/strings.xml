@@ -407,6 +407,25 @@
     <string name="widget_pulsa_desc">Leitor Pulsa: tocar, pausar e trocar de faixa</string>
     <string name="update_uptodate">Já está na última versão!</string>
     <string name="audio_3d_subtitle">Roda o som à volta da cabeça, a sério (melhor com auscultadores)</string>
+
+    <string name="sound_profiles">Perfis por saída</string>
+    <string name="sound_profiles_subtitle">Muda o EQ e os efeitos ao ligar auscultadores, auto ou coluna</string>
+    <string name="sound_profile_current">Perfil da saída atual</string>
+    <string name="sound_profile_current_subtitle">Guarda o som que ajustaste para esta saída</string>
+    <string name="sound_profile_value_saved">%1$s · guardado</string>
+    <string name="sound_profile_value_none">%1$s · sem perfil</string>
+    <string name="sound_profile_dialog_title">Som em %1$s</string>
+    <string name="sound_profile_dialog_body">Guarda os ajustes atuais para esta saída. Ao ligar de novo, o Pulsa volta com eles.</string>
+    <string name="sound_profile_save">Guardar ajustes atuais</string>
+    <string name="sound_profile_remove">Remover perfil</string>
+    <string name="sound_profile_saved_toast">Perfil de %1$s guardado</string>
+    <string name="sound_profile_removed_toast">Perfil de %1$s removido</string>
+    <string name="sound_output_speaker">Coluna</string>
+    <string name="sound_output_wired">Auscultadores com fio</string>
+    <string name="sound_output_bluetooth">Bluetooth</string>
+    <string name="sound_output_usb">USB</string>
+    <string name="sound_output_other">Outra saída</string>
+
     <string name="covers_download_hint">Procura no iTunes a arte dos álbuns, faixas e artistas sem capa e guarda no dispositivo</string>
     <string name="covers_started">A procurar capas…</string>
 

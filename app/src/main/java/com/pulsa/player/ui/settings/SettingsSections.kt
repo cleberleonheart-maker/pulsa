@@ -11,6 +11,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.pulsa.player.R
 import com.pulsa.player.SettingsActivity
 import com.pulsa.player.audio.SilenceSkipper
+import com.pulsa.player.audio.SoundProfiles
 import com.pulsa.player.core.Account
 import com.pulsa.player.core.Changelog
 import com.pulsa.player.core.Settings
@@ -65,6 +66,20 @@ fun SettingsActivity.bindAppearance() {
 fun SettingsActivity.bindAudio() {
     findViewById<TextView>(R.id.quality_value)?.text = qualityLabel()
     findViewById<View>(R.id.quality_row).setOnClickListener { pickQuality() }
+
+    findViewById<MaterialSwitch>(R.id.sound_profiles_switch).apply {
+        isChecked = Settings.soundProfilesAuto(this@bindAudio)
+        setOnCheckedChangeListener { _, checked ->
+            Settings.setSoundProfilesAuto(this@bindAudio, checked)
+            if (checked) {
+                SoundProfiles.applyForCurrentOutput(this@bindAudio)
+                Playback.refreshFx()
+            }
+            refreshSoundProfileLabel()
+        }
+    }
+    findViewById<View>(R.id.sound_profile_row).setOnClickListener { pickSoundProfile() }
+    refreshSoundProfileLabel()
 
     findViewById<MaterialSwitch>(R.id.eq_switch).apply {
         isChecked = Settings.equalizerOn(this@bindAudio)

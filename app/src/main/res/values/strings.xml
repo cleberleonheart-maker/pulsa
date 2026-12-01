@@ -334,6 +334,24 @@
     <string name="crossfade_medium">Média (5s)</string>
     <string name="crossfade_long">Longa (8s)</string>
 
+    <string name="sound_profiles">Perfis por saída</string>
+    <string name="sound_profiles_subtitle">Muda o EQ e os efeitos ao conectar fone, carro ou caixa</string>
+    <string name="sound_profile_current">Perfil da saída atual</string>
+    <string name="sound_profile_current_subtitle">Guarda o som que você ajustou para esta saída</string>
+    <string name="sound_profile_value_saved">%1$s · salvo</string>
+    <string name="sound_profile_value_none">%1$s · sem perfil</string>
+    <string name="sound_profile_dialog_title">Som em %1$s</string>
+    <string name="sound_profile_dialog_body">Salve os ajustes atuais para esta saída. Ao conectar de novo, o Pulsa volta com eles.</string>
+    <string name="sound_profile_save">Salvar ajustes atuais</string>
+    <string name="sound_profile_remove">Remover perfil</string>
+    <string name="sound_profile_saved_toast">Perfil de %1$s salvo</string>
+    <string name="sound_profile_removed_toast">Perfil de %1$s removido</string>
+    <string name="sound_output_speaker">Alto-falante</string>
+    <string name="sound_output_wired">Fone com fio</string>
+    <string name="sound_output_bluetooth">Bluetooth</string>
+    <string name="sound_output_usb">USB</string>
+    <string name="sound_output_other">Outra saída</string>
+
     <string name="tab_videos">Vídeos</string>
     <string name="videos_header">Vídeos do celular</string>
     <string name="empty_videos">Nenhum vídeo encontrado neste dispositivo</string>

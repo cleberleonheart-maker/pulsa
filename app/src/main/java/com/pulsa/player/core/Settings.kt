@@ -583,6 +583,20 @@ object Settings {
     fun surroundIntensity(context: Context): Int =
         prefs(context).getInt("spatial_surround_intensity", 50).coerceIn(0, 100)
 
+    fun setSoundProfilesAuto(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean("sound_profiles_auto", value).apply()
+    }
+
+    fun soundProfilesAuto(context: Context): Boolean =
+        prefs(context).getBoolean("sound_profiles_auto", false)
+
+    fun setSoundProfilesJson(context: Context, value: String) {
+        prefs(context).edit().putString("sound_profiles", value).apply()
+    }
+
+    fun soundProfilesJson(context: Context): String =
+        prefs(context).getString("sound_profiles", "{}") ?: "{}"
+
     fun setHotword(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean("hotword", value).apply()
     }
