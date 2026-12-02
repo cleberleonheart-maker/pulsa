@@ -1,5 +1,5 @@
 """
-Verificação das migrações 6 -> 7, 7 -> 8 e 8 -> 9 sem aparelho.
+Verificação das migrações 6 -> 7 até 12 -> 13 sem aparelho.
 
 Por que um script e não um teste de instrumentation: o que precisa ser provado é que o SQL
 embutido em `MIGRATION_6_7`, `MIGRATION_7_8` e `MIGRATION_8_9`, aplicado sobre um banco
@@ -56,7 +56,7 @@ NEW_TABLE_MIGRATIONS = [
     ("10->11 (marcador do podcast)", "MIGRATION_10_11", "podcast_bookmarks", "MIGRATION_11_12",
      "INSERT INTO podcast_bookmarks (episode_id, position_ms, title, created_at)"
      " VALUES (11, 500, 'capitulo', 0)"),
-    ("11->12 (marcador do video)", "MIGRATION_11_12", "video_bookmarks", None,
+    ("11->12 (marcador do video)", "MIGRATION_11_12", "video_bookmarks", "MIGRATION_12_13",
      "INSERT INTO video_bookmarks (video_key, position_ms, title, created_at)"
      " VALUES ('abc', 500, 'parte', 0)"),
 ]
@@ -764,6 +764,29 @@ def main() -> int:
     migrated.commit()
 
     failed = False
+
+    # A 12->13 acrescenta colunas em `song_meta`, uma das tabelas da 6->7. O esquema esperado
+    # vem do Room atual (v13), então depois da reconstrução da 6->7 é preciso aplicar também
+    # essa alteração antes de comparar. Nenhuma migração 7->12 toca `song_meta`, então a
+    # tabela aqui já está no estado de v12 e os ALTERs provam o caminho de atualização.
+    print("\n== Migracao 12->13 (metadados extras da musica) ==")
+    stmts_12_13 = migration_statements_named(kotlin, "MIGRATION_12_13", None)
+    if len(stmts_12_13) != 4:
+        failed = True
+        print(f"  FALHA esperava 4 ALTER TABLE, extrai {len(stmts_12_13)}")
+    else:
+        print("  4 ALTER TABLE extraido(s) de MIGRATION_12_13")
+    rows_before = migrated.execute("SELECT COUNT(*) FROM song_meta").fetchone()[0]
+    for sql in stmts_12_13:
+        migrated.execute(sql)
+    migrated.commit()
+    rows_after = migrated.execute("SELECT COUNT(*) FROM song_meta").fetchone()[0]
+    if rows_after != rows_before:
+        failed = True
+        print(f"  FALHA song_meta perdeu linhas: {rows_before} -> {rows_after}")
+    else:
+        print(f"  ok   song_meta preservou {rows_after} linha(s)")
+
     for table in TABLES:
         got = column_info(migrated, table)
         # Compara com o DDL que o Room geraria de fato, num banco limpo.
@@ -833,8 +856,8 @@ def main() -> int:
         failed = True
 
     # validate_78 trabalha numa cópia (é lá que as tabelas de podcast nascem), então o banco
-    # principal ainda é v7. A 8->9 só existe depois da 7->8 num aparelho real, e é sobre o
-    # v8 de verdade que ela é provada — daí reaplicar as statements aqui.
+    # principal ainda não tem essas tabelas. A 8->9 só existe depois da 7->8 num aparelho
+    # real, e é sobre o v8 de verdade que ela é provada — daí reaplicar as statements aqui.
     for sql in migration_78_statements(kotlin):
         migrated.execute(sql)
     migrated.commit()
@@ -861,8 +884,8 @@ def main() -> int:
         print("\nMIGRACAO NAO CONFERE")
         return 1
     print(
-        "\nMigracoes 6->7, 7->8, 8->9, 9->10, 10->11 e 11->12 conferem com o esquema do Room"
-        " e preservam os dados."
+        "\nMigracoes 6->7, 7->8, 8->9, 9->10, 10->11, 11->12 e 12->13 conferem com o esquema"
+        " do Room e preservam os dados."
     )
     return 0
 
