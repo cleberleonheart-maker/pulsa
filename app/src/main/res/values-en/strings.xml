@@ -30,13 +30,12 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.53):
-→ SAFER GESTURES EVERYWHERE
-• One shared detector handles the mini player, artwork, video and tabs: fewer missed drags and no accidental track skips.
-• Double-taping the video edges is now a 15 s seek; a canceled gesture no longer leaves the time bar stuck.
-• Swiping sideways in the queue removes a track (the playing one stays), and multi-touch/sliders no longer switch Settings sections.
-• Android TV, Leanback and Automotive are detected for the D-pad, and the 15 s step matches the watch.
-• Long-press only starts selection when selection is available.
+    <string name="changelog">What is new (5.12.54):
+→ SOUND PROFILES PER OUTPUT
+• Save EQ, 8D, 3D, surround and crossfade for each output (headphones, Bluetooth, USB, speaker).
+• With \"Apply automatically\" on, Pulsa restores the profile as soon as the output changes.
+• Save or remove the current output\'s profile in Settings → Audio.
+• Profiles are included in backups and remain compatible with older backups.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>

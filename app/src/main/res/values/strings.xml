@@ -33,13 +33,12 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.53):
-→ GESTOS MAIS SEGUROS EM TODO O APP
-• Um detector compartilhado cuida do mini player, da capa, do vídeo e das abas: menos arrastos perdidos e nenhuma troca acidental de faixa.
-• O toque duplo nas bordas do vídeo virou salto de 15 s; gesto cancelado não deixa a barra de tempo travada.
-• Arrastar para os lados na fila remove a música (a que está tocando fica), e multi-toque/sliders não trocam mais de seção nos Ajustes.
-• Android TV, Leanback e Automotive são reconhecidos para o D-pad, e o salto de 15 s é o mesmo do relógio.
-• Long-press só inicia a seleção quando há seleção disponível.
+    <string name="changelog">Novidades desta versão (5.12.54):
+→ PERFIS DE SOM POR SAÍDA
+• Guarde o equalizador, 8D, 3D, surround e crossfade de cada saída (fone, Bluetooth, USB, alto-falante).
+• Com \"Aplicar automaticamente\" ligado, a Pulsa restaura o perfil assim que a saída muda.
+• Salve ou remova o perfil da saída atual em Ajustes → Áudio.
+• Os perfis entram no backup e continuam compatíveis com backups antigos.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
