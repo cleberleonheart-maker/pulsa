@@ -92,6 +92,7 @@
     <string name="update_installed_message">A sua aplicação foi atualizada para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
 
     <string name="ringtone_need_write_settings">Permita à Pulsa modificar as definições do sistema para definir o toque</string>
+    <string name="edit_label_genre">Género</string>
     <string name="edit_db_only">Sem permissão para alterar o ficheiro. Guardado apenas na Pulsa</string>
     <string name="edit_failed">Não foi possível guardar as alterações</string>
     <string name="delete_failed">Não foi possível eliminar a música (permissão negada)</string>

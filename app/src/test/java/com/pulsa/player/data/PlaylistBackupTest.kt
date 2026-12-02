@@ -150,6 +150,44 @@ class PlaylistBackupTest {
     }
 
     @Test
+    fun correcaoPreservaMetadadosExtras() {
+        val json = JSONObject().put(
+            "songMeta",
+            org.json.JSONArray().put(
+                JSONObject()
+                    .put("path", "/a.mp3")
+                    .put("title", "Nome Certo")
+                    .put("artist", "Artista Certo")
+                    .put("album", "Álbum Certo")
+                    .put("year", 1999)
+                    .put("track", 7)
+                    .put("genre", "Rock")
+                    .put("composer", "Compositor")
+            )
+        )
+        val m = parse(json).meta.single()
+        assertEquals(1999, m.year)
+        assertEquals(7, m.track)
+        assertEquals("Rock", m.genre)
+        assertEquals("Compositor", m.composer)
+    }
+
+    @Test
+    fun correcaoAntigaNaoInventaMetadadosExtras() {
+        val json = JSONObject().put(
+            "songMeta",
+            org.json.JSONArray().put(
+                JSONObject().put("path", "/a.mp3").put("title", "Nome")
+            )
+        )
+        val m = parse(json).meta.single()
+        assertEquals(null, m.year)
+        assertEquals(null, m.track)
+        assertEquals(null, m.genre)
+        assertEquals(null, m.composer)
+    }
+
+    @Test
     fun correcaoSemCaminhoEDescartada() {
         // É o caso de uma música que o usuário deletou do aparelho depois de renomear: a
         // correção não tem onde ser aplicada e não pode virar entrada órfã.

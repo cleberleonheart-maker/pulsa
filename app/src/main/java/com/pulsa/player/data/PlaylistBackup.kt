@@ -135,6 +135,10 @@ object PlaylistBackup {
                     put("title", m.title)
                     put("artist", m.artist)
                     put("album", m.album)
+                    m.year?.let { put("year", it) }
+                    m.track?.let { put("track", it) }
+                    m.genre?.let { put("genre", it) }
+                    m.composer?.let { put("composer", it) }
                     // `song_meta` guarda o id da máquina de origem; quem lê de volta é quem
                     // sabe resolvê-lo em caminho.
                     put("path", song?.path ?: "")
@@ -271,7 +275,10 @@ object PlaylistBackup {
             // estar com a versão de antes da pessoa renomear. Sobrescrever aqui seria perder o
             // trabalho manual do aparelho que a pessoa está usando.
             if (mode == Mode.MERGE && localMeta.containsKey(song.id)) return@forEach
-            db.saveMetaOverride(song.id, m.title, m.artist, m.album)
+            db.saveMetaOverride(
+                song.id, m.title, m.artist, m.album,
+                m.year, m.track, m.genre, m.composer
+            )
             metaSaved++
         }
 
@@ -350,7 +357,11 @@ object PlaylistBackup {
                     artist = obj.optString("artist"),
                     album = obj.optString("album"),
                     key = key,
-                    durationMs = obj.optLong("dur", 0L)
+                    durationMs = obj.optLong("dur", 0L),
+                    year = if (obj.has("year") && !obj.isNull("year")) obj.optInt("year") else null,
+                    track = if (obj.has("track") && !obj.isNull("track")) obj.optInt("track") else null,
+                    genre = if (obj.has("genre") && !obj.isNull("genre")) obj.optString("genre") else null,
+                    composer = if (obj.has("composer") && !obj.isNull("composer")) obj.optString("composer") else null
                 )
             }
         }

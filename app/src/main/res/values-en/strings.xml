@@ -285,6 +285,12 @@
     <string name="edit_label_title">Title</string>
     <string name="edit_label_artist">Artist</string>
     <string name="edit_label_album">Album</string>
+    <string name="edit_label_track">Track</string>
+    <string name="edit_label_year">Year</string>
+    <string name="edit_label_genre">Genre</string>
+    <string name="edit_label_composer">Composer</string>
+    <string name="edit_title_required">Enter a title</string>
+    <string name="edit_invalid_number">Invalid number (0 to 9999)</string>
     <string name="song_edited">Song updated</string>
     <string name="edit_db_only">No permission to change the file. Saved in Pulsa only</string>
     <string name="edit_failed">Could not save the changes</string>

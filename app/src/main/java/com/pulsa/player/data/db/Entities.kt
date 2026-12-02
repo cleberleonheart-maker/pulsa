@@ -72,7 +72,11 @@ data class SongMetaEntity(
     @ColumnInfo(name = "song_id") val songId: Long,
     @ColumnInfo(name = "title") val title: String? = null,
     @ColumnInfo(name = "artist") val artist: String? = null,
-    @ColumnInfo(name = "album") val album: String? = null
+    @ColumnInfo(name = "album") val album: String? = null,
+    @ColumnInfo(name = "year") val year: Int? = null,
+    @ColumnInfo(name = "track") val track: Int? = null,
+    @ColumnInfo(name = "genre") val genre: String? = null,
+    @ColumnInfo(name = "composer") val composer: String? = null
 )
 
 /** Linha de `playlists` com a contagem de músicas, que é o que a lista da biblioteca mostra. */

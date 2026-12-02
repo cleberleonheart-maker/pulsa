@@ -160,5 +160,9 @@ data class SongMeta(
     val songId: Long,
     val title: String,
     val artist: String,
-    val album: String
+    val album: String,
+    val year: Int? = null,
+    val track: Int? = null,
+    val genre: String? = null,
+    val composer: String? = null
 )

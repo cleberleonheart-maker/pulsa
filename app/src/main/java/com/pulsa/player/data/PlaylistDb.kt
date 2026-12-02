@@ -37,7 +37,7 @@ data class BackupFavorite(
 )
 
 /**
- * Correção manual de nome como vai para o backup: caminho + os três campos corrigidos.
+ * Correção manual de metadados como vai para o backup: caminho + os campos corrigidos.
  *
  * Chaveada por caminho, como as outras duas. O `song_meta` no banco é chaveado por `songId`
  * porque é o que o `Library.applyOverrides` consegue casar sem custo, mas no arquivo isso
@@ -49,7 +49,11 @@ data class BackupMeta(
     val artist: String,
     val album: String,
     val key: String = "",
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    val year: Int? = null,
+    val track: Int? = null,
+    val genre: String? = null,
+    val composer: String? = null
 )
 
 /**
@@ -287,17 +291,65 @@ class PlaylistDb private constructor(context: Context) {
     }
 
     fun updateSongMeta(songId: Long, title: String, artist: String, album: String) {
-        // Os três lugares andam juntos de propósito: o nome corrigido precisa aparecer na
+        val old = songMeta(songId)
+        updateSongMetaFull(
+            songId, title, artist, album,
+            old?.year, old?.track, old?.genre, old?.composer
+        )
+    }
+
+    fun updateSongMetaFull(
+        songId: Long,
+        title: String,
+        artist: String,
+        album: String,
+        year: Int?,
+        track: Int?,
+        genre: String?,
+        composer: String?
+    ) {
+        // Os lugares andam juntos de propósito: o nome corrigido precisa aparecer na
         // playlist, na favorita e no override, senão a correção vale em metade da biblioteca.
         db.runInTransaction {
             favoriteDao.updateMeta(songId, title, artist, album)
             songDao.updateMetaEverywhere(songId, title, artist, album)
-            metaDao.put(SongMetaEntity(songId = songId, title = title, artist = artist, album = album))
+            metaDao.put(
+                SongMetaEntity(
+                    songId = songId,
+                    title = title,
+                    artist = artist,
+                    album = album,
+                    year = year,
+                    track = track,
+                    genre = genre,
+                    composer = composer
+                )
+            )
         }
     }
 
-    fun saveMetaOverride(songId: Long, title: String, artist: String, album: String) {
-        metaDao.put(SongMetaEntity(songId = songId, title = title, artist = artist, album = album))
+    fun saveMetaOverride(
+        songId: Long,
+        title: String,
+        artist: String,
+        album: String,
+        year: Int? = null,
+        track: Int? = null,
+        genre: String? = null,
+        composer: String? = null
+    ) {
+        metaDao.put(
+            SongMetaEntity(
+                songId = songId,
+                title = title,
+                artist = artist,
+                album = album,
+                year = year,
+                track = track,
+                genre = genre,
+                composer = composer
+            )
+        )
     }
 
     fun clearMetaOverride(songId: Long) {
@@ -311,7 +363,11 @@ class PlaylistDb private constructor(context: Context) {
                 songId = it.songId,
                 title = it.title ?: "",
                 artist = it.artist ?: "",
-                album = it.album ?: ""
+                album = it.album ?: "",
+                year = it.year,
+                track = it.track,
+                genre = it.genre,
+                composer = it.composer
             )
         }
         return out

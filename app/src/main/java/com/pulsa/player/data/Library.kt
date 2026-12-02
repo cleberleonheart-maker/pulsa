@@ -349,7 +349,8 @@ object Library {
             song.copy(
                 title = if (meta.title.isBlank()) song.title else meta.title,
                 artist = if (meta.artist.isBlank()) song.artist else cleanArtist(meta.artist),
-                album = if (meta.album.isBlank()) song.album else meta.album
+                album = if (meta.album.isBlank()) song.album else meta.album,
+                year = meta.year ?: song.year
             )
         }
     }

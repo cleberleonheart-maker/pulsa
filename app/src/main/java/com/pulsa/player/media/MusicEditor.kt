@@ -1,8 +1,10 @@
 package com.pulsa.player.media
+
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.ThreadPool
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.ContentUris
 import android.content.ContentValues
@@ -21,12 +23,26 @@ import com.pulsa.player.playback.Playback
 
 object MusicEditor {
 
+    private data class Tags(
+        val title: String,
+        val artist: String,
+        val album: String,
+        val year: Int,
+        val track: Int,
+        val genre: String,
+        val composer: String
+    )
+
     private data class Pending(
         val activity: MainActivity,
         val song: Song,
         val title: String,
         val artist: String,
         val album: String,
+        val year: Int,
+        val track: Int,
+        val genre: String,
+        val composer: String,
         val onChanged: (() -> Unit)?
     )
 
@@ -36,27 +52,127 @@ object MusicEditor {
     private val pendingLock = Any()
 
     fun edit(context: Context, song: Song, onChanged: (() -> Unit)?) {
+        ThreadPool.post {
+            val tags = load(context, song)
+            ThreadPool.onUi {
+                val activity = context as? Activity
+                if (activity != null && (activity.isFinishing || activity.isDestroyed)) return@onUi
+                showDialog(context, song, tags, onChanged)
+            }
+        }
+    }
+
+    private fun showDialog(context: Context, song: Song, tags: Tags, onChanged: (() -> Unit)?) {
         val input = LayoutInflater.from(context).inflate(R.layout.dialog_edit_song, null, false)
         val titleInput = input.findViewById<EditText>(R.id.edit_title_input)
         val artistInput = input.findViewById<EditText>(R.id.edit_artist_input)
         val albumInput = input.findViewById<EditText>(R.id.edit_album_input)
+        val trackInput = input.findViewById<EditText>(R.id.edit_track_input)
+        val yearInput = input.findViewById<EditText>(R.id.edit_year_input)
+        val genreInput = input.findViewById<EditText>(R.id.edit_genre_input)
+        val composerInput = input.findViewById<EditText>(R.id.edit_composer_input)
 
-        titleInput.setText(song.title)
-        artistInput.setText(song.artist)
-        albumInput.setText(song.album)
+        titleInput.setText(tags.title)
+        artistInput.setText(tags.artist)
+        albumInput.setText(tags.album)
+        trackInput.setText(if (tags.track > 0) tags.track.toString() else "")
+        yearInput.setText(if (tags.year > 0) tags.year.toString() else "")
+        genreInput.setText(tags.genre)
+        composerInput.setText(tags.composer)
 
-        MaterialAlertDialogBuilder(context)
+        val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.edit_song_title)
             .setView(input)
-            .setPositiveButton(R.string.save) { dialog, _ ->
-                val title = titleInput.text.toString().trim()
-                val artist = artistInput.text.toString().trim()
-                val album = albumInput.text.toString().trim()
-                if (title.isNotEmpty()) save(context, song, title, artist, album, onChanged)
+            .setPositiveButton(R.string.save, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val title = MusicTagRules.text(titleInput.text.toString())
+                if (title.isEmpty()) {
+                    titleInput.error = context.getString(R.string.edit_title_required)
+                    return@setOnClickListener
+                }
+                val track = MusicTagRules.optionalNumber(trackInput.text.toString())
+                if (!track.valid) {
+                    trackInput.error = context.getString(R.string.edit_invalid_number)
+                    return@setOnClickListener
+                }
+                val year = MusicTagRules.optionalNumber(yearInput.text.toString())
+                if (!year.valid) {
+                    yearInput.error = context.getString(R.string.edit_invalid_number)
+                    return@setOnClickListener
+                }
+                val artist = MusicTagRules.text(artistInput.text.toString())
+                val album = MusicTagRules.text(albumInput.text.toString())
+                val genre = MusicTagRules.text(genreInput.text.toString())
+                val composer = MusicTagRules.text(composerInput.text.toString())
+                save(
+                    context, song, title, artist, album,
+                    track.value ?: 0, year.value ?: 0, genre, composer, onChanged
+                )
                 dialog.dismiss()
             }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        }
+        dialog.show()
+    }
+
+    private fun load(context: Context, song: Song): Tags {
+        val base = readMediaStore(context, song) ?: Tags(
+            title = song.title,
+            artist = song.artist,
+            album = song.album,
+            year = song.year.coerceAtLeast(0),
+            track = 0,
+            genre = "",
+            composer = ""
+        )
+        val meta = runCatching { PlaylistDb.get(context).songMeta(song.id) }.getOrNull()
+            ?: return base
+        return base.copy(
+            title = if (meta.title.isBlank()) base.title else meta.title,
+            artist = if (meta.artist.isBlank()) base.artist else meta.artist,
+            album = if (meta.album.isBlank()) base.album else meta.album,
+            year = meta.year ?: base.year,
+            track = meta.track ?: base.track,
+            genre = meta.genre ?: base.genre,
+            composer = meta.composer ?: base.composer
+        )
+    }
+
+    private fun readMediaStore(context: Context, song: Song): Tags? {
+        val projection = arrayOf(
+            MediaStore.Audio.Media.TITLE,
+            MediaStore.Audio.Media.ARTIST,
+            MediaStore.Audio.Media.ALBUM,
+            MediaStore.Audio.Media.YEAR,
+            MediaStore.Audio.Media.TRACK,
+            MediaStore.Audio.Media.GENRE,
+            MediaStore.Audio.Media.COMPOSER
+        )
+        val cursor = runCatching {
+            context.contentResolver.query(uri(song.id), projection, null, null, null)
+        }.getOrNull() ?: return null
+        return cursor.use {
+            if (!it.moveToFirst()) return null
+            Tags(
+                title = it.getString(it.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE))
+                    ?.takeIf { value -> value.isNotBlank() } ?: song.title,
+                artist = it.getString(it.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST))
+                    ?.takeIf { value -> value.isNotBlank() } ?: song.artist,
+                album = it.getString(it.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM))
+                    ?.takeIf { value -> value.isNotBlank() } ?: song.album,
+                year = it.getInt(it.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR))
+                    .coerceAtLeast(0),
+                track = it.getInt(it.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK))
+                    .coerceAtLeast(0),
+                genre = it.getString(it.getColumnIndexOrThrow(MediaStore.Audio.Media.GENRE))
+                    ?: "",
+                composer = it.getString(it.getColumnIndexOrThrow(MediaStore.Audio.Media.COMPOSER))
+                    ?: ""
+            )
+        }
     }
 
     fun onWriteRequestResult(granted: Boolean) {
@@ -126,10 +242,14 @@ object MusicEditor {
         title: String,
         artist: String,
         album: String,
+        track: Int,
+        year: Int,
+        genre: String,
+        composer: String,
         onChanged: (() -> Unit)?
     ) {
         val activity = (context as? Activity) as? MainActivity
-        val p = Pending(activity ?: return, song, title, artist, album, onChanged)
+        val p = Pending(activity ?: return, song, title, artist, album, year, track, genre, composer, onChanged)
         CrashLogger.writeLog(activity, "EDIT: save iniciado song=" + song.title + " -> " + title + " sdk=" + Build.VERSION.SDK_INT)
         ThreadPool.post {
             if (apply(p)) {
@@ -167,6 +287,14 @@ object MusicEditor {
             put(MediaStore.Audio.Media.TITLE, p.title)
             put(MediaStore.Audio.Media.ARTIST, p.artist)
             put(MediaStore.Audio.Media.ALBUM, p.album)
+            if (p.track > 0) put(MediaStore.Audio.Media.TRACK, p.track)
+            else putNull(MediaStore.Audio.Media.TRACK)
+            if (p.year > 0) put(MediaStore.Audio.Media.YEAR, p.year)
+            else putNull(MediaStore.Audio.Media.YEAR)
+            if (p.genre.isNotBlank()) put(MediaStore.Audio.Media.GENRE, p.genre)
+            else putNull(MediaStore.Audio.Media.GENRE)
+            if (p.composer.isNotBlank()) put(MediaStore.Audio.Media.COMPOSER, p.composer)
+            else putNull(MediaStore.Audio.Media.COMPOSER)
         }
         var ok = false
         var err: String? = null
@@ -200,7 +328,10 @@ object MusicEditor {
 
     private fun fallback(p: Pending) {
         val dbSaved = runCatching {
-            PlaylistDb.get(p.activity).updateSongMeta(p.song.id, p.title, p.artist, p.album)
+            PlaylistDb.get(p.activity).updateSongMetaFull(
+                p.song.id, p.title, p.artist, p.album,
+                p.year, p.track, p.genre, p.composer
+            )
             true
         }.getOrDefault(false)
         CrashLogger.writeLog(p.activity, "EDIT: fallback dbSaved=$dbSaved")

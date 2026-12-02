@@ -200,6 +200,12 @@
     <string name="edit_label_title">Título</string>
     <string name="edit_label_artist">Artista</string>
     <string name="edit_label_album">Álbum</string>
+    <string name="edit_label_track">Faixa</string>
+    <string name="edit_label_year">Ano</string>
+    <string name="edit_label_genre">Gênero</string>
+    <string name="edit_label_composer">Compositor</string>
+    <string name="edit_title_required">Informe um título</string>
+    <string name="edit_invalid_number">Número inválido (0 a 9999)</string>
     <string name="song_edited">Música atualizada</string>
     <string name="edit_db_only">Sem permissão para alterar o arquivo. Salvo apenas na Pulsa</string>
     <string name="edit_failed">Não foi possível salvar as alterações</string>
