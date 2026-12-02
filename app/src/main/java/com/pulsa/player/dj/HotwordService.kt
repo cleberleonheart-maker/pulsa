@@ -56,7 +56,7 @@ class HotwordService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!staying() || !HotwordBridge.hasTarget()) {
+        if (!staying()) {
             stopNow()
             return START_NOT_STICKY
         }
@@ -83,7 +83,7 @@ class HotwordService : Service() {
         listener = DjCommandListener(
             this, MicMode.FOLLOW_UP,
             onResult = { text ->
-                if (!HotwordBridge.deliver(text)) stopNow()
+                HotwordBridge.deliver(text)
             },
             onClosed = { _ -> windowEnded() },
             followUpReady = { HotwordBridge.canHandsFreeFollowUp() },
@@ -147,8 +147,10 @@ class HotwordService : Service() {
         Settings.hotword(this) && Hotword.somethingToListen() && micGranted()
 
     private fun checkAlive() {
-        // Se algo mudou (tirou o toggle, sem destino, vídeo saiu da fila) para o servico.
-        if (!staying() || !HotwordBridge.hasTarget()) {
+        // Se algo mudou (tirou o toggle, vídeo saiu da fila) para o servico.
+        // Sem destino (app fechado) o serviço continua: a janela de escuta abre, mas o
+        // comando só é entregue quando a MainVirgin voltar (HotwordBridge.rebind).
+        if (!staying()) {
             stopNow()
             return
         }
