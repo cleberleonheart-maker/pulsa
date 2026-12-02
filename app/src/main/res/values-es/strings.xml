@@ -30,12 +30,12 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.54):
-→ PERFILES DE SONIDO POR SALIDA
-• Guarda el ecualizador, 8D, 3D, surround y crossfade de cada salida (auriculares, Bluetooth, USB, altavoz).
-• Con \"Aplicar automáticamente\" activado, Pulsa restaura el perfil en cuanto cambia la salida.
-• Guarda o elimina el perfil de la salida actual en Ajustes → Audio.
-• Los perfiles se incluyen en las copias de seguridad y siguen siendo compatibles con copias antiguas.
+    <string name="changelog">Novedades de esta versión (5.12.55):
+→ EDITOR DE MÚSICA COMPLETO
+• Ahora edita pista, año, género y compositor además de título, artista y álbum.
+• Los campos se leen de la propia pista y se validan antes de guardar.
+• Si Android no permite cambiar el archivo, Pulsa lo guarda todo localmente.
+• Ese respaldo también entra en las copias de seguridad y vuelve en el móvil nuevo.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>

@@ -9,12 +9,12 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.54):
-→ PERFIS DE SOM POR SAÍDA
-• Guarde o equalizador, 8D, 3D, surround e crossfade de cada saída (auriculares, Bluetooth, USB, altifalante).
-• Com \"Aplicar automaticamente\" ligado, a Pulsa restaura o perfil assim que a saída muda.
-• Guarde ou remova o perfil da saída atual em Ajustes → Áudio.
-• Os perfis entram na cópia de segurança e continuam compatíveis com cópias antigas.
+    <string name="changelog">Novidades desta versão (5.12.55):
+→ EDITOR DE MÚSICA COMPLETO
+• Agora edita faixa, ano, género e compositor além de título, artista e álbum.
+• Os campos são lidos da própria faixa e validados antes de guardar.
+• Se o Android não permitir alterar o ficheiro, a Pulsa guarda tudo localmente.
+• Esse fallback também entra na cópia de segurança e volta no telemóvel novo.
 </string>
 
     <string name="now_playing">A tocar agora</string>
