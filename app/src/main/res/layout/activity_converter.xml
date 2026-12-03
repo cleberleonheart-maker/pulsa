@@ -41,6 +41,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/converter_title_view"
                 style="@style/TextAppearance.Pulsa.Title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -48,6 +49,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/converter_subtitle_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/converter_subtitle"
@@ -132,6 +134,7 @@
                 android:padding="16dp">
 
                 <TextView
+                    android:id="@+id/converter_output_label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/converter_output"
@@ -204,6 +207,14 @@
                     android:text="@string/converter_remove_audio"
                     android:textColor="@color/text_primary" />
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/converter_fade"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/converter_fade"
+                    android:textColor="@color/text_primary" />
+
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -256,6 +267,16 @@
                     android:text="@string/converter_trim_hint"
                     android:textColor="@color/text_tertiary"
                     android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/converter_clip_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/converter_clip_hint"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"

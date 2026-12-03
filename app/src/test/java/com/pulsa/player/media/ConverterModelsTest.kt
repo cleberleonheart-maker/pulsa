@@ -69,6 +69,23 @@ class ConverterModelsTest {
     }
 
     @Test
+    fun duracaoDoClipeUsaFimOuDuracaoDaFonte() {
+        assertEquals(30_000L, ConverterRules.clipDurationMs(0L, 30_000L, 180_000L))
+        assertEquals(15_000L, ConverterRules.clipDurationMs(15_000L, 30_000L, 180_000L))
+        assertEquals(30_000L, ConverterRules.clipDurationMs(0L, 0L, 30_000L))
+        assertEquals(0L, ConverterRules.clipDurationMs(0L, 0L, 0L))
+        assertEquals(0L, ConverterRules.clipDurationMs(40_000L, 0L, 30_000L))
+    }
+
+    @Test
+    fun limiteDoClipeAceitaSomenteQuinzeAQuarentaECinco() {
+        assertTrue(!ConverterRules.isClipLengthValid(14_999L))
+        assertTrue(ConverterRules.isClipLengthValid(15_000L))
+        assertTrue(ConverterRules.isClipLengthValid(45_000L))
+        assertTrue(!ConverterRules.isClipLengthValid(45_001L))
+    }
+
+    @Test
     fun tamanhoEstimadoUsaDuracaoEOpc() {
         val video = ConverterOptions(
             output = ConverterOutput.MP4,

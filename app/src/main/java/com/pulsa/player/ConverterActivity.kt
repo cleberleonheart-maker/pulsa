@@ -2,6 +2,7 @@ package com.pulsa.player
 
 import android.content.Context
 import android.content.Intent
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -21,6 +22,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
+import com.pulsa.player.audio.RingtoneSetter
 import com.pulsa.player.core.Helper
 import com.pulsa.player.core.ThreadPool
 import com.pulsa.player.media.ConversionService
@@ -46,6 +48,7 @@ class ConverterActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_SOURCE_URI = "source_uri"
         private const val EXTRA_SOURCE_TITLE = "source_title"
+        private const val EXTRA_CLIP_MODE = "clip_mode"
 
         fun start(context: Context, uri: String, title: String) {
             context.startActivity(
@@ -54,12 +57,23 @@ class ConverterActivity : AppCompatActivity() {
                     .putExtra(EXTRA_SOURCE_TITLE, title)
             )
         }
+
+        fun startClip(context: Context, uri: String, title: String) {
+            context.startActivity(
+                Intent(context, ConverterActivity::class.java)
+                    .putExtra(EXTRA_SOURCE_URI, uri)
+                    .putExtra(EXTRA_SOURCE_TITLE, title)
+                    .putExtra(EXTRA_CLIP_MODE, true)
+            )
+        }
     }
 
     private lateinit var sourceInfoView: TextView
+    private lateinit var outputLabel: TextView
     private lateinit var formatGroup: MaterialButtonToggleGroup
     private lateinit var formatMp4: MaterialButton
     private lateinit var formatM4a: MaterialButton
+    private lateinit var fade: MaterialSwitch
     private lateinit var resolutionLabel: TextView
     private lateinit var resolution: Spinner
     private lateinit var qualityLabel: TextView
@@ -76,6 +90,9 @@ class ConverterActivity : AppCompatActivity() {
     private var sourceType: ConverterSourceType? = null
     private var sourceTitle: String = ""
     private var sourceInfo: ConverterSourceInfo? = null
+    private var clipMode = false
+    private var clipItemId: String? = null
+    private var pendingTone: Pair<String, Int>? = null
     private val queueObserver: () -> Unit = { renderQueue() }
 
     private val filePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -93,6 +110,7 @@ class ConverterActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        clipMode = intent.getBooleanExtra(EXTRA_CLIP_MODE, false)
         setContentView(R.layout.activity_converter)
         bindViews()
         setupForm()
@@ -111,6 +129,11 @@ class ConverterActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        retryPendingTone()
+    }
+
     override fun onDestroy() {
         ConversionStore.removeObserver(queueObserver)
         super.onDestroy()
@@ -118,9 +141,11 @@ class ConverterActivity : AppCompatActivity() {
 
     private fun bindViews() {
         sourceInfoView = findViewById(R.id.converter_source_info)
+        outputLabel = findViewById(R.id.converter_output_label)
         formatGroup = findViewById(R.id.converter_format_group)
         formatMp4 = findViewById(R.id.converter_format_mp4)
         formatM4a = findViewById(R.id.converter_format_m4a)
+        fade = findViewById(R.id.converter_fade)
         resolutionLabel = findViewById(R.id.converter_resolution_label)
         resolution = findViewById(R.id.converter_resolution)
         qualityLabel = findViewById(R.id.converter_quality_label)
@@ -135,6 +160,13 @@ class ConverterActivity : AppCompatActivity() {
 
     private fun setupForm() {
         findViewById<View>(R.id.converter_back).setOnClickListener { finish() }
+        if (clipMode) {
+            findViewById<TextView>(R.id.converter_title_view).setText(R.string.converter_clip_title)
+            findViewById<TextView>(R.id.converter_subtitle_view).setText(R.string.converter_clip_subtitle)
+            outputLabel.setText(R.string.converter_clip_mode)
+            fade.isChecked = true
+            findViewById<TextView>(R.id.converter_clip_hint).visibility = View.VISIBLE
+        }
         findViewById<View>(R.id.converter_link_btn).setOnClickListener { promptUrl() }
         findViewById<View>(R.id.converter_file_btn).setOnClickListener {
             filePicker.launch(arrayOf("video/*", "audio/*"))
@@ -259,6 +291,7 @@ class ConverterActivity : AppCompatActivity() {
         nameInput.setText(ConverterRules.outputName(title, selectedOutput()))
         trimStart.setText("")
         trimEnd.setText("")
+        applyClipDefaults(info)
         renderSourceInfo()
         updateOutputControls()
         if (info == null && type == ConverterSourceType.LOCAL) {
@@ -268,6 +301,7 @@ class ConverterActivity : AppCompatActivity() {
                 ThreadPool.onUi {
                     if (sourceUri != uri || isFinishing || isDestroyed) return@onUi
                     sourceInfo = inspected
+                    applyClipDefaults(inspected)
                     renderSourceInfo()
                     updateOutputControls()
                 }
@@ -279,10 +313,26 @@ class ConverterActivity : AppCompatActivity() {
                 ThreadPool.onUi {
                     if (sourceUri != uri || isFinishing || isDestroyed) return@onUi
                     sourceInfo = inspected
+                    applyClipDefaults(inspected)
                     renderSourceInfo()
                     updateOutputControls()
                 }
             }
+        }
+    }
+
+    /**
+     * O modo clipe começa com um trecho utilizável de 0:00 até 30 s (ou o fim da música,
+     * se ela for mais curta). Só preenche o que estiver vazio: escolher outro arquivo
+     * reinicia o formulário, mas a inspeção assíncrona não pode apagar o que o usuário
+     * acabou de digitar.
+     */
+    private fun applyClipDefaults(info: ConverterSourceInfo?) {
+        if (!clipMode) return
+        if (trimStart.text.isNullOrBlank()) trimStart.setText("0:00")
+        if (trimEnd.text.isNullOrBlank()) {
+            val duration = info?.durationMs?.takeIf { it > 0L } ?: return
+            trimEnd.setText(ConverterRules.formatTime(minOf(30_000L, duration)))
         }
     }
 
@@ -331,17 +381,30 @@ class ConverterActivity : AppCompatActivity() {
     }
 
     private fun updateOutputControls() {
+        if (clipMode) {
+            formatGroup.visibility = View.GONE
+            if (formatGroup.checkedButtonId != R.id.converter_format_m4a) {
+                formatGroup.check(R.id.converter_format_m4a)
+                return
+            }
+        } else {
+            formatGroup.visibility = View.VISIBLE
+        }
         val output = selectedOutput()
         val info = sourceInfo
         // `tracksKnown` falso é "não sei o que tem dentro" — e não pode desligar nada.
         val unknownTracks = info?.tracksKnown != true
         formatMp4.isEnabled = unknownTracks || info?.hasVideo == true
         formatM4a.isEnabled = unknownTracks || info?.hasAudio == true
-        if (!unknownTracks && info?.hasVideo == false && formatGroup.checkedButtonId != R.id.converter_format_m4a) {
+        if (!clipMode && !unknownTracks && info?.hasVideo == false &&
+            formatGroup.checkedButtonId != R.id.converter_format_m4a
+        ) {
             formatGroup.check(R.id.converter_format_m4a)
             return
         }
-        if (!unknownTracks && info?.hasAudio == false && formatGroup.checkedButtonId != R.id.converter_format_mp4) {
+        if (!clipMode && !unknownTracks && info?.hasAudio == false &&
+            formatGroup.checkedButtonId != R.id.converter_format_mp4
+        ) {
             formatGroup.check(R.id.converter_format_mp4)
             return
         }
@@ -354,7 +417,7 @@ class ConverterActivity : AppCompatActivity() {
     }
 
     private fun selectedOutput(): ConverterOutput =
-        if (formatGroup.checkedButtonId == R.id.converter_format_m4a) {
+        if (clipMode || formatGroup.checkedButtonId == R.id.converter_format_m4a) {
             ConverterOutput.M4A
         } else {
             ConverterOutput.MP4
@@ -379,6 +442,11 @@ class ConverterActivity : AppCompatActivity() {
             toast(R.string.converter_trim_too_long)
             return
         }
+        val clipMs = ConverterRules.clipDurationMs(start, end, info?.durationMs ?: 0L)
+        if (clipMode && !ConverterRules.isClipLengthValid(clipMs)) {
+            toast(R.string.converter_clip_length)
+            return
+        }
         val output = selectedOutput()
         if (info != null && info.tracksKnown && output.isVideo && !info.hasVideo) {
             toast(R.string.converter_no_video)
@@ -394,7 +462,8 @@ class ConverterActivity : AppCompatActivity() {
             quality = ConverterQuality.entries[quality.selectedItemPosition],
             trimStartMs = start,
             trimEndMs = end,
-            removeAudio = removeAudio.isChecked
+            removeAudio = removeAudio.isChecked,
+            fadeMs = if (fade.isChecked) ConverterRules.FADE_MS else 0L
         )
         val title = ConverterRules.outputName(
             nameInput.text?.toString().orEmpty().ifBlank { sourceTitle },
@@ -422,9 +491,11 @@ class ConverterActivity : AppCompatActivity() {
             error = null,
             createdAt = System.currentTimeMillis(),
             sourceWidth = info?.width ?: 0,
-            sourceHeight = info?.height ?: 0
+            sourceHeight = info?.height ?: 0,
+            fadeMs = options.fadeMs
         )
         ConversionService.enqueue(this, item)
+        if (clipMode) clipItemId = item.id
         toast(R.string.converter_start_queued)
     }
 
@@ -434,6 +505,68 @@ class ConverterActivity : AppCompatActivity() {
         adapter.submit(items)
         emptyView.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         list.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+        offerClipTone(items)
+    }
+
+    private fun offerClipTone(items: List<ConversionStore.Item>) {
+        if (isFinishing || isDestroyed) return
+        val id = clipItemId ?: return
+        val item = items.firstOrNull { it.id == id } ?: return
+        if (!item.isDone()) return
+        clipItemId = null
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.converter_clip_done)
+            .setItems(
+                arrayOf(
+                    getString(R.string.ringtone_phone),
+                    getString(R.string.ringtone_notification),
+                    getString(R.string.ringtone_alarm)
+                )
+            ) { _, which ->
+                setTone(
+                    item,
+                    when (which) {
+                        1 -> RingtoneManager.TYPE_NOTIFICATION
+                        2 -> RingtoneManager.TYPE_ALARM
+                        else -> RingtoneManager.TYPE_RINGTONE
+                    }
+                )
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun setTone(item: ConversionStore.Item, type: Int) {
+        if (!item.isDone() || item.outputUri.isBlank() || item.output.isVideo) return
+        if (!RingtoneSetter.ensureCanWrite(this)) {
+            pendingTone = item.id to type
+            return
+        }
+        pendingTone = null
+        RingtoneSetter.setAs(
+            context = this,
+            sourceUri = Uri.parse(item.outputUri),
+            title = item.title,
+            type = type,
+            mime = item.outputMime,
+            extension = item.output.extension,
+            durationMs = ConverterRules.clipDurationMs(
+                item.trimStartMs,
+                item.trimEndMs,
+                item.durationMs
+            )
+        )
+    }
+
+    private fun retryPendingTone() {
+        val pending = pendingTone ?: return
+        if (!RingtoneSetter.canWrite(this)) return
+        val item = ConversionStore.byId(pending.first) ?: run {
+            pendingTone = null
+            return
+        }
+        pendingTone = null
+        setTone(item, pending.second)
     }
 
     @UnstableApi
@@ -476,6 +609,14 @@ class ConverterActivity : AppCompatActivity() {
         ) {
             labels += getString(R.string.converter_retry)
             actions += { ConversionService.retry(this, item.id) }
+        }
+        if (item.isDone() && !item.output.isVideo && item.outputUri.isNotBlank()) {
+            labels += getString(R.string.converter_set_phone)
+            actions += { setTone(item, RingtoneManager.TYPE_RINGTONE) }
+            labels += getString(R.string.converter_set_notification)
+            actions += { setTone(item, RingtoneManager.TYPE_NOTIFICATION) }
+            labels += getString(R.string.converter_set_alarm)
+            actions += { setTone(item, RingtoneManager.TYPE_ALARM) }
         }
         labels += getString(R.string.converter_delete)
         actions += {

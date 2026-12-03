@@ -43,7 +43,9 @@ object ConversionStore {
         val createdAt: Long,
         /** A largura da fonte: com ela, o bitrate e a escala do vídeo saem certos. */
         val sourceWidth: Int = 0,
-        val sourceHeight: Int = 0
+        val sourceHeight: Int = 0,
+        /** Fade de áudio do clipe; zero é o conversor antigo, sem fade. */
+        val fadeMs: Long = 0L
     ) {
         fun isActive(): Boolean = status == Status.QUEUED ||
             status == Status.RUNNING || status == Status.FINALIZING
@@ -126,6 +128,7 @@ object ConversionStore {
         put("createdAt", item.createdAt)
         put("sourceWidth", item.sourceWidth)
         put("sourceHeight", item.sourceHeight)
+        put("fadeMs", item.fadeMs)
     }
 
     internal fun fromJson(json: String): Item? = runCatching {
@@ -165,7 +168,8 @@ object ConversionStore {
             error = if (json.isNull("error")) null else json.optString("error"),
             createdAt = json.optLong("createdAt"),
             sourceWidth = json.optInt("sourceWidth"),
-            sourceHeight = json.optInt("sourceHeight")
+            sourceHeight = json.optInt("sourceHeight"),
+            fadeMs = json.optLong("fadeMs")
         )
         return if (item.status == Status.RUNNING || item.status == Status.FINALIZING) {
             item.copy(status = Status.FAILED, error = item.error ?: "interrompido")

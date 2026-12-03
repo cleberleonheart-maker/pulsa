@@ -32,10 +32,18 @@ data class ConverterOptions(
     val quality: ConverterQuality = ConverterQuality.BALANCED,
     val trimStartMs: Long = 0L,
     val trimEndMs: Long = 0L,
-    val removeAudio: Boolean = false
+    val removeAudio: Boolean = false,
+    val fadeMs: Long = 0L
 )
 
 object ConverterRules {
+
+    /** Fade de áudio dos clipes: curto o bastante para não engolir a primeira palavra. */
+    const val FADE_MS = 2_500L
+
+    /** Limite do clipe/toque: abaixo disso vira bipe; acima, vira música inteira. */
+    const val CLIP_MIN_MS = 15_000L
+    const val CLIP_MAX_MS = 45_000L
 
     private val mediaExtensions = setOf(
         "mp4", "m4v", "mkv", "webm", "mov", "avi", "flv", "3gp", "m4a", "mp3",
@@ -67,6 +75,24 @@ object ConverterRules {
             String.format(Locale.US, "%d:%02d", minutes, seconds)
         }
     }
+
+    /**
+     * Duração efetiva do trecho exportado.
+     *
+     * É o que a validação do clipe e o fade-out usam. O fim vazio (0) vale "até o
+     * final", mas só quando a duração da fonte é conhecida; sem ela, não há como
+     * garantir o limite de 15–45 s nem fechar o fade no lugar certo.
+     */
+    fun clipDurationMs(trimStartMs: Long, trimEndMs: Long, durationMs: Long): Long {
+        val start = trimStartMs.coerceAtLeast(0L)
+        return when {
+            trimEndMs > start -> trimEndMs - start
+            durationMs > start -> durationMs - start
+            else -> 0L
+        }
+    }
+
+    fun isClipLengthValid(lengthMs: Long): Boolean = lengthMs in CLIP_MIN_MS..CLIP_MAX_MS
 
     fun outputName(raw: String, output: ConverterOutput): String {
         var value = raw.trim().replace(Regex("[\\/:*?\"<>|\\u0000-\\u001F]"), " ")

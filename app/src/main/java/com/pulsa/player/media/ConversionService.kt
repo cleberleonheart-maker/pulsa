@@ -185,7 +185,8 @@ class ConversionService : Service() {
             ensureForeground()
             return
         }
-        val estimate = ConverterRules.estimatedBytes(item.durationMs, item.options(), item.sourceHeight)
+        val clipMs = ConverterRules.clipDurationMs(item.trimStartMs, item.trimEndMs, item.durationMs)
+        val estimate = ConverterRules.estimatedBytes(clipMs, item.options(), item.sourceHeight)
         val needed = if (estimate > 0L) estimate else item.sourceSizeBytes
         if (!OfflineSpace.hasRoomFor(this, needed) || !OfflineSpace.hasRoomOnExternal(this, needed)) {
             failJob(item, getString(R.string.downloads_no_space))
@@ -271,15 +272,27 @@ class ConversionService : Service() {
      * (405x720).
      */
     private fun buildEffects(item: ConversionStore.Item): Effects {
-        val resolution = item.resolution
-        val height = resolution.height ?: return Effects.EMPTY
+        val fadeMs = item.fadeMs.takeIf {
+            it > 0L && (!item.output.isVideo || !item.removeAudio)
+        }
+        val audio = if (fadeMs != null) {
+            val clipMs = ConverterRules.clipDurationMs(
+                item.trimStartMs,
+                item.trimEndMs,
+                item.durationMs
+            )
+            listOf(AudioFadeProcessor(clipMs, fadeMs))
+        } else {
+            emptyList()
+        }
+        val height = item.resolution.height ?: return Effects(audio, emptyList())
         val presentation = if (ConverterRules.isPortraitSource(item.sourceWidth, item.sourceHeight)) {
-            val box = ConverterRules.portraitBox(resolution) ?: return Effects.EMPTY
+            val box = ConverterRules.portraitBox(item.resolution) ?: return Effects(audio, emptyList())
             Presentation.createForWidthAndHeight(box.first, box.second, Presentation.LAYOUT_SCALE_TO_FIT)
         } else {
             Presentation.createForHeight(height)
         }
-        return Effects(emptyList(), listOf(presentation))
+        return Effects(audio, listOf(presentation))
     }
 
     private fun finishTransform() {
@@ -458,7 +471,8 @@ class ConversionService : Service() {
         quality = quality,
         trimStartMs = trimStartMs,
         trimEndMs = trimEndMs,
-        removeAudio = removeAudio
+        removeAudio = removeAudio,
+        fadeMs = fadeMs
     )
 
     private fun networkAllowsConversion(): Boolean {
