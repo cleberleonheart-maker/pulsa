@@ -30,12 +30,12 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.55):
-→ EDITOR DE MÚSICA COMPLETO
-• Ahora edita pista, año, género y compositor además de título, artista y álbum.
-• Los campos se leen de la propia pista y se validan antes de guardar.
-• Si Android no permite cambiar el archivo, Pulsa lo guarda todo localmente.
-• Ese respaldo también entra en las copias de seguridad y vuelve en el móvil nuevo.
+    <string name="changelog">Novedades de esta versión (5.12.56):
+→ CLIP / TONO
+• Nuevo elemento "Crear clip / tono" en el menú de la canción.
+• Recorte de 15 a 45 segundos con fundido de audio de 2,5 s.
+• Exporta en M4A y lo define directamente como tono, alarma o notificación.
+• El conversor de enlaces y archivos sigue disponible.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -53,6 +53,8 @@
     <string name="add_to_playlist">Añadir a lista</string>
     <string name="add_to_playlist_title">Añadir a lista</string>
     <string name="add_to_queue">Añadir a la cola</string>
+    <string name="songs_play_next">%1$d canción(es) sonarán a continuación</string>
+    <string name="play_next">Reproducir a continuación</string>
     <string name="new_playlist">Nueva lista</string>
     <string name="m3u_share">Compartir (.m3u)</string>
     <string name="m3u_save">Guardar archivo (.m3u)</string>
@@ -444,6 +446,8 @@
     <string name="already_in_queue">Esa canción ya está en la cola</string>
     <string name="video_added_to_queue">%1$d vídeo(s) en la cola</string>
     <string name="video_already_in_queue">Ese vídeo ya está en la cola</string>
+    <string name="videos_play_next">%1$d vídeo(s) sonarán a continuación</string>
+    <string name="podcast_play_next">El episodio sonará a continuación</string>
     <string name="play_video_failed">No se pudo abrir el vídeo</string>
     <string name="video_player_error">No se pudo reproducir el vídeo</string>
     <string name="video_pip">Imagen sobre imagen</string>
@@ -599,6 +603,17 @@
     <string name="converter_select_link">Usar este enlace</string>
     <string name="converter_no_video">Este archivo no tiene vídeo</string>
     <string name="converter_no_audio">Este archivo no tiene audio</string>
+    <string name="converter_clip">Crear clip / tono</string>
+    <string name="converter_clip_title">Clip / tono</string>
+    <string name="converter_clip_subtitle">Recorte de 15 a 45 segundos</string>
+    <string name="converter_clip_mode">Salida: audio M4A</string>
+    <string name="converter_clip_hint">El clip/tono debe durar entre 15 y 45 segundos. El fundido suaviza el inicio y el final.</string>
+    <string name="converter_clip_length">El clip debe durar entre 15 y 45 segundos</string>
+    <string name="converter_clip_done">Clip listo. ¿Dónde definirlo?</string>
+    <string name="converter_fade">Fundido de audio (2,5 s)</string>
+    <string name="converter_set_phone">Definir como tono del teléfono</string>
+    <string name="converter_set_notification">Definir como notificación</string>
+    <string name="converter_set_alarm">Definir como alarma</string>
 
     <string name="peertube_download">Descargar</string>
     <string name="peertube_resolving">Buscando el stream…</string>

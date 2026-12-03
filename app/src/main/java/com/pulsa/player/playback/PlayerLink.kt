@@ -46,6 +46,7 @@ interface PlayerLink {
     fun refreshCurrentMeta()
     fun start(songs: List<Song>, startIndex: Int)
     fun enqueue(songs: List<Song>): Int
+    fun playNext(songs: List<Song>): Int
     fun applyKidsFilter(): Int
 
 
@@ -128,6 +129,7 @@ class ServicePlayerLink(val service: PlaybackService) : PlayerLink {
     override fun refreshCurrentMeta() = service.refreshCurrentMeta()
     override fun start(songs: List<Song>, startIndex: Int) = service.start(songs, startIndex)
     override fun enqueue(songs: List<Song>): Int = service.enqueue(songs)
+    override fun playNext(songs: List<Song>): Int = service.playNext(songs)
     override fun applyKidsFilter(): Int = service.applyKidsFilter()
 
     override fun moveToEnd(kind: String?): Song? = service.moveToEnd(kind)

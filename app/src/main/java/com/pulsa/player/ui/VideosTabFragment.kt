@@ -65,9 +65,11 @@ class VideosTabFragment : Fragment() {
             onMenu = { video, _ -> showMenu(video) }
         )
         adapter = a
-        selectionBar = SelectionWiring.setUpSelection(this, view, a, { load() }) { videos ->
-            addToQueue(videos)
-        }
+        selectionBar = SelectionWiring.setUpSelection(
+            this, view, a, { load() },
+            onExtraAction = { videos -> addToQueue(videos) },
+            onThirdAction = { videos -> playNext(videos) }
+        )
         list?.apply {
             layoutManager = LinearLayoutManager(this@VideosTabFragment.context)
             adapter = a
@@ -339,6 +341,7 @@ class VideosTabFragment : Fragment() {
         // apagar é a ação que o usuário procura quando quer o vídeo no aparelho.
         val labels = arrayOf(
             getString(R.string.video_play),
+            getString(R.string.play_next),
             getString(R.string.add_to_queue),
             getString(R.string.peertube_download),
             getString(R.string.peertube_open_browser),
@@ -349,10 +352,11 @@ class VideosTabFragment : Fragment() {
             .setItems(labels) { d, which ->
                 when (which) {
                     0 -> playPeerTube(ctx, item, parent)
-                    1 -> enqueuePeerTube(ctx, item, parent)
-                    2 -> downloadPeerTube(ctx, item, parent)
-                    3 -> openExternal(ctx, item.pageUrl, "text/html")
-                    4 -> copyToClipboard(ctx, item.pageUrl)
+                    1 -> playNextPeerTube(ctx, item, parent)
+                    2 -> enqueuePeerTube(ctx, item, parent)
+                    3 -> downloadPeerTube(ctx, item, parent)
+                    4 -> openExternal(ctx, item.pageUrl, "text/html")
+                    5 -> copyToClipboard(ctx, item.pageUrl)
                 }
                 d.dismiss()
             }
@@ -393,6 +397,37 @@ class VideosTabFragment : Fragment() {
         Toast.makeText(
             ctx,
             if (added > 0) getString(R.string.video_added_to_queue, added)
+            else getString(R.string.video_already_in_queue),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun playNextPeerTube(ctx: Context, item: PeerTube.Item, parent: AlertDialog?) {
+        val ready = item.streamUrl
+        if (ready != null) {
+            parent?.dismiss()
+            playNextStream(ctx, ready, item.title)
+            return
+        }
+        Toast.makeText(ctx, R.string.peertube_resolving, Toast.LENGTH_SHORT).show()
+        PeerTube.resolve(item) { resolved ->
+            if (!isAdded) return@resolve
+            val url = resolved?.streamUrl
+            if (url == null) {
+                Toast.makeText(ctx, R.string.peertube_no_stream, Toast.LENGTH_LONG).show()
+                return@resolve
+            }
+            parent?.dismiss()
+            playNextStream(ctx, url, resolved.title)
+        }
+    }
+
+    private fun playNextStream(ctx: Context, url: String, title: String) {
+        val song = RemoteSongs.stream(url, title, getString(R.string.tab_videos))
+        val added = Playback.playNext(listOf(song))
+        Toast.makeText(
+            ctx,
+            if (added > 0) getString(R.string.videos_play_next, added)
             else getString(R.string.video_already_in_queue),
             Toast.LENGTH_SHORT
         ).show()
@@ -495,6 +530,7 @@ class VideosTabFragment : Fragment() {
     private fun showMenu(video: Video) {
         val items = arrayOf(
             getString(R.string.video_play),
+            getString(R.string.play_next),
             getString(R.string.add_to_queue),
             getString(R.string.converter_title),
             getString(R.string.share_music)
@@ -504,13 +540,14 @@ class VideosTabFragment : Fragment() {
             .setItems(items) { dialog, which ->
                 when (which) {
                     0 -> openPlayer(video, -1)
-                    1 -> addToQueue(listOf(video))
-                    2 -> ConverterActivity.start(
+                    1 -> playNext(listOf(video))
+                    2 -> addToQueue(listOf(video))
+                    3 -> ConverterActivity.start(
                         requireContext(),
                         VideoLibrary.contentUri(video.id).toString(),
                         video.title
                     )
-                    3 -> share(video)
+                    4 -> share(video)
                 }
                 dialog.dismiss()
             }
@@ -536,6 +573,19 @@ class VideosTabFragment : Fragment() {
         val added = Playback.enqueue(songs)
         val msg = if (added > 0) {
             getString(R.string.video_added_to_queue, added)
+        } else {
+            getString(R.string.video_already_in_queue)
+        }
+        Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun playNext(videos: List<Video>) {
+        val ctx = context ?: return
+        if (videos.isEmpty()) return
+        val songs = videos.map { it.toSong(getString(R.string.tab_videos)) }
+        val added = Playback.playNext(songs)
+        val msg = if (added > 0) {
+            getString(R.string.videos_play_next, added)
         } else {
             getString(R.string.video_already_in_queue)
         }

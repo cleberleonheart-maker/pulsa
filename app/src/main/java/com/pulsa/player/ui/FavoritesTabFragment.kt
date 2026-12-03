@@ -54,7 +54,8 @@ class FavoritesTabFragment : Fragment(), HighlightSync {
         selectionBar = SelectionWiring.setUpSelection(this, view, a,
             onAction = { songs, reload -> SongActions.confirmDeleteMany(requireContext(), songs, reload) },
             reload = { load() },
-            onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) })
+            onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) },
+            onThirdAction = { songs -> SongActions.playNext(requireContext(), songs) })
         list?.apply {
             layoutManager = LinearLayoutManager(this@FavoritesTabFragment.context)
             adapter = a

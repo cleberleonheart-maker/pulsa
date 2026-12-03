@@ -30,12 +30,12 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.55):
-→ FULL MUSIC EDITOR
-• Now edits track, year, genre and composer in addition to title, artist and album.
-• Fields are read from the track itself and validated before saving.
-• If Android does not allow changing the file, Pulsa saves everything locally.
-• That fallback is included in backups and comes back on a new phone.
+    <string name="changelog">What is new (5.12.56):
+→ CLIP / RINGTONE
+• New "Create clip / ringtone" item in the song menu.
+• 15 to 45 second cut with a 2.5 s audio fade.
+• Exports M4A and sets it directly as ringtone, alarm or notification.
+• The link and file converter is still available.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -53,6 +53,8 @@
     <string name="add_to_playlist">Add to playlist</string>
     <string name="add_to_playlist_title">Add to playlist</string>
     <string name="add_to_queue">Add to queue</string>
+    <string name="songs_play_next">%1$d song(s) will play next</string>
+    <string name="play_next">Play next</string>
     <string name="new_playlist">New playlist</string>
     <string name="m3u_share">Share (.m3u)</string>
     <string name="m3u_save">Save file (.m3u)</string>
@@ -444,6 +446,8 @@
     <string name="already_in_queue">This song is already in the queue</string>
     <string name="video_added_to_queue">%1$d video(s) in the queue</string>
     <string name="video_already_in_queue">This video is already in the queue</string>
+    <string name="videos_play_next">%1$d video(s) will play next</string>
+    <string name="podcast_play_next">Episode will play next</string>
     <string name="play_video_failed">Could not open the video</string>
     <string name="video_player_error">Could not play the video</string>
     <string name="video_pip">Picture-in-Picture</string>
@@ -599,6 +603,17 @@
     <string name="converter_select_link">Use this link</string>
     <string name="converter_no_video">This file has no video</string>
     <string name="converter_no_audio">This file has no audio</string>
+    <string name="converter_clip">Create clip / ringtone</string>
+    <string name="converter_clip_title">Clip / ringtone</string>
+    <string name="converter_clip_subtitle">15 to 45 second cut</string>
+    <string name="converter_clip_mode">Output: M4A audio</string>
+    <string name="converter_clip_hint">The clip/ringtone must be 15 to 45 seconds long. Fade softens the start and end.</string>
+    <string name="converter_clip_length">The clip must be 15 to 45 seconds long</string>
+    <string name="converter_clip_done">Clip ready. Set it as?</string>
+    <string name="converter_fade">Audio fade (2.5 s)</string>
+    <string name="converter_set_phone">Set as phone ringtone</string>
+    <string name="converter_set_notification">Set as notification</string>
+    <string name="converter_set_alarm">Set as alarm</string>
 
     <string name="peertube_download">Download</string>
     <string name="video_subtitle_style">Subtitle style…</string>

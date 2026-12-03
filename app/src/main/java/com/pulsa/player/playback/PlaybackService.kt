@@ -1412,6 +1412,41 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
+     * Coloca itens logo após a faixa atual, sem trocar o que está tocando.
+     *
+     * Igual ao [enqueue], mas o destino é "a seguir": a música atual continua e os itens
+     * novos entram imediatamente depois dela, na ordem recebida. Itens já presentes na fila
+     * não são duplicados. Se não houver fila ativa, cria uma fila nova tocando o primeiro.
+     */
+    fun playNext(songs: List<Song>): Int {
+        if (songs.isEmpty()) return 0
+        val allowed = KidsFilter.filter(songs, Settings.kidsMode(this))
+        if (allowed.isEmpty()) return 0
+        val p = transport
+        if (p == null || queue.isEmpty()) {
+            start(allowed, 0)
+            return allowed.size
+        }
+        val fresh = QueueKey.filterNew(queue, allowed)
+        if (fresh.isEmpty()) return 0
+        val insertAt = (index.coerceIn(0, queue.size - 1) + 1).coerceAtMost(queue.size)
+        val original = queue
+        val mutable = original.toMutableList()
+        mutable.addAll(insertAt, fresh)
+        queue = mutable
+        val ok = runCatching {
+            p.addMediaItems(insertAt, fresh.map { mediaItemFor(it) })
+            true
+        }.getOrDefault(false)
+        if (!ok) {
+            queue = original
+            return 0
+        }
+        saveQueueState()
+        return fresh.size
+    }
+
+    /**
      *
      * Fila universal — reordenação por voz ("virgi, joga o vídeo pro fim").
      *

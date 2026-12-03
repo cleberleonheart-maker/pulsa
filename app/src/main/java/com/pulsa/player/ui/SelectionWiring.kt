@@ -42,7 +42,9 @@ object SelectionWiring {
         onAction: (List<Song>, () -> Unit) -> Unit,
         reload: () -> Unit,
         /** Segunda ação da barra (F2b: adicionar à fila). Sem isso, só a de apagar. */
-        onExtraAction: ((List<Song>) -> Unit)? = null
+        onExtraAction: ((List<Song>) -> Unit)? = null,
+        /** Terceira ação da barra (tocar a seguir). */
+        onThirdAction: ((List<Song>) -> Unit)? = null
     ): SelectionBar? {
         val selection = ItemSelection()
         adapter?.selection = selection
@@ -76,6 +78,17 @@ object SelectionWiring {
                         selection.clear()
                     }
                 }
+            },
+            thirdAction = onThirdAction?.let { callback ->
+                {
+                    val songs = adapter?.songs.orEmpty().filter { it.id in selection.snapshot() }
+                    if (songs.isEmpty()) {
+                        selection.clear()
+                    } else {
+                        callback(songs)
+                        selection.clear()
+                    }
+                }
             }
         )
     }
@@ -87,7 +100,9 @@ object SelectionWiring {
         adapter: VideoListAdapter?,
         reload: () -> Unit,
         /** Segunda ação da barra (F2b: adicionar à fila). Sem isso, a barra fica só com o apagar. */
-        onExtraAction: ((List<Video>) -> Unit)? = null
+        onExtraAction: ((List<Video>) -> Unit)? = null,
+        /** Terceira ação da barra (tocar a seguir). */
+        onThirdAction: ((List<Video>) -> Unit)? = null
     ): SelectionBar? {
         val selection = ItemSelection()
         adapter?.selection = selection
@@ -109,6 +124,16 @@ object SelectionWiring {
                     callback(videos)
                     // Limpa na hora, como na ação de apagar: a lista não mudou, então deixar
                     // marcado só faz a barra continuar no lugar sem motivo.
+                    selection.clear()
+                }
+            }
+        }, thirdAction = onThirdAction?.let { callback ->
+            {
+                val videos = adapter?.videos.orEmpty().filter { it.id in selection.snapshot() }
+                if (videos.isEmpty()) {
+                    selection.clear()
+                } else {
+                    callback(videos)
                     selection.clear()
                 }
             }

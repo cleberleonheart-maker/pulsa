@@ -5,6 +5,7 @@ import android.content.Context
 import android.media.RingtoneManager
 import android.provider.MediaStore
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.pulsa.player.ConverterActivity
 import com.pulsa.player.R
 import com.pulsa.player.data.ArtLoader
 import com.pulsa.player.data.PlaylistDb
@@ -57,13 +58,13 @@ fun show(
         }
         val items = mutableListOf(
             context.getString(R.string.song_action_play_now),
-            // F2b: "Tocar agora" substitui a fila; esta junta no fim e deixa o que está
-            // tocando continuar. É o mesmo item que o vídeo ganhou, e o mesmo
-            // `Playback.enqueue` — por isso as duas listas estão na mesma linha do tempo.
+            context.getString(R.string.play_next),
+            // F2b: "Tocar agora" substitui a fila; estas juntam sem trocar o que toca.
             context.getString(R.string.add_to_queue),
             context.getString(R.string.add_to_playlist),
             favoriteLabel,
             context.getString(R.string.share_music),
+            context.getString(R.string.converter_clip),
             context.getString(R.string.ringtone_phone),
             context.getString(R.string.ringtone_notification),
             context.getString(R.string.ringtone_alarm),
@@ -76,15 +77,24 @@ fun show(
             .setItems(items.toTypedArray()) { dialog, which ->
                 when (which) {
                     0 -> Playback.start(listOf(song), 0)
-                    1 -> enqueue(context, listOf(song))
-                    2 -> PlaylistDialog.showAdd(context, song)
-                    3 -> toggleFavorite(appCtx, context, song, favorite, onDeleted)
-                    4 -> share(context, song)
-                    5 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_RINGTONE)
-                    6 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_NOTIFICATION)
-                    7 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_ALARM)
-                    8 -> MusicEditor.edit(context, song, onDeleted)
-                    9 -> confirmDelete(context, song, onDeleted)
+                    1 -> playNext(context, listOf(song))
+                    2 -> enqueue(context, listOf(song))
+                    3 -> PlaylistDialog.showAdd(context, song)
+                    4 -> toggleFavorite(appCtx, context, song, favorite, onDeleted)
+                    5 -> share(context, song)
+                    6 -> ConverterActivity.startClip(
+                        context,
+                        ContentUris.withAppendedId(
+                            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                            song.id
+                        ).toString(),
+                        song.title
+                    )
+                    7 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_RINGTONE)
+                    8 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_NOTIFICATION)
+                    9 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_ALARM)
+                    10 -> MusicEditor.edit(context, song, onDeleted)
+                    11 -> confirmDelete(context, song, onDeleted)
                     else -> extra?.second?.invoke()
                 }
                 dialog.dismiss()
@@ -132,6 +142,18 @@ fun show(
         val added = Playback.enqueue(songs)
         val msg = if (added > 0) {
             context.getString(R.string.songs_added_to_queue, added)
+        } else {
+            context.getString(R.string.already_in_queue)
+        }
+        android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    /** Coloca itens logo após a faixa atual e avisa o resultado. */
+    fun playNext(context: Context, songs: List<Song>) {
+        if (songs.isEmpty()) return
+        val added = Playback.playNext(songs)
+        val msg = if (added > 0) {
+            context.getString(R.string.songs_play_next, added)
         } else {
             context.getString(R.string.already_in_queue)
         }

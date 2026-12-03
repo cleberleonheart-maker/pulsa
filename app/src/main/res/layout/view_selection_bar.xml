@@ -48,6 +48,18 @@
         android:textColor="@color/text_primary"
         android:textSize="13sp" />
 
+    <ImageView
+        android:id="@+id/selection_play_next"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginStart="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/play_next"
+        android:padding="8dp"
+        android:src="@drawable/ic_play_next"
+        android:tint="@color/primary"
+        android:visibility="gone" />
+
     <!--
         Segunda ação opcional (F2b: adicionar à fila). Escondida por padrão: só a tela que
         tem a ação passa os parâmetros, e as outras quatro seguem com o botão só de apagar.

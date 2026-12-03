@@ -33,12 +33,12 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.55):
-→ EDITOR DE MÚSICA COMPLETO
-• Agora edita faixa, ano, gênero e compositor além de título, artista e álbum.
-• Os campos são lidos da própria faixa e validados antes de salvar.
-• Se o Android não permitir alterar o arquivo, a Pulsa guarda tudo localmente.
-• Esse fallback também entra no backup e volta no celular novo.
+    <string name="changelog">Novidades desta versão (5.12.56):
+→ CLIPE / TOQUE
+• Novo item "Criar clipe / toque" no menu da música.
+• Recorte de 15 a 45 segundos com fade de 2,5 s no áudio.
+• Exporta em M4A e define direto como toque, alarme ou notificação.
+• O conversor de links e arquivos continua disponível.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -56,6 +56,8 @@
     <string name="add_to_playlist">Adicionar à playlist</string>
     <string name="add_to_playlist_title">Adicionar à playlist</string>
     <string name="add_to_queue">Adicionar à fila</string>
+    <string name="songs_play_next">%1$d música(s) vão tocar a seguir</string>
+    <string name="play_next">Tocar a seguir</string>
     <string name="new_playlist">Nova playlist</string>
     <string name="n_playlists">%1$d playlists</string>
     <string name="one_playlist">1 playlist</string>
@@ -372,6 +374,7 @@
     <string name="already_in_queue">Essa música já está na fila</string>
     <string name="video_added_to_queue">%1$d vídeo(s) na fila</string>
     <string name="video_already_in_queue">Esse vídeo já está na fila</string>
+    <string name="videos_play_next">%1$d vídeo(s) vão tocar a seguir</string>
     <string name="play_video_failed">Não foi possível abrir o vídeo</string>
     <string name="video_player_error">Não foi possível reproduzir o vídeo</string>
     <string name="video_pip">Picture-in-Picture</string>
@@ -528,6 +531,17 @@
     <string name="converter_select_link">Usar este link</string>
     <string name="converter_no_video">Este arquivo não tem vídeo</string>
     <string name="converter_no_audio">Este arquivo não tem áudio</string>
+    <string name="converter_clip">Criar clipe / toque</string>
+    <string name="converter_clip_title">Clipe / toque</string>
+    <string name="converter_clip_subtitle">Recorte de 15 a 45 segundos</string>
+    <string name="converter_clip_mode">Saída: áudio M4A</string>
+    <string name="converter_clip_hint">O clipe/toque precisa ter entre 15 e 45 segundos. O fade suaviza o começo e o fim.</string>
+    <string name="converter_clip_length">O clipe deve ter entre 15 e 45 segundos</string>
+    <string name="converter_clip_done">Clipe pronto. Onde definir?</string>
+    <string name="converter_fade">Fade de áudio (2,5 s)</string>
+    <string name="converter_set_phone">Definir como toque do celular</string>
+    <string name="converter_set_notification">Definir como notificação</string>
+    <string name="converter_set_alarm">Definir como alarme</string>
 
     <!-- F3 · podcast -->
     <string name="podcasts">Podcasts</string>
@@ -557,6 +571,7 @@
     <string name="podcast_mark_played">Marcar como ouvido</string>
     <string name="podcast_mark_unplayed">Marcar como não ouvido</string>
     <string name="podcast_added_to_queue">Episódio na fila</string>
+    <string name="podcast_play_next">Episódio vai tocar a seguir</string>
     <string name="podcast_already_in_queue">Esse episódio já está na fila</string>
     <string name="podcast_remaining">faltam %1$s</string>
     <string name="podcast_download">Baixar episódio</string>

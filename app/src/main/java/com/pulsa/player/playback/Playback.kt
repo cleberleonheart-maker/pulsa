@@ -268,6 +268,15 @@ object Playback {
             ?: songs
     ) ?: 0
 
+    /**
+     * Coloca itens logo após a faixa atual, sem trocar o que está tocando.
+     * Devolve `0` quando nada entrou (todos já estavam na fila).
+     */
+    fun playNext(songs: List<Song>): Int = link?.playNext(
+        appContext?.let { if (Settings.kidsMode(it)) KidsFilter.filter(songs, kids = true) else songs }
+            ?: songs
+    ) ?: 0
+
     fun applyKidsFilter(): Int = link?.applyKidsFilter() ?: -1
 
 

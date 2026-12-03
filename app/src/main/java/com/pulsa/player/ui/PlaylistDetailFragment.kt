@@ -105,7 +105,8 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
             reload = { load() },
             // F2b: a fila é outra coisa que se faz com uma playlist inteira, e não tem nada
             // a ver com o botão principal — que dali continua sendo "tirar da playlist".
-            onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) }
+            onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) },
+            onThirdAction = { songs -> SongActions.playNext(requireContext(), songs) }
         )
         view.findViewById<RecyclerView>(R.id.list).apply {
             layoutManager = LinearLayoutManager(context)

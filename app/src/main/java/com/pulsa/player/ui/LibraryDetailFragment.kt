@@ -52,7 +52,8 @@ class LibraryDetailFragment : Fragment(), HighlightSync {
         selectionBar = SelectionWiring.setUpSelection(this, view, a,
             onAction = { songs, reload -> SongActions.confirmDeleteMany(requireContext(), songs, reload) },
             reload = { load() },
-            onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) })
+            onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) },
+            onThirdAction = { songs -> SongActions.playNext(requireContext(), songs) })
         view.findViewById<RecyclerView>(R.id.list).apply {
             layoutManager = LinearLayoutManager(context)
             adapter = a

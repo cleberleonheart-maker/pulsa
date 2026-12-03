@@ -146,6 +146,8 @@ class PodcastDetailFragment : Fragment() {
         val actions = ArrayList<() -> Unit>(5)
         labels += getString(R.string.podcast_play_now)
         actions += { playFrom(ep) }
+        labels += getString(R.string.play_next)
+        actions += { playNext(ep) }
         labels += getString(R.string.add_to_queue)
         actions += { enqueue(ep) }
         labels += getString(
@@ -292,6 +294,18 @@ class PodcastDetailFragment : Fragment() {
         Toast.makeText(
             ctx,
             if (added > 0) getString(R.string.podcast_added_to_queue)
+            else getString(R.string.podcast_already_in_queue),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun playNext(ep: Episode) {
+        val ctx = context ?: return
+        val db = PodcastDb.get(ctx)
+        val added = Playback.playNext(listOf(db.toSong(podcastTitle, ep)))
+        Toast.makeText(
+            ctx,
+            if (added > 0) getString(R.string.podcast_play_next)
             else getString(R.string.podcast_already_in_queue),
             Toast.LENGTH_SHORT
         ).show()

@@ -23,12 +23,17 @@ class SelectionBar(
     /** Segunda ação opcional (F2b: adicionar à fila), escondida quando não vem. */
     private val extraAction: (() -> Unit)? = null,
     private val extraIcon: Int = R.drawable.ic_queue_music,
-    private val extraLabel: Int = R.string.add_to_queue
+    private val extraLabel: Int = R.string.add_to_queue,
+    /** Terceira ação opcional (tocar a seguir), escondida quando não vem. */
+    private val thirdAction: (() -> Unit)? = null,
+    private val thirdIcon: Int = R.drawable.ic_play_next,
+    private val thirdLabel: Int = R.string.play_next
 ) : ItemSelection.Listener {
 
     private val bar: View = root.findViewById(R.id.selection_bar)
     private val count: TextView = root.findViewById(R.id.selection_count)
     private val all: TextView = root.findViewById(R.id.selection_all)
+    private val playNext: ImageView = root.findViewById(R.id.selection_play_next)
     private val extra: ImageView = root.findViewById(R.id.selection_extra)
     private val del: ImageView = root.findViewById(R.id.selection_delete)
     private val close: ImageView = root.findViewById(R.id.selection_close)
@@ -45,6 +50,15 @@ class SelectionBar(
         del.setOnClickListener {
             val ids = selection.snapshot()
             if (ids.isNotEmpty()) onAction(ids)
+        }
+        thirdAction?.let { action ->
+            playNext.setImageResource(thirdIcon)
+            playNext.contentDescription = bar.context.getString(thirdLabel)
+            playNext.visibility = View.VISIBLE
+            playNext.setOnClickListener {
+                val ids = selection.snapshot()
+                if (ids.isNotEmpty()) action()
+            }
         }
         // A segunda ação é opcional e some com a barra nas telas que não passam
         // `extraAction` — as quatro telas de música seguem com um botão só.
