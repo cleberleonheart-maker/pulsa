@@ -29,9 +29,12 @@ import com.pulsa.player.audio.SleepTimer
 import com.pulsa.player.core.Helper
 import com.pulsa.player.core.Permissions
 import com.pulsa.player.core.Profile
+import com.pulsa.player.core.RadioEnergy
+import com.pulsa.player.core.RadioStations
 import com.pulsa.player.core.ResumeInfo
 import com.pulsa.player.core.Settings
 import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.model.RemoteSongs
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.VideoLibrary
 import com.pulsa.player.data.PlaylistDb
@@ -1575,6 +1578,9 @@ class MainVirgin(
             "playlist_new" -> virgPlaylistCreate(norm)
             "playlist_play" -> virgPlaylistPlay(norm)
             "decade" -> virgDecadeMix(DjCommander.decadeQuery(norm))
+            "radio_scene" -> virgRadioScene(DjCommander.sceneQuery(norm))
+            "radio_mood" -> virgRadioMood(DjCommander.radioMoodMatch(norm))
+            "radio_energy" -> virgRadioEnergy(DjCommander.radioEnergyQuery(norm))
             "scene" -> virgScene(DjCommander.sceneQuery(norm), norm)
             "mood" -> virgMoodState(DjCommander.moodStateMatch(norm))
             "weekend" -> virgWeekendSummary()
@@ -1991,6 +1997,67 @@ class MainVirgin(
         val intensity = if (mood == "calm") DjEngine.Intensity.CALM else DjEngine.Intensity.WILD
         val labelRes = if (mood == "calm") R.string.dj_mood_calm else R.string.dj_mood_up
         virgCurated(genres, intensity, labelRes, null, "humor $mood")
+    }
+
+    private fun virgRadioScene(scene: String?) {
+        if (scene == null) return
+        val intensity = when (scene) {
+            DjCommander.SCENE_ESTUDAR -> DjEngine.Intensity.CALM
+            DjCommander.SCENE_MALHAR, DjCommander.SCENE_DIRIGIR -> DjEngine.Intensity.WILD
+            else -> DjEngine.Intensity.BALANCED
+        }
+        val labelRes = when (scene) {
+            DjCommander.SCENE_MALHAR -> R.string.dj_scene_malhar
+            DjCommander.SCENE_ESTUDAR -> R.string.dj_scene_estudar
+            DjCommander.SCENE_VIAJAR -> R.string.dj_scene_viajar
+            else -> R.string.dj_scene_dirigir
+        }
+        virgRadioByEnergy(intensity, activity.getString(labelRes), "radio cena $scene")
+    }
+
+    private fun virgRadioMood(mood: String?) {
+        if (mood == null) return
+        val intensity = when (mood) {
+            "calm" -> DjEngine.Intensity.CALM
+            "wild", "up" -> DjEngine.Intensity.WILD
+            else -> DjEngine.Intensity.BALANCED
+        }
+        val label = when (mood) {
+            "calm" -> activity.getString(R.string.dj_mood_calm)
+            else -> activity.getString(R.string.dj_mood_up)
+        }
+        virgRadioByEnergy(intensity, label, "radio humor $mood")
+    }
+
+    private fun virgRadioEnergy(mode: String?) {
+        if (mode == null) return
+        val intensity = if (mode == "calm") DjEngine.Intensity.CALM else DjEngine.Intensity.WILD
+        val label = activity.getString(if (mode == "calm") R.string.dj_mood_calm else R.string.dj_mood_up)
+        virgRadioByEnergy(intensity, label, "radio energia $mode")
+    }
+
+    private fun virgRadioByEnergy(intensity: DjEngine.Intensity, label: String, logTag: String) {
+        val ctx = activity.applicationContext
+        ThreadPool.post {
+            val stations = RadioStations.all(ctx)
+            val ordered = RadioEnergy.orderByEnergy(stations, intensity)
+            val picked = RadioEnergy.filterByEnergy(ordered, intensity, minSize = 4).take(20)
+            val songs = picked.map { s -> RemoteSongs.radio(s.url, s.name, s.genre, activity.getString(R.string.radio)) }
+            ThreadPool.onUi {
+                if (activity.isFinishing || activity.isDestroyed) return@onUi
+                if (songs.isEmpty()) {
+                    virginSpeak(say(R.string.dj_voice_radio_energy_none))
+                    return@onUi
+                }
+                Telemetry.log(ctx, "Virgin $logTag n=${songs.size}")
+                Playback.setShuffle(false)
+                Playback.setRepeatAll(true)
+                Playback.setSleepMix(false)
+                Playback.start(songs, 0)
+                host.syncMiniPlayer()
+                virginSpeak(say(R.string.dj_voice_radio_energy, label, songs.size))
+            }
+        }
     }
 
     /** Motor compartilhado das cenas/humor: fila curada por gênero + intensidade e fala. */

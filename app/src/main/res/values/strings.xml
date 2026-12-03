@@ -910,6 +910,8 @@
     <string name="dj_mood_calm">calmante</string>
     <string name="dj_mood_up">pra cima</string>
     <string name="dj_voice_scene">Bora! Rádio %1$s montada com %2$d músicas.</string>
+    <string name="dj_voice_radio_energy">Fila de rádios %1$s montada com %2$d estações.</string>
+    <string name="dj_voice_radio_energy_none">Não achei rádios pra essa energia agora.</string>
     <string name="dj_voice_scene_amb">Bora! Rádio %1$s com %2$s de fundo, %3$d músicas.</string>
     <string name="dj_voice_week">Resumo da semana: você ouviu %1$d músicas em %2$d toques. A mais tocada foi %3$s de %4$s, %5$d vezes. Seu dia mais forte foi %6$s.</string>
     <string name="dj_voice_week_none">Essa semana ainda não registrei nenhuma tocada. Bora dar o play!</string>

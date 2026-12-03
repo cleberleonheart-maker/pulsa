@@ -115,6 +115,8 @@
     <string name="dj_voice_avoid_note">Dejé %1$d fuera porque siempre las saltas.</string>
     <string name="dj_voice_skip_note">Esta sueles saltarla, ¿la salto?</string>
     <string name="dj_voice_scene">¡Vamos! Radio %1$s preparada con %2$d canciones.</string>
+    <string name="dj_voice_radio_energy">Fila de radios %1$s lista con %2$d estaciones.</string>
+    <string name="dj_voice_radio_energy_none">No encontré radios para esa energía ahora.</string>
     <string name="dj_voice_scene_amb">¡Vamos! %1$s con %2$s de fondo, %3$d canciones.</string>
     <string name="dj_scene_malhar">para entrenar</string>
     <string name="dj_scene_estudar">para estudiar</string>

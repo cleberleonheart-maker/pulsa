@@ -1126,6 +1126,28 @@ object DjCommander {
         return if (intent) scene else null
     }
 
+    fun radioSceneMatch(norm: String): Boolean =
+        sceneQuery(norm) != null && listOf("radio", "radios", "estacao", "estacoes", "station", "stations").any { norm.contains(it) }
+
+    fun radioMoodMatch(norm: String): String? {
+        if (!listOf("radio", "radios", "estacao", "estacoes", "station", "stations").any { norm.contains(it) }) return null
+        val mood = moodStateMatch(norm)
+        if (mood != null) return mood
+        return if (moodWildMatch(norm)) "wild" else null
+    }
+
+    fun radioEnergyQuery(norm: String): String? {
+        if (!listOf("radio", "radios", "estacao", "estacoes", "station", "stations").any { norm.contains(it) }) return null
+        if (radioSceneMatch(norm) || radioMoodMatch(norm) != null) return null
+        val wild = listOf("animada", "animadas", "agitada", "agitadas", "energia", "energetica", "energeticas", "pra cima", "upbeat").any { norm.contains(it) }
+        val calm = listOf("calma", "calmas", "tranquila", "tranquilas", "relax", "relaxante", "relaxantes", "suave", "suaves").any { norm.contains(it) }
+        return when {
+            wild && !calm -> "wild"
+            calm && !wild -> "calm"
+            else -> null
+        }
+    }
+
     // ----- Resumo semanal falado -----
 
     /**
@@ -1543,6 +1565,9 @@ object DjCommander {
         // "qual" (que seria "info") e "apaga o marcador" tem "apaga" (que seria "delete").
         bookmarkQuery(norm) != null -> "bookmark"
         podcastAskQuery(norm) != null -> "podcast_ask"
+        radioSceneMatch(norm) -> "radio_scene"
+        radioMoodMatch(norm) != null -> "radio_mood"
+        radioEnergyQuery(norm) != null -> "radio_energy"
         sceneQuery(norm) != null -> "scene"
         weekendMatch(norm) -> "weekend"
         weekMatch(norm) -> "weekly"

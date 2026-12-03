@@ -115,6 +115,8 @@
     <string name="dj_voice_avoid_note">I left %1$d out because you always skip them.</string>
     <string name="dj_voice_skip_note">You usually skip this one, skip it?</string>
     <string name="dj_voice_scene">Let\'s go! %1$s radio set built with %2$d tracks.</string>
+    <string name="dj_voice_radio_energy">%1$s radio queue ready with %2$d stations.</string>
+    <string name="dj_voice_radio_energy_none">I could not find radios for that energy right now.</string>
     <string name="dj_voice_scene_amb">Let\'s go! %1$s set with %2$s in the background, %3$d tracks.</string>
     <string name="dj_scene_malhar">workout</string>
     <string name="dj_scene_estudar">study</string>

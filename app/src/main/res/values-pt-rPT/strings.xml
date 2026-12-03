@@ -342,6 +342,8 @@
     <string name="dj_voice_month_favs">Vamos! A tocar %d favoritas deste mês.</string>
     <string name="dj_voice_thanks">De nada! Vemo-nos na próxima.</string>
     <string name="dj_voice_scene">Vamos! Rádio %1$s montada com %2$d músicas.</string>
+    <string name="dj_voice_radio_energy">Fila de rádios %1$s pronta com %2$d estações.</string>
+    <string name="dj_voice_radio_energy_none">Não encontrei rádios para essa energia agora.</string>
     <string name="dj_voice_scene_amb">Vamos! Rádio %1$s com %2$s de fundo, %3$d músicas.</string>
     <string name="dj_voice_week_none">Esta semana ainda não registei nenhuma reprodução. Vamos dar o play!</string>
     <string name="dj_voice_year_none">Ainda não tenho um ano de histórico. Continua a ouvir que eu monto o seu replay.</string>
