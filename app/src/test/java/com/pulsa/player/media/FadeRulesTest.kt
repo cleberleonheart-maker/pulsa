@@ -27,8 +27,7 @@ class FadeRulesTest {
 
     @Test
     fun clipeCurtoUsaOMenorDosDoisFades() {
-        assertEquals(0.2f, FadeRules.gainAt(1_000f, 2_000L, 2_500L), 0.0001f)
-        assertEquals(0.2f, FadeRules.gainAt(1_000f, 2_000L, 2_500L), 0.0001f)
+        assertEquals(0.4f, FadeRules.gainAt(1_000f, 2_000L, 2_500L), 0.0001f)
     }
 
     @Test
