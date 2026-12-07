@@ -1,6 +1,7 @@
 package com.pulsa.player.ui.settings
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.view.View
 import android.widget.SeekBar
@@ -10,6 +11,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.pulsa.player.R
 import com.pulsa.player.SettingsActivity
+import com.pulsa.player.PrivacyActivity
 import com.pulsa.player.audio.SilenceSkipper
 import com.pulsa.player.audio.SoundProfiles
 import com.pulsa.player.core.Account
@@ -330,6 +332,9 @@ fun SettingsActivity.bindMaintenance() {
 // ============================================================
 
 fun SettingsActivity.bindAccount() {
+    findViewById<View>(R.id.privacy_row).setOnClickListener {
+        startActivity(Intent(this@bindAccount, PrivacyActivity::class.java))
+    }
     findViewById<View>(R.id.logout_row).setOnClickListener { confirmLogout() }
 
     viewOrNull<TextView>(R.id.account_id_value)?.text = Account.userId(this) ?: "—"

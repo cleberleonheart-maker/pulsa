@@ -30,12 +30,12 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.56):
-→ CLIP / TONO
-• Nuevo elemento "Crear clip / tono" en el menú de la canción.
-• Recorte de 15 a 45 segundos con fundido de audio de 2,5 s.
-• Exporta en M4A y lo define directamente como tono, alarma o notificación.
-• El conversor de enlaces y archivos sigue disponible.
+    <string name="changelog">Novedades de esta versión (5.12.57):
+→ PRIVACIDAD
+• Nueva pantalla "Privacidad" en Configuración → Cuenta.
+• La política de privacidad completa ahora vive dentro de la app, sin depender de internet.
+• Explica qué se queda en el dispositivo, qué va al servidor y cómo pedir la eliminación de los datos.
+• Ficha de datos de Play lista en docs/DATA-SAFETY-PLAY.md.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -674,6 +674,7 @@
     <string name="changelog_subtitle">Novedades de esta versión</string>
     <string name="sect_account">Cuenta</string>
     <string name="account_id_label">ID de la cuenta</string>
+    <string name="privacy">Privacidad</string>
     <string name="logout_confirm">¿Quieres cerrar sesión? Pulsa volverá a la pantalla de inicio de sesión.</string>
 
     <string name="radio">Radio</string>

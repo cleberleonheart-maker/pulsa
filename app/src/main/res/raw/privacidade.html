@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de Privacidade — Pulsa</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b16;
+      --surface: #17172a;
+      --text: #f2f2f7;
+      --muted: #b7b7c8;
+      --accent: #9b87f5;
+      --border: #34344c;
+      --link: #b9a8ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 18px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      line-height: 1.25;
+    }
+    h2 {
+      margin: 30px 0 10px;
+      color: var(--accent);
+      font-size: 1.18rem;
+    }
+    p, li { color: var(--text); }
+    .meta, .note { color: var(--muted); }
+    .note {
+      background: #111121;
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+    }
+    .contact {
+      font-weight: 700;
+      color: var(--link);
+      overflow-wrap: anywhere;
+    }
+    ul, ol { padding-left: 24px; }
+    li { margin: 5px 0; }
+    table {
+      width: 100%;
+      margin: 12px 0;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #202039; }
+    code {
+      background: #0d0d19;
+      border-radius: 4px;
+      padding: 2px 5px;
+      overflow-wrap: anywhere;
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Política de Privacidade</h1>
+  <p class="meta">Pulsa · atualizada em 5 de dezembro de 2026</p>
+
+  <p>O Pulsa é um aplicativo de mídia para Android. Esta política explica quais dados são tratados, por que eles são usados, para onde podem ir e como você pode pedir a exclusão.</p>
+
+  <div class="note">
+    <strong>Resumo:</strong> a biblioteca e o histórico de reprodução ficam principalmente no seu aparelho. O servidor do Pulsa é usado quando você cria uma conta, ativa a sincronização, usa o controle remoto, o modo “ouvir juntos” ou os recursos opcionais de IA e identificação de músicas.
+  </div>
+
+  <h2>1. Quem é responsável</h2>
+  <p>O responsável pelo tratamento dos dados do Pulsa é o desenvolvedor do aplicativo. Para qualquer dúvida, pedido de exclusão ou exercício de direitos, escreva para:</p>
+  <p class="contact">cleberleonheart@gmail.com</p>
+
+  <h2>2. Dados mantidos no aparelho</h2>
+  <p>O Pulsa cria e mantém localmente, conforme os recursos que você usa:</p>
+  <ul>
+    <li><strong>Mídia e biblioteca:</strong> referências a músicas, vídeos e podcasts disponíveis no aparelho, além de capas e metadados consultados no MediaStore.</li>
+    <li><strong>Organização da biblioteca:</strong> filas, playlists, favoritas, marcadores, histórico de streaming e correções de nomes de faixas.</li>
+    <li><strong>Reprodução e DJ:</strong> histórico de reproduções, pulos, tempo ouvido, avaliações, metas por dispositivo, memórias e preferências da DJ virtual.</li>
+    <li><strong>Perfil e configuração:</strong> apelido, status, foto, equalizador, perfis de som, efeitos visuais, alarmes e demais preferências.</li>
+    <li><strong>Podcasts e vídeos:</strong> transcrições, respostas da IA, marcações de propaganda, progresso e arquivos baixados.</li>
+    <li><strong>Diagnóstico local:</strong> logs de erros e atividades, com limite de tamanho e sem parâmetros de URL.</li>
+    <li><strong>Credenciais e tokens:</strong> hashes, senhas e tokens necessários aos serviços são guardados usando o Android Keystore quando disponível.</li>
+  </ul>
+
+  <h2>3. Dados enviados ao servidor do Pulsa</h2>
+  <p>O servidor do Pulsa pode receber os seguintes dados quando o serviço correspondente é usado:</p>
+  <table>
+    <thead>
+      <tr><th>Recurso</th><th>Dados transmitidos</th><th>Finalidade</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Conta</td><td>Identificador escolhido (e-mail ou telefone), ID da conta, ID de usuário e identificador do aparelho</td><td>Criar e manter a conta, autenticar requisições e distinguir dispositivos</td></tr>
+      <tr><td>Telemetria</td><td>Eventos de diagnóstico, versão do aplicativo, identificadores da conta e do aparelho e, em alguns eventos, o título da faixa em reprodução</td><td>Investigar falhas e medir o uso básico do aplicativo</td></tr>
+      <tr><td>Controle remoto e “ouvir juntos”</td><td>Estado da reprodução, faixa atual, fila, volume, miniatura da capa e códigos de sessão</td><td>Controlar a reprodução e compartilhar a sessão</td></tr>
+      <tr><td>Espelho da biblioteca</td><td>ID, título, artista, álbum e duração das faixas disponíveis</td><td>Exibir e controlar a biblioteca no player web</td></tr>
+      <tr><td>Aprendizado da DJ</td><td>Contadores de reproduções, pulos, tempo ouvido e avaliações por faixa</td><td>Personalizar a seleção automática de músicas</td></tr>
+      <tr><td>Nuvem e backup</td><td>Playlists, favoritas, caminhos de mídia, marcadores, progresso, “onde parei” e lista de transferências</td><td>Restaurar o estado do Pulsa em outro aparelho</td></tr>
+      <tr><td>Segurança</td><td>Identificadores técnicos e lista de dispositivos bloqueados</td><td>Proteger contas e sessões</td></tr>
+    </tbody>
+  </table>
+  <p>O e-mail informado no login com Google pode ser incluído em um evento de diagnóstico do login. As senhas do Pulsa não são enviadas ao servidor: a senha local é protegida por sal e hash.</p>
+
+  <h2>4. Recursos opcionais e terceiros</h2>
+  <p>Os recursos abaixo ficam desativados até que você os ative e, quando aplicável, forneça sua própria chave ou token:</p>
+  <ul>
+    <li><strong>Google Gemini:</strong> pode receber títulos e artistas para sugestões, áudio ou transcrição de podcasts e trechos de transcrição para gerar respostas. O uso depende de uma chave configurada por você.</li>
+    <li><strong>Google Play Services e reconhecimento de voz:</strong> podem receber o e-mail da conta ou comandos de voz quando o login ou o reconhecimento online forem usados.</li>
+    <li><strong>AudD:</strong> recebe um clipe de áudio de até seis segundos quando você pede para identificar a música que está tocando.</li>
+    <li><strong>Last.fm:</strong> recebe artista, faixa, álbum e horário quando o scrobble está ativado.</li>
+    <li><strong>Apple/iTunes, Deezer, Internet Archive, Radio Browser, MusicBrainz, LRCLIB, Podcast Index e PeerTube:</strong> recebem consultas de busca, nomes de artistas ou faixas, e chaves que você configurou, conforme o recurso usado. Em geral, não recebem sua biblioteca inteira.</li>
+  </ul>
+
+  <h2>5. Permissões</h2>
+  <p>As permissões são solicitadas somente quando uma função precisa delas:</p>
+  <table>
+    <thead>
+      <tr><th>Permissão</th><th>Uso</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Áudio e vídeo</td><td>Listar e reproduzir músicas, vídeos e podcasts disponíveis no aparelho</td></tr>
+      <tr><td>Microfone</td><td>Mãos-livres, comandos de voz e identificação da música em reprodução</td></tr>
+      <tr><td>Câmera</td><td>Ler o QR Code de uma sessão “ouvir juntos”</td></tr>
+      <tr><td>Notificações</td><td>Mostrar controles de reprodução, atualizações e avisos de serviço</td></tr>
+      <tr><td>Internet e estado da rede</td><td>Serviços online, sincronização, atualização, podcasts, rádio e transmissão de mídia</td></tr>
+      <tr><td>Wi-Fi multicast</td><td>Descobrir e servir mídia para TVs e dispositivos DLNA na rede local</td></tr>
+      <tr><td>Instalação de atualizações e configurações especiais</td><td>Instalar atualizações do Pulsa ou permitir que o sistema defina um toque ou alarme</td></tr>
+    </tbody>
+  </table>
+  <p>O Pulsa não solicita acesso a contatos, agenda, SMS, localização, histórico de chamadas ou fototeca.</p>
+
+  <h2>6. Rede local, TVs e segurança</h2>
+  <p>O servidor público do Pulsa usa HTTPS. Nos modos de servidor local, TV e DLNA, a comunicação pode ocorrer por HTTP dentro da sua rede local. Nesse caso, tokens e dados podem atravessar a rede sem criptografia; prefira HTTPS e uma rede confiável. O aplicativo permite o modo local porque servidores de TV e dispositivos da mesma rede podem não oferecer HTTPS.</p>
+  <p>Tokens e segredos são guardados localmente com proteção do Android Keystore quando disponível. Os logs locais têm tamanho limitado e removem parâmetros de consulta dos endereços registrados.</p>
+
+  <h2>7. Backup do Android</h2>
+  <p>As preferências compartilhadas são excluídas do backup automático do Android. Outros dados locais, como o banco da biblioteca, o aprendizado da DJ, transcrições e transferimentos, podem integrar o backup ou a transferência de dados do sistema operacional, conforme as regras do aparelho.</p>
+
+  <h2>8. Retenção e exclusão</h2>
+  <p>Os dados locais podem ser removidos pelo botão de limpeza do aplicativo, pela opção de apagar os dados do Pulsa ou pela desinstalação. Some-se a isso o backup manual, exportado em JSON, que você controla.</p>
+  <p>Os dados enviados ao servidor são mantidos enquanto forem necessários à conta, à sincronização ou ao diagnóstico. Para solicitar a exclusão dos dados do servidor, escreva para <span class="contact">cleberleonheart@gmail.com</span> e informe o e-mail, telefone ou ID da conta, se souber. A exclusão também pode deixar de ser possível se os dados forem necessários para cumprir uma obrigação legal ou resolver uma disputa de segurança.</p>
+
+  <h2>9. Crianças e uso em família</h2>
+  <p>O Pulsa não é direcionado a crianças. O aplicativo oferece um modo família opcional, com senha, limite de volume, filtro de conteúdo e bloqueio de rádio e transmissões ao vivo. O responsável deve configurar e supervisionar esse modo.</p>
+
+  <h2>10. Alterações desta política</h2>
+  <p>Esta política pode ser atualizada quando novos recursos forem adicionados ou quando o tratamento de dados mude. A data no início desta página identifica a versão vigente.</p>
+
+  <footer>
+    <p>Para dúvidas ou solicitações de privacidade: cleberleonheart@gmail.com</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,138 @@
+# Política de Privacidade do Pulsa
+
+**Status:** vigente a partir de 5 de dezembro de 2026  
+**Versão do aplicativo coberta:** 5.12.57 (versionCode 254)  
+**Contato:** cleberleonheart@gmail.com
+
+Esta é a política de privacidade do Pulsa, aplicativo Android de reprodução e organização de mídia. A mesma versão é empacotada no aplicativo em `app/src/main/res/raw/privacidade.html` e pode ser aberta em **Configurações → Conta → Privacidade**.
+
+## 1. Resumo
+
+- A biblioteca, as playlists, o histórico e a maioria das preferências são mantidos localmente.
+- O servidor do Pulsa recebe dados quando são usados conta, telemetria, controle remoto, “ouvir juntos”, espelho da biblioteca, aprendizado da DJ ou sincronização na nuvem.
+- IA, transcrição, identificação de músicas, Last.fm e outros recursos externos dependem de ativação e, quando necessário, de uma chave ou token do próprio usuário.
+- O modo servidor local, a integração com TVs e o DLNA podem usar HTTP na rede local. Nesse caso, os dados não são criptografados durante o trânsito.
+- Não há venda de dados, publicidade baseada em rastreamento, acesso a contatos, SMS, agenda, localização ou histórico de chamadas.
+- O pedido de exclusão dos dados do servidor pode ser enviado para `cleberleonheart@gmail.com`.
+
+## 2. Responsável e contato
+
+O desenvolvedor do Pulsa é responsável pelos dados tratados pelo aplicativo e pelo servidor de sincronização.
+
+**E-mail de privacidade:** `cleberleonheart@gmail.com`
+
+Ao solicitar a exclusão, informe o e-mail, telefone ou ID da conta, se souber. O identificador do aparelho também pode ajudar a localizar os dados, mas não é obrigatório.
+
+## 3. Dados tratados
+
+### 3.1 Dados locais
+
+| Categoria | Dados | Finalidade | Evidência principal |
+|---|---|---|---|
+| Mídia | Referências a músicas, vídeos e podcasts, metadados e capas | Listar e reproduzir a biblioteca | `core/Permissions.kt:14-34`, `data/Library.kt` |
+| Biblioteca e organização | Filas, playlists, favoritas, marcadores, histórico de streaming e correções de nomes | Organizar e retomar o conteúdo | `data/db/PulsaDatabase.kt:10-24`, `data/StreamHistory.kt:35-40` |
+| Reprodução e DJ | Reproduções, pulos, tempo ouvido, avaliações, metas por dispositivo, memórias e preferências da DJ | Personalizar a seleção automática | `dj/DjLearn.kt:539-560`, `dj/DjMemory.kt:8-27` |
+| Perfil e preferências | Apelido, status, foto, equalizador, perfis de som, efeitos, alarmes e configuração geral | Personalizar o aplicativo | `core/Profile.kt:11-46`, `core/Settings.kt` |
+| Podcasts e vídeos | Transcrições, respostas, marcações de propaganda, progresso e transferências | Reproduzir e pesquisar conteúdo | `podcast/PodcastTranscribe.kt`, `podcast/AdSkip.kt` |
+| Diagnóstico | Logs locais de erros e atividades | Diagnosticar falhas | `core/CrashLogger.kt:28-36,51,84` |
+| Credenciais | Hashes de senha, tokens e chaves de integrações | Autenticar a pessoa e os serviços | `core/Account.kt:76-78,106-113`, `core/Settings.kt:327-360,437-476` |
+
+O botão de limpeza remove o cache configurado. Limpar os dados do aplicativo ou desinstalá-lo remove os demais dados locais, respeitando as exceções do sistema operacional e do armazenamento externo.
+
+### 3.2 Dados enviados ao servidor do Pulsa
+
+| Recurso | Dados enviados | Destino e finalidade |
+|---|---|---|
+| Conta | Identificador escolhido, ID de usuário, UUID da conta e UUID do aparelho | `POST /register`; criar e manter a conta e autenticar as demais chamadas |
+| Telemetria | Eventos de diagnóstico, identificadores técnicos, versão e, em alguns eventos, o título da faixa em reprodução | `POST /telem`; diagnosticar falhas e entender o uso básico |
+| Estado do player | Reprodução, posição, volume, faixa atual, fila e miniatura da capa | `POST /state`; controle remoto e player web |
+| Biblioteca | ID, título, artista, álbum e duração das faixas | `POST /songs`; espelhar a biblioteca no servidor |
+| Aprendizado da DJ | Reproduções, pulos, tempo ouvido e avaliações por faixa | `POST /djlearn`; sincronizar a personalização da DJ |
+| Nuvem | Playlists, favoritas, caminhos de mídia, marcadores, progresso, “onde parei” e transferências | `POST /cloud`; restaurar o estado em outro aparelho |
+| Sessões | Código e dados da sessão “ouvir juntos”, handoff ou controle remoto | endpoints de sessão e comandos; compartilhar e controlar a reprodução |
+| Segurança | Identificadores técnicos e dispositivos bloqueados | endpoint de bloqueio; proteger contas e sessões |
+
+Evidências: `sync/AccountRegister.kt:14-42`, `sync/Telemetry.kt:12-44`, `sync/RemoteSync.kt:194-267,340-430`, `sync/MirrorSync.kt`, `sync/RemoteControl.kt`, `sync/Handoff.kt`, `core/Blacklist.kt:9-45`.
+
+O e-mail usado no login Google pode aparecer em um evento de diagnóstico enviado ao servidor (`LoginActivity.kt:389`). A senha do Pulsa não é enviada: o aplicativo mantém localmente sal e hash da senha (`core/Account.kt:76-78,106-113`).
+
+### 3.3 Recursos opcionais e terceiros
+
+Os seguintes recursos dependem de ação explícita da pessoa e, quando aplicável, de uma chave ou token configurado por ela.
+
+| Serviço | Dados enviados | Finalidade | Ativação |
+|---|---|---|---|
+| Google Gemini | Títulos e artistas; áudio ou transcrição de podcast; trechos de transcrição | Sugestões, transcrição, respostas e identificação de propaganda | Chave do Gemini e recurso ativado |
+| Google Play Services / reconhecimento de voz | E-mail da conta ou comandos de voz | Login e reconhecimento de fala | Login Google ou modo de voz online |
+| AudD | Clipe de áudio de até seis segundos | Identificar a música em reprodução | Recurso de reconhecimento e token |
+| Last.fm | Artista, faixa, álbum e horário | Scrobble | Chave e integração ativadas |
+| Apple/iTunes | Termo de busca e metadados de podcast | Descobrir podcasts e capas | Consulta online |
+| Deezer / Internet Archive | Faixa consultada | Identificação e download oficial | Ação do usuário |
+| Radio Browser | Termo de busca | Descobrir estações de rádio | Ação do usuário |
+| MusicBrainz / LRCLIB | Artista, faixa e duração | Identificação e letras | Ação do usuário |
+| Podcast Index | Termo de busca e token configurado | Descobrir podcasts | Token e ação do usuário |
+| PeerTube | Termo de busca | Descobrir vídeos | Ação do usuário |
+
+Evidências: `dj/DjRecognizer.kt:23-166`, `dj/DjSuggest.kt:17-83`, `podcast/PodcastTranscribe.kt:260-536`, `sync/LastFm.kt:13-31`, `podcast/PodcastNet.kt:13-42,162-236`, `core/RadioBrowser.kt:27-58`, `sync/Lyrics.kt:279-310`.
+
+O portal web do Pulsa guarda o identificador local e o token no `localStorage` do navegador. Não usa cookies de publicidade nem rastreadores de anúncios.
+
+## 4. Permissões
+
+| Permissão | Necessidade real |
+|---|---|
+| `READ_MEDIA_AUDIO`, `READ_MEDIA_VIDEO`, armazenamento legado de leitura | Ler os arquivos de mídia autorizados pelo usuário |
+| `RECORD_AUDIO` | Mãos-livres, comandos de voz e identificação da música em reprodução |
+| `CAMERA` | Ler o QR Code usado para entrar em uma sessão “ouvir juntos” |
+| `POST_NOTIFICATIONS` | Controles de reprodução, atualizações e avisos de serviço |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Serviços online, sincronização, atualização, podcasts, rádio e mídia em streaming |
+| `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` | Descoberta e servidor DLNA para TVs na rede local |
+| `WRITE_SETTINGS` | Permitir que o sistema defina um toque ou alarme criado pelo app |
+| `REQUEST_INSTALL_PACKAGES` | Instalar atualizações do Pulsa |
+
+Declarações: `app/src/main/AndroidManifest.xml:4-32`.
+
+O aplicativo não solicita permissões para contatos, agenda, SMS, localização, histórico de chamadas ou fototeca.
+
+## 5. Armazenamento e segurança
+
+- O servidor público padrão usa HTTPS: `https://pulsa.3.151.24.62.sslip.io` (`core/Settings.kt:76-83`).
+- O modo LAN, o servidor local e as integrações com TV/DLNA podem usar HTTP dentro da rede local. Token e dados podem atravessar a rede sem criptografia nesse modo.
+- Tokens e segredos usam o Android Keystore quando disponível (`core/Settings.kt:327-360`).
+- Os logs locais têm limite de tamanho e removem parâmetros de consulta dos endereços registrados (`core/CrashLogger.kt:30,51,84`).
+- A página desta política é uma cópia local, sem JavaScript e sem carregamento de recursos de rede.
+
+## 6. Backup e transferência do Android
+
+As preferências compartilhadas são excluídas do backup automático e da transferência entre aparelhos. As regras estão em:
+
+- `app/src/main/res/xml/backup_rules.xml:7-9`
+- `app/src/main/res/xml/data_extraction_rules.xml:6-13`
+
+O banco da biblioteca, o aprendizado da DJ, transcrições, letras e transferimentos podem integrar o backup ou a transferência de dados do sistema operacional, pois ficam nos diretórios de banco e arquivos do app.
+
+## 7. Retenção
+
+- **Dados locais:** permanecem até serem removidos pela pessoa, pela limpeza de dados, pela desinstalação ou por uma nova restauração de backup.
+- **Dados do servidor:** permanecem enquanto forem necessários à conta, à sincronização, ao player web ou ao diagnóstico. O aplicativo não apresenta um prazo automático de retenção ao usuário.
+- **Logs locais:** são limitados em tamanho e substituídos à medida que novos erros são registrados.
+
+## 8. Exclusão
+
+### Dados locais
+
+Use a limpeza do aplicativo, remova os dados do Pulsa nas configurações do Android ou desinstale o app. O backup manual em JSON é um arquivo separado e controlado pela pessoa.
+
+### Dados do servidor
+
+Envie um pedido para `cleberleonheart@gmail.com`, informando o e-mail, telefone ou ID da conta. A exclusão pode exigir verificação para não remover a conta de outra pessoa.
+
+Dados que sejam necessários para cumprir uma obrigação legal, prevenir abuso ou investigar um incidente de segurança podem precisar ser mantidos pelo período estritamente necessário.
+
+## 9. Crianças e uso em família
+
+O Pulsa não é direcionado a crianças. O aplicativo oferece um modo família opcional, com senha, limite de volume, filtro por palavra e bloqueio de rádio e transmissões ao vivo. O responsável deve configurar e supervisionar esse modo.
+
+## 10. Alterações
+
+Esta política será atualizada quando o tratamento de dados mudar ou quando novos recursos forem adicionados. A data no início do documento e a versão exibida dentro do aplicativo identificam o texto vigente.

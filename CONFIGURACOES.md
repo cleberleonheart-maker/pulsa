@@ -118,6 +118,7 @@ Documentação organizada de todas as preferências e configurações do projeto
   - Seções: `bindAppearance`, `bindAudio`, `bindSync`, `bindDj`, `bindDownloads`, `bindMaintenance`, `bindAccount`
   - Diálogos/blocos extraídos (extensions de `SettingsActivity`): `SettingsAppearanceSection.kt`, `SettingsAudioSection.kt`, `SettingsSessionSection.kt`, `SettingsAiSection.kt`, `SettingsDownloadsSection.kt`, `SettingsMaintenanceSection.kt`, `SettingsBackupSection.kt`
 - **Painel rápido:** `PerfilActivity.kt` + `res/layout/activity_perfil.xml`
+- **Política de privacidade:** `PrivacyActivity.kt` + `res/layout/activity_privacy.xml` — `WebView` offline que mostra `res/raw/privacidade.html` (documento embutido, sem JavaScript e sem rede). Aberta pela linha "Privacidade" em **Configurações → Conta**. Texto e ficha da Play em `docs/PRIVACIDADE.md` e `docs/DATA-SAFETY-PLAY.md`
 - **Seções em strings:** `res/values/strings.xml` (base), `values-en/`, `values-es/`, `values-pt-rPT/`
 - **Temas de destaque:** `Theme.Pulsa.*` em `res/values/themes.xml`
 - **Entrada:** menu `menu_main.xml` → `action_settings` abre `SettingsActivity`

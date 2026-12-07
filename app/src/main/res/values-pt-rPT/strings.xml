@@ -9,12 +9,12 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.56):
-→ CLIPE / TOQUE
-• Novo item "Criar clipe / toque" no menu da música.
-• Recorte de 15 a 45 segundos com fade de 2,5 s no áudio.
-• Exporta em M4A e define diretamente como toque, alarme ou notificação.
-• O conversor de links e ficheiros continua disponível.
+    <string name="changelog">Novidades desta versão (5.12.57):
+→ PRIVACIDADE
+• Novo ecrã "Privacidade" em Definições → Conta.
+• A política de privacidade completa passa a estar dentro da app, sem depender de internet.
+• Explica o que fica no aparelho, o que vai para o servidor e como pedir a eliminação dos dados.
+• Ficha de dados da Play pronta em docs/DATA-SAFETY-PLAY.md.
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -307,6 +307,7 @@
     <string name="video_subtitle_as_lyrics">Ver legenda como letra</string>
     <string name="logout_confirm">Deseja sair da conta? A Pulsa voltará ao ecrã de início de sessão.</string>
     <string name="account_id_label">ID da conta</string>
+    <string name="privacy">Privacidade</string>
     <string name="radio_status_connecting">A ligar…</string>
     <string name="radio_add_subtitle">Procurar ou guardar uma estação de rádio</string>
     <string name="radio_add_save">Guardar estação</string>

@@ -1,0 +1,196 @@
+# Ficha Data Safety do Google Play — Pulsa
+
+**Aplicativo:** Pulsa  
+**Pacote:** `com.pulsa.player`  
+**Versão analisada:** 5.12.57 (versionCode 254)  
+**Data da análise:** 5 de dezembro de 2026  
+**Contato de privacidade:** cleberleonheart@gmail.com
+
+Esta ficha reúne as respostas tecnicamente defensáveis para o formulário **Data safety** do Google Play. Ela deve ser conferida novamente contra o APK publicado antes de cada atualização relevante do aplicativo.
+
+## 1. Respostas principais
+
+| Pergunta | Resposta | Justificativa |
+|---|---|---|
+| O app coleta ou compartilha dados dos tipos obrigatórios? | **Sim** | Há dados de identificação, atividade no app, dados de áudio e identificadores do dispositivo tratados quando conta, sincronização, controle remoto, IA ou reconhecimento são usados. |
+| A coleta é obrigatória? | **Não, em parte** | Telemetria básica e identificação do aparelho acompanham o funcionamento; sincronização, controle remoto, IA, transcrição, AudD, Last.fm e outros recursos dependem de uso ou configuração. A declaração final precisa distinguir “opcional” por recurso no formulário do Google. |
+| Os dados são compartilhados com terceiros? | **Sim, de forma opcional** | Google, AudD, Last.fm, Apple/iTunes, Deezer, Internet Archive, Radio Browser, MusicBrainz, LRCLIB, Podcast Index e PeerTube recebem dados conforme o recurso ativado. |
+| Os dados são vendidos? | **Não** | Não há venda de dados nem publicidade baseada em rastreamento. |
+| Dados são usados para publicidade ou marketing? | **Não** | O aplicativo não exibe anúncios nem cria perfis publicitários. |
+| Todos os dados são criptografados em trânsito? | **Não** | O servidor público e as APIs externas usam HTTPS, mas o modo LAN/local, TVs e DLNA podem usar HTTP na rede local. |
+| A pessoa pode solicitar exclusão? | **Sim** | Exclusão local pelo app/sistema e pedido de exclusão dos dados do servidor por e-mail. |
+| O app é direcionado a crianças? | **Não** | Público geral. Existe modo família opcional, mas o app não é marketed como aplicativo infantil. |
+| O app é elegível para o programa Familiares no Google Play? | **Não se aplica** | O app oferece controle parental local, mas não deve ser declarado como app infantil sem revisão específica do programa e dos requisitos de cada faixa etária. |
+
+## 2. Dados coletados ou compartilhados
+
+Marque apenas os tipos realmente usados pelo build publicado. As linhas “não” são respostas sugeridas para não declarar coleta sem evidência no código.
+
+### Identificação pessoal
+
+| Tipo | Coletado | Compartilhado | Finalidade | Opcional |
+|---|---:|---:|---|---:|
+| E-mail | Sim | Sim | Criar e identificar a conta, verificar login e diagnosticar o login | Não para quem cria conta; login Google é opcional |
+| Telefone | Sim | Sim | Criar e identificar a conta quando usado como identificador | Não para quem cria conta |
+| ID do usuário | Sim | Sim | Identificar a conta e autenticar as chamadas ao servidor | Necessário para o serviço de conta |
+| Endereço | Não | Não | — | — |
+| Nome | Não como identidade civil | Não | O app usa o identificador escolhido e o nome associado ao e-mail em confirmações | — |
+| Data de nascimento | Não | Não | — | — |
+| Gênero | Não | Não | — | — |
+| Endereço físico | Não | Não | — | — |
+| Nacionalidade | Não | Não | — | — |
+| Estado civil | Não | Não | — | — |
+| Info de orientação sexual | Não | Não | — | — |
+| Info étnica | Não | Não | — | — |
+| Info religiosa | Não | Não | — | — |
+| Other IDs | Sim | Sim | UUID da conta e UUID anônimo do aparelho | Não |
+
+Evidências: `core/Account.kt:8-113`, `core/Settings.kt:178-184`, `sync/AccountRegister.kt:14-42`, `sync/Net.kt:16-24`.
+
+### Info financeira
+
+| Tipo | Coletado | Compartilhado | Finalidade |
+|---|---:|---:|---|
+| Info de pagamento | Não | Não | — |
+| Info de compra | Não | Não | — |
+| Info de crédito | Não | Não | — |
+
+### Saúde e fitness
+
+| Tipo | Coletado | Compartilhado | Finalidade |
+|---|---:|---:|---|
+| Info de saúde | Não | Não | — |
+| Info de fitness | Não | Não | — |
+
+O app não usa sensores de saúde, fitness, localização ou biometricos para inferir estado do usuário.
+
+### Mensagens
+
+| Tipo | Coletado | Compartilhado | Finalidade |
+|---|---:|---:|---|
+| SMS/MMS | Não | Não | — |
+| Info de outros apps | Não | Não | — |
+
+### Ações no app
+
+| Tipo | Coletado | Compartilhado | Finalidade | Opcional |
+|---|---:|---:|---|---:|
+| Interações no app | Sim | Sim | Reprodução, histórico, comandos e personalização da DJ | Parte das funções depende de sincronização |
+| Info de uso do app | Sim | Sim | Diagnóstico, telemetria e lista de reprodução | Telemetria básica; espelho depende da sincronização |
+| Info de performance do app | Sim | Não com terceiros | Logs e diagnóstico de erros | Não |
+| Info de navegação no app | Sim | Sim | Resultados de busca e consultas de podcasts, rádios e letras | Sim, por ação do usuário |
+| Info de conta | Sim | Sim | Criação, autenticação e gerenciamento da conta | Não para quem cria conta |
+
+Evidências: `sync/Telemetry.kt:12-44`, `sync/RemoteSync.kt:194-267`, `core/CrashLogger.kt:28-36`.
+
+### Áudio
+
+| Tipo | Coletado | Compartilhado | Finalidade | Opcional |
+|---|---:|---:|---|---:|
+| Voz ou áudio do usuário | Sim | Sim | Comandos de voz, identificação da música e transcrição de podcasts | Sim |
+
+O reconhecimento da música envia até seis segundos de áudio ao AudD. A transcrição de podcast pode enviar o áudio ou a transcrição ao Gemini quando o usuário configura uma chave e ativa o recurso.
+
+Evidências: `dj/DjRecognizer.kt:23-166`, `dj/DjCommandListener.kt:61-63,294-312`, `podcast/PodcastTranscribe.kt:260-536`.
+
+### Fotos e vídeos
+
+| Tipo | Coletado | Compartilhado | Finalidade |
+|---|---:|---:|---|
+| Fotos | Não | Não | O app permite escolher uma foto local para o perfil, mas ela não é enviada pelo Pulsa. |
+| Vídeos | Não como coleta do app | Não | O app reproduz e organiza vídeos locais; o cache de mídia não deve ser declarado como coleta. |
+
+### Arquivos e documentos
+
+| Tipo | Coletado | Compartilhado | Finalidade | Opcional |
+|---|---:|---:|---|---:|
+| Fotos e vídeos do usuário | Não como coleta | Não | Ver seção anterior |
+| Arquivos ou documentos do usuário | Sim | Sim | Caminhos de mídia, playlists, favoritas e marcadores na sincronização/nuvem | Sim |
+
+### Mensagens e dados de navegação
+
+| Tipo | Coletado | Compartilhado | Finalidade |
+|---|---:|---:|---|
+| Info de navegação na web | Não | Não | — |
+| Info de sessão | Sim | Sim | Estado do player, fila, códigos e controle remoto | Opcional |
+
+### Dados de app
+
+| Tipo | Coletado | Compartilhado | Finalidade |
+|---|---:|---:|---|
+| Conteúdo gerado pelo usuário | Sim | Sim | Playlists, favoritas, marcadores, perfil e correções de nomes |
+| Other user content | Sim | Sim | Aprendizado da DJ, histórico e transcrições quando sincronizados |
+| Info do app | Sim | Sim | Eventos de diagnóstico e versão |
+| Other app diagnostics | Sim | Não com terceiros | Logs locais e identificação de erros |
+
+### Identificadores do dispositivo
+
+| Tipo | Coletado | Compartilhado | Finalidade | Opcional |
+|---|---:|---:|---|---:|
+| ID do dispositivo | Sim | Sim | Distinguir dispositivos e autenticar chamadas | Não |
+| ID do usuário | Sim | Sim | Identificar a conta | Necessário para o serviço de conta |
+| ID de publicidade | Não | Não | Não há publicidade nem rastreamento de anúncios |
+| Outro ID | Sim | Sim | Código de sessão “ouvir juntos”, handoff e controle remoto | Sim |
+
+## 3. Finalidades e optionalidade por serviço
+
+| Serviço | Dados principais | Finalidade | Compartilhado | Ativação |
+|---|---|---|---|---|
+| Conta e login | E-mail/telefone, IDs | Criar e autenticar a conta | Servidor do Pulsa; Google no login Google | Obrigatória para usar a conta |
+| Telemetria | Eventos, IDs, versão | Diagnóstico | Servidor do Pulsa | Básica; revisar a implementação da versão publicada |
+| Controle remoto e ouvir juntos | Estado, fila, capa, códigos | Controlar e compartilhar | Servidor do Pulsa | Opcional |
+| Espelho da biblioteca | Metadados das faixas | Player web | Servidor do Pulsa | Opcional |
+| Nuvem | Playlists, favoritas, caminhos, progresso | Restaurar estado | Servidor do Pulsa | Opcional |
+| Gemini | Títulos, artistas, áudio/transcrição | Sugestões e IA | Google | Opcional, exige chave |
+| AudD | Clipe de seis segundos | Identificar música | AudD | Opcional, exige token |
+| Last.fm | Artista, faixa, álbum, horário | Scrobble | Last.fm | Opcional, exige chave |
+| Busca de podcasts, rádios e letras | Termos de busca e metadados | Encontrar conteúdo | Apple, Radio Browser, Podcast Index, PeerTube e outros | Ação do usuário |
+
+## 4. Criptografia em trânsito
+
+A resposta conservadora para o Play Console é **“Não”**.
+
+- **HTTPS:** servidor público padrão, Google, AudD, Last.fm, Apple, Podcast Index, Radio Browser e demais integrações cloud.
+- **HTTP local:** modo LAN, servidor em `127.0.0.1`, atualização a partir do servidor local e comunicação com TVs/DLNA.
+
+A política deve explicar essa diferença. Só responda “Sim” depois de remover todos os fallbacks HTTP e garantir que TV, DLNA e sincronização local usem TLS.
+
+## 5. Retenção e exclusão
+
+| Local | Retenção | Exclusão |
+|---|---|---|
+| App | Enquanto os dados forem mantidos no dispositivo; logs locais têm teto de tamanho | Limpeza do app, apagar dados do app, desinstalar ou remover o backup manual |
+| Servidor do Pulsa | Enquanto necessários à conta, sincronização, player web ou diagnóstico | Pedido para `cleberleonheart@gmail.com` |
+| Gemini | conforme a política e as configurações da conta Google do usuário | nas configurações da conta Google e no app |
+| AudD / Last.fm | conforme as políticas e configurações desses serviços | nas respectivas contas e no app |
+
+A política pública deve informar o e-mail de exclusão e explicar a verificação de identidade. Não há endpoint no aplicativo para exclusão automática no servidor.
+
+## 6. Backup do Android
+
+O app declara `allowBackup="true"`, mas exclui as preferências compartilhadas. Bancos de dados, DataStore, arquivos de downloads e transcrições podem ser incluídos no backup ou na transferência de dados do Android.
+
+Referências:
+
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/res/xml/backup_rules.xml`
+- `app/src/main/res/xml/data_extraction_rules.xml`
+
+## 7. Crianças e famílias
+
+- Público-alvo geral; não declarar o app como infantil.
+- Modo família opcional com senha, limite de volume, filtro por conteúdo e bloqueio de rádio/streaming.
+- O responsável deve configurar e supervisionar o modo.
+- Se houver controle parental remoto ou integração futura com Google Families, revisar esta ficha antes da publicação.
+
+## 8. Checklist antes de enviar ao Play Console
+
+- [ ] Conferir a versão publicada e o código `versionCode`.
+- [ ] Confirmar no APK quais permissões e serviços estão realmente ativos.
+- [ ] Atualizar a página pública de privacidade para coincidir com `res/raw/privacidade.html`.
+- [ ] Garantir que `cleberleonheart@gmail.com` esteja publicado e responda aos pedidos de exclusão.
+- [ ] Testar a exclusão de conta e os dados sincronizados no servidor.
+- [ ] Revisar se a telemetria básica pode ser marcada como opcional ou se precisa de controle explícito.
+- [ ] Manter “criptografia em trânsito: não” enquanto existirem os caminhos HTTP local/LAN.
+- [ ] Conferir a política de cada terceiro relativamente a retenção, exclusão e acesso no Brasil.
+- [ ] Revalidar as respostas após alterações em Gemini, AudD, Last.fm, Podcast Index, sincronização ou DLNA.

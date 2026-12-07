@@ -30,12 +30,12 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.56):
-→ CLIP / RINGTONE
-• New "Create clip / ringtone" item in the song menu.
-• 15 to 45 second cut with a 2.5 s audio fade.
-• Exports M4A and sets it directly as ringtone, alarm or notification.
-• The link and file converter is still available.
+    <string name="changelog">What is new (5.12.57):
+→ PRIVACY
+• New "Privacy" screen in Settings → Account.
+• The full privacy policy now lives inside the app, with no internet needed.
+• It explains what stays on the device, what goes to the server and how to request data deletion.
+• Play data safety sheet ready in docs/DATA-SAFETY-PLAY.md.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -672,6 +672,7 @@
     <string name="changelog_subtitle">What\'s new in this version</string>
     <string name="sect_account">Account</string>
     <string name="account_id_label">Account ID</string>
+    <string name="privacy">Privacy</string>
     <string name="logout_confirm">Do you want to sign out? Pulsa will return to the login screen.</string>
 
     <string name="radio">Radio</string>

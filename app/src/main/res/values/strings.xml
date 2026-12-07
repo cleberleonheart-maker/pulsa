@@ -33,12 +33,12 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.56):
-→ CLIPE / TOQUE
-• Novo item "Criar clipe / toque" no menu da música.
-• Recorte de 15 a 45 segundos com fade de 2,5 s no áudio.
-• Exporta em M4A e define direto como toque, alarme ou notificação.
-• O conversor de links e arquivos continua disponível.
+    <string name="changelog">Novidades desta versão (5.12.57):
+→ PRIVACIDADE
+• Nova tela "Privacidade" em Configurações → Conta.
+• A política de privacidade completa agora mora dentro do app, sem depender de internet.
+• Explica o que fica no aparelho, o que vai ao servidor e como pedir a exclusão dos dados.
+• Ficha de dados da Play pronta em docs/DATA-SAFETY-PLAY.md.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -676,6 +676,7 @@
     <string name="changelog_subtitle">Novidades desta versão</string>
     <string name="sect_account">Conta</string>
     <string name="account_id_label">ID da conta</string>
+    <string name="privacy">Privacidade</string>
     <string name="logout_confirm">Deseja sair da conta? A Pulsa voltará para a tela de login.</string>
 
     <string name="radio">Rádio</string>
