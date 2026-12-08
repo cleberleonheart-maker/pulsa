@@ -173,6 +173,7 @@ Helpers: `putKV(k,v)`, `getKV(k)`, `getAll()`, `clearStore()` (não usado)
 | `web/sw.js` | Service Worker |
 
 ## 4) Notas importantes
+- **Distribuição:** fora da Google Play. O pacote `com.pulsa.player` pertence a outro desenvolvedor na loja, e o Play exige `applicationId` exclusivo. O APK oficial sai de `https://cleberleonheart-maker.github.io/pulsaweb/Pulsa.apk` e do GitHub Releases; o app atualiza pelo arquivo `version` do site (sem `market://`).
 - **Android:** Preferências não sensíveis no DataStore Preferences, com namespaces legados e compatibilidade `SharedPreferences`; `core/Settings.kt` centraliza as chaves (organizado por banners de seção). A conta permanece em SharedPreferences e os secrets em EncryptedSharedPreferences. Uma cópia local dos XMLs migrados protege contra corrupção do DataStore, mas não entra no backup. `SettingsActivity` só orquestra e delega diálogos para `ui/settings/`. Muitas configs também mudáveis por voz/DJ.
 - **Web:** Sem tela "Configurações" — usar modal Perfil ou criar nova aba/modal seguindo padrão `.mrow`.
 - **Sincronização:** Servidor configurável (`server_base`/token). Handoff/RemoteControl/MirrorSync usam essas configs.

@@ -1,5 +1,15 @@
 # Ficha Data Safety do Google Play — Pulsa
 
+> **Por que este documento existe mesmo sem publicação na Play.** O pacote `com.pulsa.player`
+> **já pertence a outro desenvolvedor** na Google Play (listagem "Pulsa Player", do Amzilab,
+> congelada em 7 de maio de 2026), e o Play exige um `applicationId` exclusivo por conta — ou
+> seja, **este app não pode ser publicado na Play com o pacote atual**. A distribuição oficial
+> é pelo site: **https://cleberleonheart-maker.github.io/pulsaweb/Pulsa.apk** (e pela release do
+> GitHub). A ficha abaixo continua valendo como **documento de referência dos dados tratados**
+> (e como formulário pronto caso o `applicationId` mude um dia). A política de privacidade
+> pública e a que vai no app já estão no ar e em dia:
+> https://cleberleonheart-maker.github.io/pulsaweb/privacidade.html
+
 **Aplicativo:** Pulsa  
 **Pacote:** `com.pulsa.player`  
 **Versão analisada:** 5.12.58 (versionCode 255)  
