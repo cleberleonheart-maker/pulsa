@@ -1,7 +1,7 @@
 # Política de Privacidade do Pulsa
 
-**Status:** vigente a partir de 5 de dezembro de 2026  
-**Versão do aplicativo coberta:** 5.12.57 (versionCode 254)  
+**Status:** vigente a partir de 7 de dezembro de 2026  
+**Versão do aplicativo coberta:** 5.12.58 (versionCode 255)  
 **Contato:** cleberleonheart@gmail.com
 
 Esta é a política de privacidade do Pulsa, aplicativo Android de reprodução e organização de mídia. A mesma versão é empacotada no aplicativo em `app/src/main/res/raw/privacidade.html` e pode ser aberta em **Configurações → Conta → Privacidade**.
@@ -11,7 +11,7 @@ Esta é a política de privacidade do Pulsa, aplicativo Android de reprodução 
 - A biblioteca, as playlists, o histórico e a maioria das preferências são mantidos localmente.
 - O servidor do Pulsa recebe dados quando são usados conta, telemetria, controle remoto, “ouvir juntos”, espelho da biblioteca, aprendizado da DJ ou sincronização na nuvem.
 - IA, transcrição, identificação de músicas, Last.fm e outros recursos externos dependem de ativação e, quando necessário, de uma chave ou token do próprio usuário.
-- O modo servidor local, a integração com TVs e o DLNA podem usar HTTP na rede local. Nesse caso, os dados não são criptografados durante o trânsito.
+- O modo servidor local, a integração com TVs e o DLNA podem usar HTTP na rede local. Nesse caso, os dados não são criptografados durante o trânsito. O mesmo vale para a projeção em TVs, que abre um servidor HTTP temporário na rede local.
 - Não há venda de dados, publicidade baseada em rastreamento, acesso a contatos, SMS, agenda, localização ou histórico de chamadas.
 - O pedido de exclusão dos dados do servidor pode ser enviado para `cleberleonheart@gmail.com`.
 
@@ -64,6 +64,7 @@ Os seguintes recursos dependem de ação explícita da pessoa e, quando aplicáv
 |---|---|---|---|
 | Google Gemini | Títulos e artistas; áudio ou transcrição de podcast; trechos de transcrição | Sugestões, transcrição, respostas e identificação de propaganda | Chave do Gemini e recurso ativado |
 | Google Play Services / reconhecimento de voz | E-mail da conta ou comandos de voz | Login e reconhecimento de fala | Login Google ou modo de voz online |
+| Google Cast e Android Auto | Título, artista, álbum, capa e endereço da mídia enviados ao aparelho receptor; busca de dispositivos cercanos pelo serviço do Google | Projeter para TVs e usar o app no carro | Ação do usuário (botão de projetar, conexão do carro) |
 | AudD | Clipe de áudio de até seis segundos | Identificar a música em reprodução | Recurso de reconhecimento e token |
 | Last.fm | Artista, faixa, álbum e horário | Scrobble | Chave e integração ativadas |
 | Apple/iTunes | Termo de busca e metadados de podcast | Descobrir podcasts e capas | Consulta online |
@@ -73,7 +74,7 @@ Os seguintes recursos dependem de ação explícita da pessoa e, quando aplicáv
 | Podcast Index | Termo de busca e token configurado | Descobrir podcasts | Token e ação do usuário |
 | PeerTube | Termo de busca | Descobrir vídeos | Ação do usuário |
 
-Evidências: `dj/DjRecognizer.kt:23-166`, `dj/DjSuggest.kt:17-83`, `podcast/PodcastTranscribe.kt:260-536`, `sync/LastFm.kt:13-31`, `podcast/PodcastNet.kt:13-42,162-236`, `core/RadioBrowser.kt:27-58`, `sync/Lyrics.kt:279-310`.
+Evidências: `dj/DjRecognizer.kt:23-166`, `dj/DjSuggest.kt:17-83`, `podcast/PodcastTranscribe.kt:260-536`, `sync/LastFm.kt:13-31`, `podcast/PodcastNet.kt:13-42,162-236`, `core/RadioBrowser.kt:27-58`, `sync/Lyrics.kt:279-310`, `cast/CastBridge.kt:58-176`, `cast/PulsaCastOptionsProvider.kt:8-18`, `playback/PlaybackService.kt:786-794`, `app/src/main/res/xml/automotive_app_desc.xml`.
 
 O portal web do Pulsa guarda o identificador local e o token no `localStorage` do navegador. Não usa cookies de publicidade nem rastreadores de anúncios.
 
@@ -98,6 +99,7 @@ O aplicativo não solicita permissões para contatos, agenda, SMS, localização
 
 - O servidor público padrão usa HTTPS: `https://pulsa.3.151.24.62.sslip.io` (`core/Settings.kt:76-83`).
 - O modo LAN, o servidor local e as integrações com TV/DLNA podem usar HTTP dentro da rede local. Token e dados podem atravessar a rede sem criptografia nesse modo.
+- Ao projetar para uma TV, o app abre temporariamente um servidor HTTP na rede local para entregar o arquivo ao aparelho receptor (`cast/CastBridge.kt:58-76`); ele só fica ativo durante a sessão de projeção.
 - Tokens e segredos usam o Android Keystore quando disponível (`core/Settings.kt:327-360`).
 - Os logs locais têm limite de tamanho e removem parâmetros de consulta dos endereços registrados (`core/CrashLogger.kt:30,51,84`).
 - A página desta política é uma cópia local, sem JavaScript e sem carregamento de recursos de rede.

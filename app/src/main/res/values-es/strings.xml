@@ -30,12 +30,11 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.57):
+    <string name="changelog">Novedades de esta versión (5.12.58):
 → PRIVACIDAD
-• Nueva pantalla "Privacidad" en Configuración → Cuenta.
-• La política de privacidad completa ahora vive dentro de la app, sin depender de internet.
-• Explica qué se queda en el dispositivo, qué va al servidor y cómo pedir la eliminación de los datos.
-• Ficha de datos de Play lista en docs/DATA-SAFETY-PLAY.md.
+• La política de privacidad de la app ahora menciona Google Cast y Android Auto.
+• Explica que la proyección a una TV puede usar un servidor HTTP temporal en la red local.
+• La versión actualizada también está en la página pública de la política.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>

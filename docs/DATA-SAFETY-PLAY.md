@@ -2,8 +2,8 @@
 
 **Aplicativo:** Pulsa  
 **Pacote:** `com.pulsa.player`  
-**Versão analisada:** 5.12.57 (versionCode 254)  
-**Data da análise:** 5 de dezembro de 2026  
+**Versão analisada:** 5.12.58 (versionCode 255)  
+**Data da análise:** 7 de dezembro de 2026  
 **Contato de privacidade:** cleberleonheart@gmail.com
 
 Esta ficha reúne as respostas tecnicamente defensáveis para o formulário **Data safety** do Google Play. Ela deve ser conferida novamente contra o APK publicado antes de cada atualização relevante do aplicativo.
@@ -14,7 +14,7 @@ Esta ficha reúne as respostas tecnicamente defensáveis para o formulário **Da
 |---|---|---|
 | O app coleta ou compartilha dados dos tipos obrigatórios? | **Sim** | Há dados de identificação, atividade no app, dados de áudio e identificadores do dispositivo tratados quando conta, sincronização, controle remoto, IA ou reconhecimento são usados. |
 | A coleta é obrigatória? | **Não, em parte** | Telemetria básica e identificação do aparelho acompanham o funcionamento; sincronização, controle remoto, IA, transcrição, AudD, Last.fm e outros recursos dependem de uso ou configuração. A declaração final precisa distinguir “opcional” por recurso no formulário do Google. |
-| Os dados são compartilhados com terceiros? | **Sim, de forma opcional** | Google, AudD, Last.fm, Apple/iTunes, Deezer, Internet Archive, Radio Browser, MusicBrainz, LRCLIB, Podcast Index e PeerTube recebem dados conforme o recurso ativado. |
+| Os dados são compartilhados com terceiros? | **Sim, de forma opcional** | Google (Cast, Android Auto, Gemini, Play Services), AudD, Last.fm, Apple/iTunes, Deezer, Internet Archive, Radio Browser, MusicBrainz, LRCLIB, Podcast Index e PeerTube recebem dados conforme o recurso ativado. |
 | Os dados são vendidos? | **Não** | Não há venda de dados nem publicidade baseada em rastreamento. |
 | Dados são usados para publicidade ou marketing? | **Não** | O aplicativo não exibe anúncios nem cria perfis publicitários. |
 | Todos os dados são criptografados em trânsito? | **Não** | O servidor público e as APIs externas usam HTTPS, mas o modo LAN/local, TVs e DLNA podem usar HTTP na rede local. |
@@ -132,6 +132,8 @@ Evidências: `dj/DjRecognizer.kt:23-166`, `dj/DjCommandListener.kt:61-63,294-312
 | ID de publicidade | Não | Não | Não há publicidade nem rastreamento de anúncios |
 | Outro ID | Sim | Sim | Código de sessão “ouvir juntos”, handoff e controle remoto | Sim |
 
+O SDK do Google Cast mantém um identificador de instalação próprio, usado na busca de dispositivos e na sessão de projeção. Ele é tratado pelo Google como identificador do aplicativo e só existe quando o recurso de projetar é usado.
+
 ## 3. Finalidades e optionalidade por serviço
 
 | Serviço | Dados principais | Finalidade | Compartilhado | Ativação |
@@ -142,6 +144,7 @@ Evidências: `dj/DjRecognizer.kt:23-166`, `dj/DjCommandListener.kt:61-63,294-312
 | Espelho da biblioteca | Metadados das faixas | Player web | Servidor do Pulsa | Opcional |
 | Nuvem | Playlists, favoritas, caminhos, progresso | Restaurar estado | Servidor do Pulsa | Opcional |
 | Gemini | Títulos, artistas, áudio/transcrição | Sugestões e IA | Google | Opcional, exige chave |
+| Google Cast e Android Auto | Título, artista, álbum, capa e endereço da mídia; busca de dispositivos cercanos | Projeter para TVs e usar o app no carro | Google (serviço do Cast) e o aparelho receptor na rede local | Opcional, por ação do usuário |
 | AudD | Clipe de seis segundos | Identificar música | AudD | Opcional, exige token |
 | Last.fm | Artista, faixa, álbum, horário | Scrobble | Last.fm | Opcional, exige chave |
 | Busca de podcasts, rádios e letras | Termos de busca e metadados | Encontrar conteúdo | Apple, Radio Browser, Podcast Index, PeerTube e outros | Ação do usuário |
@@ -151,7 +154,7 @@ Evidências: `dj/DjRecognizer.kt:23-166`, `dj/DjCommandListener.kt:61-63,294-312
 A resposta conservadora para o Play Console é **“Não”**.
 
 - **HTTPS:** servidor público padrão, Google, AudD, Last.fm, Apple, Podcast Index, Radio Browser e demais integrações cloud.
-- **HTTP local:** modo LAN, servidor em `127.0.0.1`, atualização a partir do servidor local e comunicação com TVs/DLNA.
+- **HTTP local:** modo LAN, servidor em `127.0.0.1`, atualização a partir do servidor local, comunicação com TVs/DLNA e o servidor temporário que o app abre para entregar a mídia ao aparelho Cast.
 
 A política deve explicar essa diferença. Só responda “Sim” depois de remover todos os fallbacks HTTP e garantir que TV, DLNA e sincronização local usem TLS.
 
@@ -185,15 +188,16 @@ Referências:
 
 ## 8. Checklist antes de enviar ao Play Console
 
-- [x] Conferir a versão publicada e o código `versionCode` (5.12.57 / 254).
+- [x] Conferir a versão publicada e o código `versionCode` (5.12.58 / 255).
 - [x] Confirmar no APK quais permissões e serviços estão realmente ativos.
 - [x] Atualizar a página pública de privacidade para coincidir com `res/raw/privacidade.html` (publicada em 07/12/2026, texto conferido byte a byte com o do APK).
+- [x] Declarar Google Cast e Android Auto na política e na ficha (o `play-services-cast-framework` e o descritor do Android Auto estão no APK).
 - [ ] Garantir que `cleberleonheart@gmail.com` esteja publicado e responda aos pedidos de exclusão.
 - [ ] Testar a exclusão de conta e os dados sincronizados no servidor.
 - [ ] Revisar se a telemetria básica pode ser marcada como opcional ou se precisa de controle explícito.
-- [ ] Manter “criptografia em trânsito: não” enquanto existirem os caminhos HTTP local/LAN.
+- [ ] Manter “criptografia em trânsito: não” enquanto existirem os caminhos HTTP local/LAN (inclusive o servidor temporário do Cast).
 - [ ] Conferir a política de cada terceiro relativamente a retenção, exclusão e acesso no Brasil.
-- [ ] Revalidar as respostas após alterações em Gemini, AudD, Last.fm, Podcast Index, sincronização ou DLNA.
+- [ ] Revalidar as respostas após alterações em Gemini, AudD, Last.fm, Podcast Index, sincronização, Cast ou DLNA.
 
 ## 9. Endereço público da política
 

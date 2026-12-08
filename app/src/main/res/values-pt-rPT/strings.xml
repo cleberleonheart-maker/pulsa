@@ -9,12 +9,11 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.57):
+    <string name="changelog">Novidades desta versão (5.12.58):
 → PRIVACIDADE
-• Novo ecrã "Privacidade" em Definições → Conta.
-• A política de privacidade completa passa a estar dentro da app, sem depender de internet.
-• Explica o que fica no aparelho, o que vai para o servidor e como pedir a eliminação dos dados.
-• Ficha de dados da Play pronta em docs/DATA-SAFETY-PLAY.md.
+• A política dentro da app agora cita Google Cast e Android Auto.
+• Explica que a projeção para TVs pode usar um servidor HTTP temporário na rede local.
+• A versão atualizada também está na página pública da política.
 </string>
 
     <string name="now_playing">A tocar agora</string>
