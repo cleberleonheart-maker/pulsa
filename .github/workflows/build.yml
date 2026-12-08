@@ -150,6 +150,14 @@ jobs:
           git -C pulsaweb fetch origin main
           REMOTE_CODE=$(git -C pulsaweb show origin/main:version 2>/dev/null | cut -d'|' -f1 || true)
           TAG="v$NAME"
+          # As notas da release vão para quem instala por fora da loja: é a página que
+          # mostra o link da política de privacidade e o contato de privacidade/exclusão.
+          # Sem isso, o endereço só existia dentro do app e da página do site.
+          NOTES=$(printf 'Publicacao automatica da versao %s (code %s).\n\nPolitica de privacidade: %s\nContato de privacidade e exclusao de dados: %s\nAPK para Android: %s' \
+            "$NAME" "$CODE" \
+            "https://cleberleonheart-maker.github.io/pulsaweb/privacidade.html" \
+            "cleberleonheart@gmail.com" \
+            "https://cleberleonheart-maker.github.io/pulsaweb/Pulsa.apk")
           if [ -n "$REMOTE_CODE" ] && [ "$REMOTE_CODE" -ge "$CODE" ] && gh release view "$TAG" >/dev/null 2>&1; then
             echo "::notice::v$NAME (code $CODE) ja publicada; nada a fazer"
             exit 0
@@ -159,9 +167,9 @@ jobs:
           else
             gh release create "$TAG" apk/app-release.apk \
               --title "Pulsa $NAME ($CODE)" \
-              --notes "Publicacao automatica da versao $NAME (code $CODE)."
+              --notes "$NOTES"
           fi
-          gh release edit "$TAG" --latest 2>/dev/null || true
+          gh release edit "$TAG" --notes "$NOTES" --latest 2>/dev/null || true
           if [ -z "$REMOTE_CODE" ] || [ "$CODE" -gt "$REMOTE_CODE" ]; then
             cp apk/app-release.apk pulsaweb/Pulsa.apk
             printf '%s|%s|https://cleberleonheart-maker.github.io/pulsaweb/Pulsa.apk' "$CODE" "$NAME" > pulsaweb/version
