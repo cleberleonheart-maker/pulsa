@@ -1065,6 +1065,27 @@ object Settings {
 
 
     /**
+     * Enviar diagnóstico ao servidor do Pulsa (telemetria).
+     *
+     * **Por que existe.** A telemetria (`sync/Telemetry.kt`) manda eventos de diagnóstico
+     * com o token e o identificador do aparelho. Sem interruptor, a coleta é obrigatória —
+     * e isso é o que a ficha de dados tem de declarar. Aqui a pessoa decide.
+     *
+     * **O que continua existindo com o interruptor desligado:** os logs **locais** de erro
+     * (`core/CrashLogger.kt`), que não saem do aparelho. Só o envio ao servidor é cortado.
+     *
+     * **Padrão `true`:** não muda o comportamento de quem já usa o app — quem nunca mexeu
+     * continua com o diagnóstico como estava.
+     */
+    fun setTelemetryEnabled(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean("telemetry_enabled", value).apply()
+    }
+
+    fun telemetryEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("telemetry_enabled", true)
+
+
+    /**
      * Pular propaganda falada em podcast (item 278) — usa a transcrição já gerada para
      * marcar blocos de patrocínio e pular até o fim da leitura, sem cortar pausas musicais.
      *

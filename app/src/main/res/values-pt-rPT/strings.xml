@@ -9,11 +9,12 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.58):
+    <string name="changelog">Novidades desta versão (5.12.59):
 → PRIVACIDADE
-• A política dentro da app agora cita Google Cast e Android Auto.
-• Explica que a projeção para TVs pode usar um servidor HTTP temporário na rede local.
-• A versão atualizada também está na página pública da política.
+• Novo interruptor "Enviar diagnóstico ao servidor" em Definições → Conta.
+• Desligado, a app não envia nenhum evento de diagnóstico.
+• Os registos de erro continuam só no aparelho, mesmo com o interruptor desligado.
+• A política de privacidade foi atualizada com esta opção.
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -307,6 +308,8 @@
     <string name="logout_confirm">Deseja sair da conta? A Pulsa voltará ao ecrã de início de sessão.</string>
     <string name="account_id_label">ID da conta</string>
     <string name="privacy">Privacidade</string>
+    <string name="telemetry_diagnostic">Enviar diagnóstico ao servidor</string>
+    <string name="telemetry_diagnostic_hint">Ajuda a encontrar falhas. Os registos de erro continuam só no aparelho; ao desligar, nenhum diagnóstico é enviado.</string>
     <string name="radio_status_connecting">A ligar…</string>
     <string name="radio_add_subtitle">Procurar ou guardar uma estação de rádio</string>
     <string name="radio_add_save">Guardar estação</string>

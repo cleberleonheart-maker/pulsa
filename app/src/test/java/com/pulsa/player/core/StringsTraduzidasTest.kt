@@ -85,6 +85,21 @@ class StringsTraduzidasTest {
     }
 
     @Test
+    fun interruptorDeDiagnosticoExisteEmTodasAsTraducoes() {
+        // O interruptor de telemetria é a escolha de privacidade da pessoa: se o texto
+        // faltar num idioma, o `getString` devolve o id e ela lê "telemetry_switch" em vez
+        // da explicação do que está desligando.
+        val novas = listOf("telemetry_diagnostic", "telemetry_diagnostic_hint")
+        for (locale in tradicoes) {
+            val faltando = novas - chaves(leStrings(locale))
+            assertTrue(
+                "$locale está sem ${faltando.size} string(s) do interruptor: $faltando",
+                faltando.isEmpty()
+            )
+        }
+    }
+
+    @Test
     fun traducaoPortuguesaCobreOsQuatroFluxos() {
         val fluxo = listOf(
             "btn_party", "btn_relax", "v_relax_msg", "v_sleep_sub",

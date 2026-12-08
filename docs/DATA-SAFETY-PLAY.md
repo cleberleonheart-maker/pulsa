@@ -12,8 +12,8 @@
 
 **Aplicativo:** Pulsa  
 **Pacote:** `com.pulsa.player`  
-**Versão analisada:** 5.12.58 (versionCode 255)  
-**Data da análise:** 7 de dezembro de 2026  
+**Versão analisada:** 5.12.59 (versionCode 256)  
+**Data da análise:** 8 de dezembro de 2026  
 **Contato de privacidade:** cleberleonheart@gmail.com
 
 Esta ficha reúne as respostas tecnicamente defensáveis para o formulário **Data safety** do Google Play. Ela deve ser conferida novamente contra o APK publicado antes de cada atualização relevante do aplicativo.
@@ -23,7 +23,7 @@ Esta ficha reúne as respostas tecnicamente defensáveis para o formulário **Da
 | Pergunta | Resposta | Justificativa |
 |---|---|---|
 | O app coleta ou compartilha dados dos tipos obrigatórios? | **Sim** | Há dados de identificação, atividade no app, dados de áudio e identificadores do dispositivo tratados quando conta, sincronização, controle remoto, IA ou reconhecimento são usados. |
-| A coleta é obrigatória? | **Não, em parte** | Telemetria básica e identificação do aparelho acompanham o funcionamento; sincronização, controle remoto, IA, transcrição, AudD, Last.fm e outros recursos dependem de uso ou configuração. A declaração final precisa distinguir “opcional” por recurso no formulário do Google. |
+| A coleta é obrigatória? | **Não, em parte** | A **telemetria é desligável** (Configurações → Conta → “Enviar diagnóstico ao servidor”: desligado, nenhum evento sai do aparelho). Synchronização, controle remoto, IA, transcrição, AudD, Last.fm e outros recursos dependem de uso ou configuração. A declaração final precisa distinguir “opcional” por recurso no formulário do Google. |
 | Os dados são compartilhados com terceiros? | **Sim, de forma opcional** | Google (Cast, Android Auto, Gemini, Play Services), AudD, Last.fm, Apple/iTunes, Deezer, Internet Archive, Radio Browser, MusicBrainz, LRCLIB, Podcast Index e PeerTube recebem dados conforme o recurso ativado. |
 | Os dados são vendidos? | **Não** | Não há venda de dados nem publicidade baseada em rastreamento. |
 | Dados são usados para publicidade ou marketing? | **Não** | O aplicativo não exibe anúncios nem cria perfis publicitários. |
@@ -86,7 +86,7 @@ O app não usa sensores de saúde, fitness, localização ou biometricos para in
 | Tipo | Coletado | Compartilhado | Finalidade | Opcional |
 |---|---:|---:|---|---:|
 | Interações no app | Sim | Sim | Reprodução, histórico, comandos e personalização da DJ | Parte das funções depende de sincronização |
-| Info de uso do app | Sim | Sim | Diagnóstico, telemetria e lista de reprodução | Telemetria básica; espelho depende da sincronização |
+| Info de uso do app | Sim | Sim | Diagnóstico, telemetria e lista de reprodução | Telemetria **desligável** (interruptor em Configurações → Conta); espelho depende da sincronização |
 | Info de performance do app | Sim | Não com terceiros | Logs e diagnóstico de erros | Não |
 | Info de navegação no app | Sim | Sim | Resultados de busca e consultas de podcasts, rádios e letras | Sim, por ação do usuário |
 | Info de conta | Sim | Sim | Criação, autenticação e gerenciamento da conta | Não para quem cria conta |
@@ -149,7 +149,7 @@ O SDK do Google Cast mantém um identificador de instalação próprio, usado na
 | Serviço | Dados principais | Finalidade | Compartilhado | Ativação |
 |---|---|---|---|---|
 | Conta e login | E-mail/telefone, IDs | Criar e autenticar a conta | Servidor do Pulsa; Google no login Google | Obrigatória para usar a conta |
-| Telemetria | Eventos, IDs, versão | Diagnóstico | Servidor do Pulsa | Básica; revisar a implementação da versão publicada |
+| Telemetria | Eventos, IDs, versão | Diagnóstico | Servidor do Pulsa | **Opcional e desligável**: interruptor em Configurações → Conta (`core/Settings.kt:1081-1085`, `sync/Telemetry.kt:16-21`) |
 | Controle remoto e ouvir juntos | Estado, fila, capa, códigos | Controlar e compartilhar | Servidor do Pulsa | Opcional |
 | Espelho da biblioteca | Metadados das faixas | Player web | Servidor do Pulsa | Opcional |
 | Nuvem | Playlists, favoritas, caminhos, progresso | Restaurar estado | Servidor do Pulsa | Opcional |
@@ -198,14 +198,15 @@ Referências:
 
 ## 8. Checklist antes de enviar ao Play Console
 
-- [x] Conferir a versão publicada e o código `versionCode` (5.12.58 / 255).
+- [x] Conferir a versão publicada e o código `versionCode` (5.12.59 / 256).
 - [x] Confirmar no APK quais permissões e serviços estão realmente ativos.
-- [x] Atualizar a página pública de privacidade para coincidir com `res/raw/privacidade.html` (publicada em 07/12/2026, texto conferido byte a byte com o do APK).
+- [x] Atualizar a página pública de privacidade para coincidir com `res/raw/privacidade.html` (publicada em 08/12/2026, texto conferido byte a byte com o do APK).
 - [x] Declarar Google Cast e Android Auto na política e na ficha (o `play-services-cast-framework` e o descritor do Android Auto estão no APK).
+- [x] Tornar a telemetria opcional e desligável (5.12.59).
 - [ ] Garantir que `cleberleonheart@gmail.com` esteja publicado e responda aos pedidos de exclusão.
 - [ ] Testar a exclusão de conta e os dados sincronizados no servidor.
-- [ ] Revisar se a telemetria básica pode ser marcada como opcional ou se precisa de controle explícito.
-- [ ] Manter “criptografia em trânsito: não” enquanto existirem os caminhos HTTP local/LAN (inclusive o servidor temporário do Cast).
+- [x] Rever se a telemetria básica pode ser marcada como opcional — **sim, desde 5.12.59 (256)**: há interruptor “Enviar diagnóstico ao servidor” em Configurações → Conta; desligado, nenhum evento de diagnóstico é enviado ao servidor (os logs locais continuam no aparelho).
+- [x] Manter “criptografia em trânsito: não” enquanto existirem os caminhos HTTP local/LAN (inclusive o servidor temporário do Cast).
 - [ ] Conferir a política de cada terceiro relativamente a retenção, exclusão e acesso no Brasil.
 - [ ] Revalidar as respostas após alterações em Gemini, AudD, Last.fm, Podcast Index, sincronização, Cast ou DLNA.
 

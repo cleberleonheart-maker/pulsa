@@ -1,7 +1,7 @@
 # Política de Privacidade do Pulsa
 
-**Status:** vigente a partir de 7 de dezembro de 2026  
-**Versão do aplicativo coberta:** 5.12.58 (versionCode 255)  
+**Status:** vigente a partir de 8 de dezembro de 2026  
+**Versão do aplicativo coberta:** 5.12.59 (versionCode 256)  
 **Contato:** cleberleonheart@gmail.com
 
 Esta é a política de privacidade do Pulsa, aplicativo Android de reprodução e organização de mídia. A mesma versão é empacotada no aplicativo em `app/src/main/res/raw/privacidade.html` e pode ser aberta em **Configurações → Conta → Privacidade**.
@@ -10,6 +10,7 @@ Esta é a política de privacidade do Pulsa, aplicativo Android de reprodução 
 
 - A biblioteca, as playlists, o histórico e a maioria das preferências são mantidos localmente.
 - O servidor do Pulsa recebe dados quando são usados conta, telemetria, controle remoto, “ouvir juntos”, espelho da biblioteca, aprendizado da DJ ou sincronização na nuvem.
+- **A telemetria é opcional e desligável:** em Configurações → Conta, o interruptor “Enviar diagnóstico ao servidor” corta todo evento de diagnóstico. Os logs de erro continuam locais.
 - IA, transcrição, identificação de músicas, Last.fm e outros recursos externos dependem de ativação e, quando necessário, de uma chave ou token do próprio usuário.
 - O modo servidor local, a integração com TVs e o DLNA podem usar HTTP na rede local. Nesse caso, os dados não são criptografados durante o trânsito. O mesmo vale para a projeção em TVs, que abre um servidor HTTP temporário na rede local.
 - Não há venda de dados, publicidade baseada em rastreamento, acesso a contatos, SMS, agenda, localização ou histórico de chamadas.
@@ -44,7 +45,7 @@ O botão de limpeza remove o cache configurado. Limpar os dados do aplicativo ou
 | Recurso | Dados enviados | Destino e finalidade |
 |---|---|---|
 | Conta | Identificador escolhido, ID de usuário, UUID da conta e UUID do aparelho | `POST /register`; criar e manter a conta e autenticar as demais chamadas |
-| Telemetria | Eventos de diagnóstico, identificadores técnicos, versão e, em alguns eventos, o título da faixa em reprodução | `POST /telem`; diagnosticar falhas e entender o uso básico |
+| Telemetria | Eventos de diagnóstico, identificadores técnicos, versão e, em alguns eventos, o título da faixa em reprodução | `POST /telem`; diagnosticar falhas e entender o uso básico. **Desligável** em Configurações → Conta (`core/Settings.kt:1081-1085` → `telemetry_enabled`, `sync/Telemetry.kt:16-21`) |
 | Estado do player | Reprodução, posição, volume, faixa atual, fila e miniatura da capa | `POST /state`; controle remoto e player web |
 | Biblioteca | ID, título, artista, álbum e duração das faixas | `POST /songs`; espelhar a biblioteca no servidor |
 | Aprendizado da DJ | Reproduções, pulos, tempo ouvido e avaliações por faixa | `POST /djlearn`; sincronizar a personalização da DJ |

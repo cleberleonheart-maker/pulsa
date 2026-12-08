@@ -30,11 +30,12 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.58):
+    <string name="changelog">What is new (5.12.59):
 → PRIVACY
-• The in-app privacy policy now mentions Google Cast and Android Auto.
-• It explains that casting to a TV may use a temporary HTTP server on the local network.
-• The updated policy is also on the public policy page.
+• New "Send diagnostics to the server" switch in Settings → Account.
+• With it off, the app sends no diagnostic events at all.
+• Error logs stay on the device only, even with the switch off.
+• The privacy policy now mentions this option.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -672,6 +673,8 @@
     <string name="sect_account">Account</string>
     <string name="account_id_label">Account ID</string>
     <string name="privacy">Privacy</string>
+    <string name="telemetry_diagnostic">Send diagnostics to the server</string>
+    <string name="telemetry_diagnostic_hint">Helps find bugs. Error logs stay on the device only; turning it off sends no diagnostics.</string>
     <string name="logout_confirm">Do you want to sign out? Pulsa will return to the login screen.</string>
 
     <string name="radio">Radio</string>

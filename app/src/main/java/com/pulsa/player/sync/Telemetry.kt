@@ -13,9 +13,25 @@ object Telemetry {
 
     private const val TAG = "Telemetry"
 
+    /**
+     * Regra pura: o evento só sai se a pessoa deixou o diagnóstico **ligado** e o aparelho
+     * não está bloqueado.
+     *
+     * Separada em função pura porque é uma escolha de privacidade: "sem interruptor, a
+     * coleta é obrigatória" é exatamente o que a ficha de dados tem de declarar, e regra
+     * de privacidade sem teste é intenção.
+     */
+    fun shouldSend(telemetryEnabled: Boolean, banned: Boolean): Boolean =
+        telemetryEnabled && !banned
+
     fun log(context: Context, msg: String) {
+        // Interruptor da pessoa: desligado, nada sai do aparelho. Os logs locais de erro
+        // (CrashLogger) continuam — eles não saem do aparelho. A checagem vem antes de
+        // qualquer trabalho de rede, para o desligado não custar thread nem socket.
+        val enabled = Settings.telemetryEnabled(context)
+        val banned = Blacklist.isBanned(context)
+        if (!shouldSend(enabled, banned)) return
         ThreadPool.postNetwork {
-            if (Blacklist.isBanned(context)) return@postNetwork
             val payload = URLEncoder.encode(msg, "UTF-8")
             val token = Settings.telemetryToken(context)
             val device = Settings.deviceId(context)

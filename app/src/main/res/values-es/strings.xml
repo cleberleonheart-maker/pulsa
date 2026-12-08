@@ -30,11 +30,12 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.58):
+    <string name="changelog">Novedades de esta versión (5.12.59):
 → PRIVACIDAD
-• La política de privacidad de la app ahora menciona Google Cast y Android Auto.
-• Explica que la proyección a una TV puede usar un servidor HTTP temporal en la red local.
-• La versión actualizada también está en la página pública de la política.
+• Nuevo interruptor "Enviar diagnóstico al servidor" en Configuración → Cuenta.
+• Desactivado, la app no envía ningún evento de diagnóstico.
+• Los registros de error siguen solo en el dispositivo, incluso con el interruptor apagado.
+• La política de privacidad ya menciona esta opción.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -674,6 +675,8 @@
     <string name="sect_account">Cuenta</string>
     <string name="account_id_label">ID de la cuenta</string>
     <string name="privacy">Privacidad</string>
+    <string name="telemetry_diagnostic">Enviar diagnóstico al servidor</string>
+    <string name="telemetry_diagnostic_hint">Ayuda a encontrar fallos. Los registros de error siguen solo en el dispositivo; al desactivarlo no se envía ningún diagnóstico.</string>
     <string name="logout_confirm">¿Quieres cerrar sesión? Pulsa volverá a la pantalla de inicio de sesión.</string>
 
     <string name="radio">Radio</string>

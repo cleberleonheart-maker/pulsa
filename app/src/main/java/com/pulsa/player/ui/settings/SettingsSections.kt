@@ -337,6 +337,18 @@ fun SettingsActivity.bindAccount() {
     }
     findViewById<View>(R.id.logout_row).setOnClickListener { confirmLogout() }
 
+    // Telemetria: interruptor da pessoa. Desligado, o app não envia nenhum evento de
+    // diagnóstico ao servidor — os logs locais de erro continuam, porque não saem do
+    // aparelho. O clique na linha alterna o switch, como nas outras linhas com switch.
+    val telemetrySwitch = findViewById<MaterialSwitch>(R.id.telemetry_switch)
+    telemetrySwitch.isChecked = Settings.telemetryEnabled(this)
+    telemetrySwitch.setOnCheckedChangeListener { _, checked ->
+        Settings.setTelemetryEnabled(this@bindAccount, checked)
+    }
+    findViewById<View>(R.id.telemetry_row).setOnClickListener {
+        telemetrySwitch.isChecked = !telemetrySwitch.isChecked
+    }
+
     viewOrNull<TextView>(R.id.account_id_value)?.text = Account.userId(this) ?: "—"
 
     viewOrNull<TextView>(R.id.settings_version)?.apply {
