@@ -185,12 +185,23 @@ Referências:
 
 ## 8. Checklist antes de enviar ao Play Console
 
-- [ ] Conferir a versão publicada e o código `versionCode`.
-- [ ] Confirmar no APK quais permissões e serviços estão realmente ativos.
-- [ ] Atualizar a página pública de privacidade para coincidir com `res/raw/privacidade.html`.
+- [x] Conferir a versão publicada e o código `versionCode` (5.12.57 / 254).
+- [x] Confirmar no APK quais permissões e serviços estão realmente ativos.
+- [x] Atualizar a página pública de privacidade para coincidir com `res/raw/privacidade.html` (publicada em 07/12/2026, texto conferido byte a byte com o do APK).
 - [ ] Garantir que `cleberleonheart@gmail.com` esteja publicado e responda aos pedidos de exclusão.
 - [ ] Testar a exclusão de conta e os dados sincronizados no servidor.
 - [ ] Revisar se a telemetria básica pode ser marcada como opcional ou se precisa de controle explícito.
 - [ ] Manter “criptografia em trânsito: não” enquanto existirem os caminhos HTTP local/LAN.
 - [ ] Conferir a política de cada terceiro relativamente a retenção, exclusão e acesso no Brasil.
 - [ ] Revalidar as respostas após alterações em Gemini, AudD, Last.fm, Podcast Index, sincronização ou DLNA.
+
+## 9. Endereço público da política
+
+A URL para colar no Play Console (Data safety → Política de Privacidade e ficha da loja):
+
+**https://cleberleonheart-maker.github.io/pulsaweb/privacidade.html**
+
+O arquivo é servido pelo repositório `cleberleonheart-maker/pulsaweb` (GitHub Pages) e o
+texto é o mesmo que o app mostra em **Configurações → Conta → Privacidade**. Quando a
+política mudar no app, o mesmo arquivo precisa ser atualizado no site antes de publicar
+uma nova versão.
