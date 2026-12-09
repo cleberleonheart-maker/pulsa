@@ -33,12 +33,12 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.59):
+    <string name="changelog">Novidades desta versão (5.12.60):
 → PRIVACIDADE
-• Novo interruptor "Enviar diagnóstico ao servidor" em Configurações → Conta.
-• Desligado, o app não envia nenhum evento de diagnóstico.
-• Os logs de erro continuam só no aparelho, mesmo com o interruptor desligado.
-• A política de privacidade foi atualizada com essa opção.
+• A política agora diz quanto tempo cada serviço externo guarda o que recebe.
+• Também avisa que apagar os dados no Pulsa não apaga nos terceiros.
+• No Gemini, a cota gratuita pode usar o áudio e o texto enviados para melhorar produtos do Google.
+• Os dados enviados a terceiros só são usados com os recursos que você ativar.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>

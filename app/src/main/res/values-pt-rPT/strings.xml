@@ -9,12 +9,12 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.59):
+    <string name="changelog">Novidades desta versão (5.12.60):
 → PRIVACIDADE
-• Novo interruptor "Enviar diagnóstico ao servidor" em Definições → Conta.
-• Desligado, a app não envia nenhum evento de diagnóstico.
-• Os registos de erro continuam só no aparelho, mesmo com o interruptor desligado.
-• A política de privacidade foi atualizada com esta opção.
+• A política agora diz quanto tempo cada serviço externo guarda o que recebe.
+• Também avisa que apagar os dados no Pulsa não os apaga nesses serviços.
+• No Gemini, o escalão gratuito pode usar o áudio e o texto enviados para melhorar produtos da Google.
+• Os dados só são enviados a esses serviços para as funcionalidades que ativas.
 </string>
 
     <string name="now_playing">A tocar agora</string>

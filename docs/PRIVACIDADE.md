@@ -1,7 +1,7 @@
 # Política de Privacidade do Pulsa
 
-**Status:** vigente a partir de 8 de dezembro de 2026  
-**Versão do aplicativo coberta:** 5.12.59 (versionCode 256)  
+**Status:** vigente a partir de 9 de dezembro de 2026  
+**Versão do aplicativo coberta:** 5.12.60 (versionCode 257)  
 **Contato:** cleberleonheart@gmail.com
 
 Esta é a política de privacidade do Pulsa, aplicativo Android de reprodução e organização de mídia. A mesma versão é empacotada no aplicativo em `app/src/main/res/raw/privacidade.html` e pode ser aberta em **Configurações → Conta → Privacidade**.
@@ -79,6 +79,25 @@ Evidências: `dj/DjRecognizer.kt:23-166`, `dj/DjSuggest.kt:17-83`, `podcast/Podc
 
 O portal web do Pulsa guarda o identificador local e o token no `localStorage` do navegador. Não usa cookies de publicidade nem rastreadores de anúncios.
 
+### 3.3.1 Retenção e exclusão nos terceiros
+
+A retenção e o canal de exclusão de cada serviço foram conferidos um a um em **9 de dezembro de 2026**; a tabela completa, com as URLs das políticas, está em [`docs/TERCEIROS-PRIVACIDADE.md`](TERCEIROS-PRIVACIDADE.md).
+
+| Serviço | Retenção | Exclusão |
+|---|---|---|
+| Google Gemini | **cota gratuita:** prompts/áudio usados para melhorar produtos, com revisão humana. **cota paga:** não são usados; logs por período limitado | conta Google (Takeout) e central do Gemini; logs de segurança não são excluíveis pelo app |
+| AudD | dados da conta até você pedir a exclusão; conteúdo desidentificado pode ser usado para melhorar o serviço | `privacy@audd.io` |
+| LRCLIB | termos de busca **agregados**, sem identidade e sem IP, e podem aparecer em listas públicas | pedidos pelo repositório do projeto |
+| Radio Browser | **não publica política**; access log rotacionado (~10 dias) | nenhum canal |
+| Internet Archive | **não informa prazo** (logs de servidor, cookies, e-mails) | `info@archive.org` |
+| Podcast Index | logs de servidor apagados após **90 dias** | `delete@podcastindex.org` |
+| Last.fm | "prazo razoavelmente necessário"; dados de registro enquanto a conta existir | `dp3@last.fm` |
+| Deezer | **3 anos** (uso, busca, conteúdo), 10 anos (financeiro), +5 anos de arquivo | exclusão de conta nas configurações ou formulário de atendimento |
+| MusicBrainz | IP em logs por **7 dias**; perfil público | exclusão de conta anonimiza os dados restantes |
+| Apple/iTunes | pelo tempo necessário; compras e downloads retidos **≥10 anos** | privacy.apple.com |
+
+**Apagar no Pulsa não apaga nos terceiros:** cada serviço tem prazo e canal próprios.
+
 ## 4. Permissões
 
 | Permissão | Necessidade real |
@@ -131,6 +150,10 @@ Use a limpeza do aplicativo, remova os dados do Pulsa nas configurações do And
 Envie um pedido para `cleberleonheart@gmail.com`, informando o e-mail, telefone ou ID da conta. A exclusão pode exigir verificação para não remover a conta de outra pessoa.
 
 Dados que sejam necessários para cumprir uma obrigação legal, prevenir abuso ou investigar um incidente de segurança podem precisar ser mantidos pelo período estritamente necessário.
+
+### Dados nos terceiros
+
+Apagar no Pulsa não apaga nos serviços externos. Cada um guarda o seu próprio prazo de retenção e tem o seu próprio canal de exclusão — a tabela está na seção 3.3.1 e em [`docs/TERCEIROS-PRIVACIDADE.md`](TERCEIROS-PRIVACIDADE.md).
 
 ## 9. Crianças e uso em família
 

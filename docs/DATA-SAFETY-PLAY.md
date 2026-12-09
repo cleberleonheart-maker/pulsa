@@ -12,8 +12,8 @@
 
 **Aplicativo:** Pulsa  
 **Pacote:** `com.pulsa.player`  
-**Versão analisada:** 5.12.59 (versionCode 256)  
-**Data da análise:** 8 de dezembro de 2026  
+**Versão analisada:** 5.12.60 (versionCode 257)  
+**Data da análise:** 9 de dezembro de 2026  
 **Contato de privacidade:** cleberleonheart@gmail.com
 
 Esta ficha reúne as respostas tecnicamente defensáveis para o formulário **Data safety** do Google Play. Ela deve ser conferida novamente contra o APK publicado antes de cada atualização relevante do aplicativo.
@@ -24,7 +24,7 @@ Esta ficha reúne as respostas tecnicamente defensáveis para o formulário **Da
 |---|---|---|
 | O app coleta ou compartilha dados dos tipos obrigatórios? | **Sim** | Há dados de identificação, atividade no app, dados de áudio e identificadores do dispositivo tratados quando conta, sincronização, controle remoto, IA ou reconhecimento são usados. |
 | A coleta é obrigatória? | **Não, em parte** | A **telemetria é desligável** (Configurações → Conta → “Enviar diagnóstico ao servidor”: desligado, nenhum evento sai do aparelho). Synchronização, controle remoto, IA, transcrição, AudD, Last.fm e outros recursos dependem de uso ou configuração. A declaração final precisa distinguir “opcional” por recurso no formulário do Google. |
-| Os dados são compartilhados com terceiros? | **Sim, de forma opcional** | Google (Cast, Android Auto, Gemini, Play Services), AudD, Last.fm, Apple/iTunes, Deezer, Internet Archive, Radio Browser, MusicBrainz, LRCLIB, Podcast Index e PeerTube recebem dados conforme o recurso ativado. |
+| Os dados são compartilhados com terceiros? | **Sim, de forma opcional** | Google (Cast, Android Auto, Gemini, Play Services), AudD, Last.fm, Apple/iTunes, Deezer, Internet Archive, Radio Browser, MusicBrainz, LRCLIB, Podcast Index e PeerTube recebem dados conforme o recurso ativado. Retenção e canal de exclusão de cada um conferidos em `docs/TERCEIROS-PRIVACIDADE.md` |
 | Os dados são vendidos? | **Não** | Não há venda de dados nem publicidade baseada em rastreamento. |
 | Dados são usados para publicidade ou marketing? | **Não** | O aplicativo não exibe anúncios nem cria perfis publicitários. |
 | Todos os dados são criptografados em trânsito? | **Não** | O servidor público e as APIs externas usam HTTPS, mas o modo LAN/local, TVs e DLNA podem usar HTTP na rede local. |
@@ -207,7 +207,7 @@ Referências:
 - [ ] Testar a exclusão de conta e os dados sincronizados no servidor.
 - [x] Rever se a telemetria básica pode ser marcada como opcional — **sim, desde 5.12.59 (256)**: há interruptor “Enviar diagnóstico ao servidor” em Configurações → Conta; desligado, nenhum evento de diagnóstico é enviado ao servidor (os logs locais continuam no aparelho).
 - [x] Manter “criptografia em trânsito: não” enquanto existirem os caminhos HTTP local/LAN (inclusive o servidor temporário do Cast).
-- [ ] Conferir a política de cada terceiro relativamente a retenção, exclusão e acesso no Brasil.
+- [x] Conferir a política de cada terceiro relativamente a retenção, exclusão e acesso no Brasil — **auditoria feita em 09/12/2026** (tabela completa em `docs/TERCEIROS-PRIVACIDADE.md`): risco **alto** para AudD, Gemini na cota gratuita e LRCLIB; **médio** para Radio Browser, Internet Archive e Podcast Index; **baixo** para os demais. A política do app passou a declarar a retenção de cada serviço e a avisar que apagar no Pulsa não apaga nos terceiros.
 - [ ] Revalidar as respostas após alterações em Gemini, AudD, Last.fm, Podcast Index, sincronização, Cast ou DLNA.
 
 ## 9. Endereço público da política

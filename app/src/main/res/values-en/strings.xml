@@ -30,12 +30,12 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.59):
+    <string name="changelog">What is new (5.12.60):
 → PRIVACY
-• New "Send diagnostics to the server" switch in Settings → Account.
-• With it off, the app sends no diagnostic events at all.
-• Error logs stay on the device only, even with the switch off.
-• The privacy policy now mentions this option.
+• The policy now states how long each outside service keeps what it receives.
+• It also warns that deleting your data in Pulsa does not delete it at those services.
+• On Gemini, the free tier may use the audio and text you send to improve Google products.
+• Data is sent to those services only for the features you turn on.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
