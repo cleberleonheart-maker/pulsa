@@ -203,7 +203,7 @@ Referências:
 - [x] Atualizar a página pública de privacidade para coincidir com `res/raw/privacidade.html` (publicada em 08/12/2026, texto conferido byte a byte com o do APK).
 - [x] Declarar Google Cast e Android Auto na política e na ficha (o `play-services-cast-framework` e o descritor do Android Auto estão no APK).
 - [x] Tornar a telemetria opcional e desligável (5.12.59).
-- [ ] Garantir que `cleberleonheart@gmail.com` esteja publicado e responda aos pedidos de exclusão.
+- [x] Garantir que `cleberleonheart@gmail.com` esteja publicado e responda aos pedidos de exclusão (confirmado pelo desenvolvedor em 08/12/2026). O endereço está no app (**Configurações → Conta → Privacidade**), na página pública de política, nas notas de release do GitHub e no menu Perfil da PWA.
 - [ ] Testar a exclusão de conta e os dados sincronizados no servidor.
 - [x] Rever se a telemetria básica pode ser marcada como opcional — **sim, desde 5.12.59 (256)**: há interruptor “Enviar diagnóstico ao servidor” em Configurações → Conta; desligado, nenhum evento de diagnóstico é enviado ao servidor (os logs locais continuam no aparelho).
 - [x] Manter “criptografia em trânsito: não” enquanto existirem os caminhos HTTP local/LAN (inclusive o servidor temporário do Cast).
