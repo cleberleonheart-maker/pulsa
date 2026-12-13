@@ -42,11 +42,36 @@ TIMEOUT = 15
 
 # Rotas que o app usa no dia a dia. Se qualquer uma delas deixar de responder, o app
 # perde funcionalidade para todo mundo — e o app não avisa ninguém quando isso acontece.
-ROTAS_OBRIGATORIAS = ("/version", "/state")
+#
+# **O metodo importa.** `/version` é GET, mas `/state` é **POST**: é assim que o app
+# manda o estado (`sync/RemoteSync.kt`, `pushState` -> `postJson`). Checar `/state` com
+# GET dava 404 (a rota não existe nesse metodo) e o CI ficava vermelho por um defeito
+# do próprio script. O corpo abaixo é o mínimo que o app envia, e o `X-Pulsa-Device`
+# é obrigatório nas rotas de estado.
+ROTAS_OBRIGATORIAS = (
+    ("/version", "GET"),
+    ("/state", "POST"),
+)
 
 # Rota com defeito conhecido: o servidor usa um segredo diferente do token do app.
-# Fica de fora do "falha" de propósito (ver a nota no topo do arquivo).
+# Fica de fora do "falha" de propósito (ver a nota no topo do arquivo). O app a usa
+# com POST (`sync/RemoteSync.kt`, push/pull da nuvem), então o script faz o mesmo.
 ROTA_COM_DEFEITO = "/cloud"
+
+DEVICE_CI = "pulsa-ci-check"
+
+# Corpo mínimo do `/state`: os campos que o app sempre manda, sem tocar em faixa/fila.
+STATE_BODY = json.dumps(
+    {
+        "playing": False,
+        "positionMs": 0,
+        "volume": 0,
+        "app": "pulsa-ci-check",
+        "ts": 0,
+        "current": None,
+        "queue": [],
+    }
+).encode("utf-8")
 
 
 def le_do_codigo(nome: str, padrao: str) -> str:
@@ -57,9 +82,16 @@ def le_do_codigo(nome: str, padrao: str) -> str:
     return m.group(1) if m else padrao
 
 
-def chama(url: str, token: str):
-    """Devolve (status, corpo). Status 0 significa que nem chegou ao servidor."""
-    req = urllib.request.Request(url, headers={"X-Pulsa-Token": token})
+def chama(url: str, token: str, metodo: str = "GET", corpo: bytes | None = None):
+    """Devolve (status, corpo). Status 0 significa que nem chegou ao servidor.
+
+    `metodo`/`corpo` existem para bater com o app: `/state` é POST com JSON e
+    `X-Pulsa-Device`, não um GET. Testar o metodo errado mede outra coisa.
+    """
+    headers = {"X-Pulsa-Token": token, "X-Pulsa-Device": DEVICE_CI}
+    if corpo is not None:
+        headers["Content-Type"] = "application/json; charset=utf-8"
+    req = urllib.request.Request(url, data=corpo, headers=headers, method=metodo)
     ctx = ssl.create_default_context()
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT, context=ctx) as resp:
@@ -83,8 +115,9 @@ def main() -> int:
     print(f"Servidor: {base}")
     falhas = []
 
-    for rota in ROTAS_OBRIGATORIAS:
-        status, corpo = chama(base + rota, token)
+    for rota, metodo in ROTAS_OBRIGATORIAS:
+        corpo_envio = STATE_BODY if metodo == "POST" else None
+        status, corpo = chama(base + rota, token, metodo, corpo_envio)
         if status == 200:
             print(f"  ok      {rota} -> {status}")
         elif status == 401 or status == 403:
@@ -97,7 +130,7 @@ def main() -> int:
             falhas.append(f"{rota} respondeu {status}")
             print(f"  FALHA   {rota} -> {status}")
 
-    status, corpo = chama(base + ROTA_COM_DEFEITO, token)
+    status, corpo = chama(base + ROTA_COM_DEFEITO, token, "POST", STATE_BODY)
     if status == 200:
         print(f"  ok      {ROTA_COM_DEFEITO} -> {status} (o defeito conhecido foi corrigido)")
     else:
