@@ -22,8 +22,10 @@ O que este script prova (e o que não):
   vermelho por um defeito já conhecido e documentado, e quem olhasse o sinal
   ignoraria o resto.
 
-O endereço e o token são lidos do próprio código (`core/Settings.kt`), não escritos
-aqui: se o app mudar o default, o script acompanha.
+O endereço é lido do próprio código (`core/Settings.kt`), não escrito aqui: se o app
+mudar o default, o script acompanha. O token vem de `PULSA_SERVER_TOKEN` (secret do
+GitHub no CI) quando existir, senão cai no default do código. Isso permite testar o
+token real do servidor sem versioná-lo no repositório público.
 
 Uso: python3 tools/check_public_server.py
 """
@@ -82,6 +84,18 @@ def le_do_codigo(nome: str, padrao: str) -> str:
     return m.group(1) if m else padrao
 
 
+def token_do_servidor() -> str:
+    """O token de verdade do servidor: o secret do CI manda; senão, o default do app.
+
+    O token real nunca fica no repositório: no GitHub ele vem de
+    `secrets.PULSA_SERVER_TOKEN`. Rodando local, sem a variável, o script usa o
+    default embutido — que é o mesmo token que um app novo mandaria.
+    """
+    return os.environ.get("PULSA_SERVER_TOKEN", "").strip() or le_do_codigo(
+        "DEFAULT_TELEMETRY_TOKEN", ""
+    )
+
+
 def chama(url: str, token: str, metodo: str = "GET", corpo: bytes | None = None):
     """Devolve (status, corpo). Status 0 significa que nem chegou ao servidor.
 
@@ -104,7 +118,7 @@ def chama(url: str, token: str, metodo: str = "GET", corpo: bytes | None = None)
 
 def main() -> int:
     base = le_do_codigo("DEFAULT_SERVER_URL", "").rstrip("/")
-    token = le_do_codigo("DEFAULT_TELEMETRY_TOKEN", "")
+    token = token_do_servidor()
     if not base or not token:
         print("::error::Nao deu para ler o endereco/token padrao em core/Settings.kt")
         return 1

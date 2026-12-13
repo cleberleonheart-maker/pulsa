@@ -66,6 +66,8 @@ jobs:
           git diff --exit-code -- app/schemas
           python3 tools/check_room_migration.py
       - name: Servidor publico (acordo app x servidor)
+        env:
+          PULSA_SERVER_TOKEN: ${{ secrets.PULSA_SERVER_TOKEN }}
         run: python3 tools/check_public_server.py
       - name: Lint do Android
         run: ./gradlew :app:lintDebug --console=plain
