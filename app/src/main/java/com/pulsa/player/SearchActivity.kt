@@ -27,7 +27,7 @@ import com.pulsa.player.ui.adapter.SearchAdapter
 import com.pulsa.player.ui.adapter.SearchResult
 import com.pulsa.player.ui.AnimatedBackground
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.util.TvFocus
 
 /**
@@ -35,7 +35,7 @@ import com.pulsa.player.util.TvFocus
  *
  * Antes casava só música (título, artista, álbum), álbum e artista. Agora casa também vídeo e
  * episódio de podcast, com uma tira de chips que restringe por tipo. O desenho é o mesmo em
- * todos os tipos: carrega as bibliotecas uma vez no `ThreadPool`, filtra em memória a cada tecla
+ * todos os tipos: carrega as bibliotecas uma vez no `Pool`, filtra em memória a cada tecla
  * e agrupa por seção.
  *
  * A Activity também assume o slot de [Playback.Listener] enquanto está na frente, porque a
@@ -101,7 +101,7 @@ class SearchActivity : AppCompatActivity(), Playback.Listener {
             }
         })
 
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(applicationContext)
             val albums = Library.albums(applicationContext)
             val artists = Library.artists(applicationContext)
@@ -113,7 +113,7 @@ class SearchActivity : AppCompatActivity(), Playback.Listener {
             val episodes = db.allEpisodes()
                 .map { SearchResult.EpisodeResult(it, titles[it.podcastId].orEmpty()) }
             val played = DjLearn.lastPlayedMap(applicationContext)
-            ThreadPool.onUi {
+            Pool.onUi {
                 songsCache = songs
                 albumsCache = albums
                 artistsCache = artists
@@ -169,9 +169,9 @@ class SearchActivity : AppCompatActivity(), Playback.Listener {
     }
 
     private fun playFrom(loader: () -> List<Song>) {
-        ThreadPool.post {
+        Pool.post {
             val songs = loader()
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (songs.isNotEmpty()) Playback.start(songs, 0)
             }
         }

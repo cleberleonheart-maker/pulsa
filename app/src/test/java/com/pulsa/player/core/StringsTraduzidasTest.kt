@@ -44,6 +44,32 @@ class StringsTraduzidasTest {
     }
 
     @Test
+    fun oTokenDasRotasProtegidasExisteEmTodasAsTraducoes() {
+        // O token das rotas protegidas (/session e /cmd) e a mensagem de recusa são o que
+        // transforma "falhou em silêncio" em "o servidor recusou o token, cole-o aqui".
+        val chaves = listOf(
+            "server_protected_token_hint",
+            "server_protected_token_subtitle",
+            "mirror_token_rejected"
+        )
+        for (locale in tradicoes) {
+            val xml = leStrings(locale)
+            for (chave in chaves) {
+                assertTrue("faltou a string $chave em $locale", xml.contains("name=\"$chave\""))
+            }
+        }
+    }
+
+    @Test
+    fun aRecusaDoTokenDizOndeResolver() {
+        val xml = leStrings("values")
+        val linha = xml.lines().firstOrNull { it.contains("name=\"mirror_token_rejected\"") }
+        assertTrue("a string mirror_token_rejected não encontrada", linha != null)
+        assertTrue("a mensagem precisa apontar as Configurações: $linha", linha!!.contains("Configurações"))
+        assertTrue("a mensagem precisa citar o token: $linha", linha.contains("token"))
+    }
+
+    @Test
     fun nenhumaTraducaoFicaOrfa() {
         // Os locales são *overlay*: só trazem as chaves que diferem do pt-BR. A regra é
         // unilateral — toda chave traduzida precisa existir na base, senão a tradução é

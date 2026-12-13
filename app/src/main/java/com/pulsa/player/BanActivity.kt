@@ -14,7 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.sync.AdminApi
 import com.pulsa.player.sync.AdminDevice
 import com.pulsa.player.ui.AnimatedBackground
@@ -89,9 +89,9 @@ class BanActivity : AppCompatActivity() {
         tokenInput.isEnabled = false
         loginBtn.isEnabled = false
         statusText.text = getString(R.string.ban_login_progress)
-        ThreadPool.post {
+        Pool.post {
             val ok = AdminApi.login(this, value)
-            ThreadPool.onUi {
+            Pool.onUi {
                 tokenInput.isEnabled = true
                 loginBtn.isEnabled = true
                 if (isFinishing || isDestroyed) return@onUi
@@ -110,9 +110,9 @@ class BanActivity : AppCompatActivity() {
     private fun loadDevices() {
         if (token.isBlank()) return
         statusText.setText(R.string.ban_loading)
-        ThreadPool.post {
+        Pool.post {
             val list = AdminApi.devices(applicationContext, token)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
                 render(list)
             }
@@ -215,9 +215,9 @@ class BanActivity : AppCompatActivity() {
             .setPositiveButton(
                 getString(if (d.banned) R.string.ban_unban else R.string.ban_ban)
             ) { _, _ ->
-                ThreadPool.post {
+                Pool.post {
                     val ok = AdminApi.setBan(applicationContext, token, d.id, !d.banned)
-                    ThreadPool.onUi {
+                    Pool.onUi {
                         if (isFinishing || isDestroyed) return@onUi
                         Toast.makeText(
                             this,

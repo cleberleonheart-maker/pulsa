@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * F2 — baixa os vídeos do PeerTube e os arquivos pedidos por URL para usar sem internet.
  *
- * **Serviço em foreground com fila própria, e não o `ThreadPool.postNetwork`**, por dois
+ * **Serviço em foreground com fila própria, e não o `Pool.postNetwork`**, por dois
  * motivos. O primeiro é o mesmo que separou o pool de rede do local: download é transferência
  * longa, e ocupar as threads de rede faria o rádio e a letra da faixa sumirem — que foi
  * exatamente o bug do pool saturado. O segundo é o ciclo de vida: um `post` é uma tarefa

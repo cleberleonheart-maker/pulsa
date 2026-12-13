@@ -17,7 +17,7 @@ import com.pulsa.player.model.Artist
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.dj.DjFacts
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 class ArtistTimelineFragment : Fragment() {
 
@@ -79,9 +79,9 @@ class ArtistTimelineFragment : Fragment() {
         }
 
         val app = context?.applicationContext ?: return
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.songsByArtist(app, name)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 renderTimeline(songs)
             }

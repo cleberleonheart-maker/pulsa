@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.playback.QueueKey
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
@@ -112,9 +112,9 @@ class KaraokeActivity : AppCompatActivity(), Playback.Listener {
         lines = emptyList()
         lastIndex = -1
         adapter.submit(emptyList())
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val result = Lyrics.resolve(song, app)
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading = false
                 if (!QueueKey.sameType(Playback.currentKey, key)) {
                     loadingFor = -1L

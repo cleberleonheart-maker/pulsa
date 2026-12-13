@@ -1,5 +1,5 @@
 package com.pulsa.player.dj
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
@@ -124,7 +124,7 @@ class DjVoice(context: Context, languageTag: String? = null) {
 
     fun speak(text: String, languageTag: String? = null, onDone: (() -> Unit)? = null) {
         if (!ready || text.isBlank()) {
-            ThreadPool.onUi { onDone?.invoke() }
+            Pool.onUi { onDone?.invoke() }
             return
         }
         val locale: Locale = if (!languageTag.isNullOrBlank()) {
@@ -135,7 +135,7 @@ class DjVoice(context: Context, languageTag: String? = null) {
         val previous = pending
         if (previous != null) {
             pending = null
-            ThreadPool.onUi { previous() }
+            Pool.onUi { previous() }
         }
         isSpeaking = true
         val utteranceId = "dj_virgin_${System.nanoTime()}"
@@ -159,7 +159,7 @@ class DjVoice(context: Context, languageTag: String? = null) {
                 fired = true
                 isSpeaking = false
                 if (pending === cb) pending = null
-                if (cb != null) ThreadPool.onUi { cb() }
+                if (cb != null) Pool.onUi { cb() }
             }
             tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) {}
@@ -186,7 +186,7 @@ class DjVoice(context: Context, languageTag: String? = null) {
         runCatching { tts?.stop() }
         val cb = pending
         pending = null
-        if (cb != null) ThreadPool.onUi { cb() }
+        if (cb != null) Pool.onUi { cb() }
     }
 
     fun shutdown() {
@@ -195,7 +195,7 @@ class DjVoice(context: Context, languageTag: String? = null) {
         runCatching { tts?.shutdown() }
         val cb = pending
         pending = null
-        if (cb != null) ThreadPool.onUi { cb() }
+        if (cb != null) Pool.onUi { cb() }
         tts = null
         ready = false
     }

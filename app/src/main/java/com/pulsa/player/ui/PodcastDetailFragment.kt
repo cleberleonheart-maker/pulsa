@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.R
 import com.pulsa.player.core.Helper
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.media.OfflineSpace
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.podcast.Episode
@@ -84,10 +84,10 @@ class PodcastDetailFragment : Fragment() {
         if (view == null || loading || podcastId <= 0L) return
         val app = context?.applicationContext ?: return
         loading = true
-        ThreadPool.post {
+        Pool.post {
             val list = runCatching { PodcastDb.get(app).episodes(podcastId) }
                 .getOrDefault(emptyList())
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading = false
                 if (isAdded) bind(list)
             }
@@ -205,11 +205,11 @@ class PodcastDetailFragment : Fragment() {
         val app = ctx.applicationContext
         // O teto e o espaço livre são lidos fora da main: o tamanho dos episódios baixados
         // vem do Room + MediaStore, e uma varredura dessas na main travava a lista.
-        ThreadPool.post {
+        Pool.post {
             val limit = OfflineSpace.limitBytes(app)
             val used = OfflineSpace.usedBytes(app, fresh = true)
             val free = OfflineSpace.freeBytes(app)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 when {
                     limit > 0L && used >= limit -> MaterialAlertDialogBuilder(ctx)
@@ -246,7 +246,7 @@ class PodcastDetailFragment : Fragment() {
             val message = when {
                 !ok || path.isBlank() -> failureMessage(ep)
                 else -> {
-                    ThreadPool.post {
+                    Pool.post {
                         PodcastDb.get(app).setFilePath(ep.id, path)
                         OfflineSpace.invalidate()
                     }
@@ -270,11 +270,11 @@ class PodcastDetailFragment : Fragment() {
      */
     private fun deleteDownload(ep: Episode) {
         val app = context?.applicationContext ?: return
-        ThreadPool.post {
+        Pool.post {
             PodcastFiles.delete(app, ep.filePath)
             PodcastDb.get(app).setFilePath(ep.id, "")
             OfflineSpace.invalidate()
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isAdded) load()
                 Toast.makeText(app, R.string.download_deleted, Toast.LENGTH_SHORT).show()
             }
@@ -313,9 +313,9 @@ class PodcastDetailFragment : Fragment() {
 
     private fun togglePlayed(ep: Episode) {
         val app = context?.applicationContext ?: return
-        ThreadPool.post {
+        Pool.post {
             PodcastDb.get(app).setPlayed(ep.id, !ep.played)
-            ThreadPool.onUi { if (isAdded) load() }
+            Pool.onUi { if (isAdded) load() }
         }
     }
 

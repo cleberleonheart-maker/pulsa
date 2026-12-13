@@ -4,7 +4,7 @@ import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Permissions
 import com.pulsa.player.dj.DjLearn
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -125,7 +125,7 @@ object RemoteSync {
                 // favoritar, que por acaso roda no mesmo pool. Coleta-se o estado aqui, na
                 // main, e so entao o trabalho de rede vai para o pool.
                 val snapshot = runCatching { capturePlayerState() }.getOrNull()
-                ThreadPool.postNetwork {
+                Pool.postNetwork {
                     try {
                         val ctx = appContext ?: return@postNetwork
                         Blacklist.refreshIfStale(ctx)
@@ -556,7 +556,7 @@ object RemoteSync {
                 conn.connectTimeout = 800
                 conn.readTimeout = 1500
                 conn.setRequestProperty("X-Pulsa-Device", device)
-                conn.setRequestProperty("X-Pulsa-Token", Settings.telemetryToken(ctx))
+                conn.setRequestProperty("X-Pulsa-Token", Settings.protectedToken(ctx))
                 Net.user(ctx, conn)
                 val code = conn.responseCode
                 val text = if (code == 200) conn.inputStream.bufferedReader().use { it.readText() } else ""

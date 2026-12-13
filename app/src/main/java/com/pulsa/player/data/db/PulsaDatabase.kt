@@ -21,7 +21,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         VideoBookmarkEntity::class
     ],
     version = 13,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class PulsaDatabase : RoomDatabase() {
 

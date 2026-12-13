@@ -62,7 +62,7 @@ import com.pulsa.player.core.Blacklist
 import com.pulsa.player.core.Settings
 import com.pulsa.player.sync.AccountRegister
 import com.pulsa.player.sync.Telemetry
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.util.GestureSwipeListener
 import com.pulsa.player.util.TvFocus
 import com.pulsa.player.util.UiMode
@@ -456,9 +456,9 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
         UpdateChecker.check(this)
         Changelog.checkUpdated(this)
         Changelog.check(this)
-        ThreadPool.post {
+        Pool.post {
             Blacklist.refresh(this)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isFinishing && !isDestroyed &&
                     Blacklist.isBanned(this) && !Blacklist.warnedOnce(this)
                 ) {
@@ -475,7 +475,7 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
 
     private fun seedAutoPlaylists() {
         val ctx = applicationContext
-        ThreadPool.post {
+        Pool.post {
             try {
                 val db = PlaylistDb.get(ctx)
                 db.ensureSpecialPlaylists(ctx)
@@ -822,9 +822,9 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
         miniRepeat.tint(color)
         val songId = song.id
         val key = QueueKey.encode(song)
-        ThreadPool.post {
+        Pool.post {
             val fav = PlaylistDb.get(applicationContext).isFavorite(songId)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!mainViewsReady) return@onUi
                 if (!QueueKey.sameType(Playback.currentKey, key)) return@onUi
                 miniLike.setImageResource(if (fav) R.drawable.ic_favorite else R.drawable.ic_heart)
@@ -840,11 +840,11 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
     private fun toggleMiniLike() {
         val song = Playback.currentSong ?: return
         val songId = song.id
-        ThreadPool.post {
+        Pool.post {
             val db = PlaylistDb.get(applicationContext)
             val fav = db.isFavorite(songId)
             db.setFavorite(song, !fav)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (mainViewsReady) syncMiniPlayer()
             }
         }

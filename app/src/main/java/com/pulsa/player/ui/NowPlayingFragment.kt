@@ -30,7 +30,7 @@ import com.pulsa.player.sync.Lyrics
 import com.pulsa.player.dj.AvatarFavorites
 import com.pulsa.player.core.Settings
 import com.pulsa.player.audio.SleepTimer
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.podcast.Chapters
 import com.pulsa.player.podcast.PodcastDb
 import com.pulsa.player.util.GestureRules
@@ -289,11 +289,11 @@ class NowPlayingFragment : Fragment() {
         val song = Playback.currentSong ?: return
         val epId = song.podcastId ?: return
         val app = requireContext().applicationContext
-        ThreadPool.post {
+        Pool.post {
             val desc = runCatching { PodcastDb.get(app).episode(epId)?.description }
                 .getOrNull().orEmpty()
             val chapters = Chapters.parse(desc)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 ChapterSheetFragment.show(
                     parentFragmentManager,
@@ -410,9 +410,9 @@ class NowPlayingFragment : Fragment() {
             return
         }
         lyricsLoading = true
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val result = Lyrics.resolve(song, app)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded || !QueueKey.sameType(Playback.currentKey, key)) {
                     lyricsLoading = false
                     lyricsForSong = -1L
@@ -481,9 +481,9 @@ class NowPlayingFragment : Fragment() {
         val songId = song.id
         val key = QueueKey.encode(song)
         val app = context?.applicationContext ?: return
-        ThreadPool.post {
+        Pool.post {
             val fav = PlaylistDb.get(app).isFavorite(songId)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 if (!QueueKey.sameType(Playback.currentKey, key)) return@onUi
                 likeView?.setImageResource(if (fav) R.drawable.ic_favorite else R.drawable.ic_heart)
@@ -496,7 +496,7 @@ class NowPlayingFragment : Fragment() {
         val song = Playback.currentSong ?: return
         val songId = song.id
         val app = context?.applicationContext ?: return
-        ThreadPool.post {
+        Pool.post {
             // runCatching: o pool e o mesmo do RemoteSync, e um crash la derrubava esta
             // thread junto -- o coracao parecia "nao fazer nada" sem nenhum erro na tela.
             runCatching {
@@ -505,7 +505,7 @@ class NowPlayingFragment : Fragment() {
                 db.setFavorite(song, !fav)
             }.onFailure { e ->
                 CrashLogger.writeLog(app, "FAVORITAR falhou id=$songId -> $e")
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (isAdded) {
                         Toast.makeText(
                             requireContext(),
@@ -515,7 +515,7 @@ class NowPlayingFragment : Fragment() {
                     }
                 }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isAdded) updateLikeIconFor(song)
             }
         }
@@ -803,7 +803,7 @@ class NowPlayingFragment : Fragment() {
         }
         val app = context?.applicationContext ?: return
         Toast.makeText(requireContext(), getString(R.string.lyrics_searching), Toast.LENGTH_SHORT).show()
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val inicio = SystemClock.elapsedRealtime()
             val result = Lyrics.resolve(song, app)
             // Sem isto, "não achou" e "demorou e desistiu" eram indistinguíveis: a tela
@@ -815,7 +815,7 @@ class NowPlayingFragment : Fragment() {
                     "linhas=${result?.lines?.size ?: 0} em ${SystemClock.elapsedRealtime() - inicio}ms " +
                     "path=${song.path}"
             )
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 if (result == null || result.lines.isEmpty()) {
                     Toast.makeText(requireContext(), getString(R.string.lyrics_none), Toast.LENGTH_SHORT).show()

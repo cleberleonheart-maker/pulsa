@@ -13,7 +13,7 @@ import com.pulsa.player.data.Library
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.dj.DjLearn
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 class TrendsFragment : Fragment() {
 
@@ -34,13 +34,13 @@ class TrendsFragment : Fragment() {
         )
         heatmap?.setAccent(accent, ContextCompat.getColor(requireContext(), R.color.neon_border_soft))
         val app = context?.applicationContext ?: return
-        ThreadPool.post {
+        Pool.post {
             val data = DjLearn.heatmap(app)
             val songs = Library.allSongs(app)
             val byId = HashMap<Long, Song>().apply { songs.forEach { put(it.id, it) } }
             val top = DjLearn.topSongs(app, 7, 10)
             val ranked = top.mapNotNull { (id, n) -> byId[id]?.let { it to n } }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 heatmap?.setData(data)
                 if (data.all { it == 0 }) {

@@ -2,7 +2,7 @@ package com.pulsa.player.sync
 import com.pulsa.player.core.Blacklist
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.Context
 import android.os.Handler
@@ -87,7 +87,7 @@ object MirrorSync {
                 return
             }
             busy = true
-            ThreadPool.postNetwork {
+            Pool.postNetwork {
                 try {
                     runCatching { step() }
                 } finally {
@@ -149,7 +149,7 @@ object MirrorSync {
             return
         }
         val body = RemoteProtocol.cmdJson("play_song", name)
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val ok = postCmd(ctx, target, body)
             if (ok) Telemetry.log(ctx, "MIRROR pedido '$name' -> $target")
             onResult?.let { handler.post { it(ok) } }
@@ -167,11 +167,12 @@ object MirrorSync {
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 conn.setRequestProperty("X-Pulsa-Device", target)
-                conn.setRequestProperty("X-Pulsa-Token", Settings.telemetryToken(ctx))
+                conn.setRequestProperty("X-Pulsa-Token", Settings.protectedToken(ctx))
                 Net.user(ctx, conn)
                 conn.setFixedLengthStreamingMode(payload.size)
                 conn.outputStream.use { it.write(payload) }
-                conn.responseCode
+                val http = conn.responseCode
+                if (http == 401 || http == 403) Net.registraTokenRecusado(ctx, "/cmd")
                 Net.close(conn)
                 return true
             } catch (t: Throwable) {
@@ -343,12 +344,13 @@ object MirrorSync {
                 conn.connectTimeout = 800
                 conn.readTimeout = 1500
                 conn.setRequestProperty("X-Pulsa-Device", device)
-                conn.setRequestProperty("X-Pulsa-Token", Settings.telemetryToken(ctx))
+                conn.setRequestProperty("X-Pulsa-Token", Settings.protectedToken(ctx))
                 Net.user(ctx, conn)
                 val codeHttp = conn.responseCode
                 val text = if (codeHttp == 200) {
                     conn.inputStream.bufferedReader().use { it.readText() }
                 } else ""
+                if (codeHttp == 401 || codeHttp == 403) Net.registraTokenRecusado(ctx, "/session")
                 Net.close(conn)
                 if (codeHttp != 200 || text.isBlank()) continue
                 return JSONObject(text)

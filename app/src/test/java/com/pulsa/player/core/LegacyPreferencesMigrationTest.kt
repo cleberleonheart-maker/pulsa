@@ -411,4 +411,16 @@ class LegacyPreferencesMigrationTest {
 
         assertTrue(write.overwriteKeys.isEmpty())
     }
+
+    @Test
+    fun migracaoV3EstaPlanejadaExplicitamente() {
+        assertEquals(listOf(1, 2, 3), Migrations.plannedVersions())
+    }
+
+    @Test
+    fun reparoLegadoSoRodaQuandoJaEstaNaVersaoAtual() {
+        assertTrue(MigrationPlan.shouldRepairLegacy(current = 3, legacyMigrationAttempted = false))
+        assertFalse(MigrationPlan.shouldRepairLegacy(current = 3, legacyMigrationAttempted = true))
+        assertFalse(MigrationPlan.shouldRepairLegacy(current = 2, legacyMigrationAttempted = false))
+    }
 }

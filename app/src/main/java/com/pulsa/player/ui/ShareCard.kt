@@ -18,7 +18,7 @@ import androidx.core.content.FileProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.R
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import java.io.File
 
 /**
@@ -34,7 +34,7 @@ import java.io.File
  * um frame; episódio = a arte do feed. Sem capa o cartão sai com um quadro vazio e um símbolo
  * musical — nunca sem título, que é a informação que importa.
  *
- * **Por que a montagem roda no [ThreadPool].** A capa de episódio vem por rede e a de música
+ * **Por que a montagem roda no [Pool].** A capa de episódio vem por rede e a de música
  * pode vir do MediaStore; as duas seriam `NetworkOnMainThreadException`/engasgo na main.
  * [breakLines] é pura e testada à parte; o desenho em si só o aparelho confere.
  */
@@ -128,11 +128,11 @@ object ShareCard {
      */
     fun share(context: Context, title: String, subtitle: String, art: () -> Bitmap?) {
         val app = context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val avatar = avatarBitmap(app)
             val bitmap = runCatching { render(title, subtitle, art(), avatar) }.getOrNull()
             val file = bitmap?.let { runCatching { writePng(app, it) }.getOrNull() }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (bitmap == null || file == null) {
                     toast(app, R.string.share_failed)
                     return@onUi

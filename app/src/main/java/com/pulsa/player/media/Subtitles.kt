@@ -87,7 +87,7 @@ object Subtitles {
      * usar o `DataSource` de streaming — que é o mesmo do vídeo, então funciona, mas
      * qualquer retry reabre a rede. Com o arquivo local, o player lê do disco.
      *
-     * Chamada em `ThreadPool` (toca a rede).
+     * Chamada em `Pool` (toca a rede).
      */
     fun attachFromUrl(context: Context, base: MediaItem, url: String, language: String = "pt"): MediaItem? {
         val ext = extOf(url) ?: return null

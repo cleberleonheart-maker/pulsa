@@ -13,7 +13,7 @@ import com.pulsa.player.SettingsActivity
 import com.pulsa.player.core.Helper
 import com.pulsa.player.core.KidsMode
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.media.DownloadService
 import com.pulsa.player.media.OfflineSpace
 import com.pulsa.player.media.OfficialMediaResolver
@@ -58,7 +58,7 @@ private fun SettingsActivity.enqueueDownload(targetUrl: String, name: String) {
     val finalName = name.ifEmpty { UrlDownloader.guessName(targetUrl) }
     val app = applicationContext
     // O teto e o espaço livre vêm do Room + MediaStore (podcast), então a leitura sai da main.
-    ThreadPool.post {
+    Pool.post {
         val limit = OfflineSpace.limitBytes(app)
         val used = OfflineSpace.usedBytes(app, fresh = true)
         val free = OfflineSpace.freeBytes(app)

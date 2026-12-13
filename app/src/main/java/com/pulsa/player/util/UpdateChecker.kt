@@ -3,7 +3,7 @@ import com.pulsa.player.core.Blacklist
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Settings
 import com.pulsa.player.sync.Telemetry
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.Manifest
 import android.app.NotificationManager
@@ -77,17 +77,17 @@ object UpdateChecker {
 
     fun downloadFromSite(context: Context) {
         if (context !is android.app.Activity) return
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             Blacklist.refresh(context)
             if (Blacklist.isBanned(context)) {
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (context.isFinishing || context.isDestroyed) return@onUi
                     showBanDialog(context)
                 }
                 return@postNetwork
             }
             val latest = queryLatest(context)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (context.isFinishing || context.isDestroyed) return@onUi
                 if (Blacklist.isBanned(context)) {
                     showBanDialog(context)
@@ -133,16 +133,16 @@ object UpdateChecker {
             .setView(view)
             .setCancelable(false)
             .show()
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val target = downloadFromServer(context.applicationContext, latestName, versionUrl, latestCode) { pct ->
-                ThreadPool.onUi {
+                Pool.onUi {
                     runCatching {
                         bar.progress = pct
                         label.text = context.getString(R.string.update_downloading, pct)
                     }
                 }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 runCatching { dialog.dismiss() }
                 if (target != null) {
                     // Marca so depois que a instalacao foi disparada: marcar antes
@@ -285,7 +285,7 @@ object UpdateChecker {
         )
 
     fun check(context: Context) {
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             Blacklist.refresh(context)
             if (Blacklist.isBanned(context)) return@postNetwork
             pruneAttempted(context)
@@ -321,12 +321,13 @@ object UpdateChecker {
         // So abafa se a tentativa ainda vale (recem tentada ou ja instalada).
         if (alreadyTried(context, latestName)) return
         lastShownCode = latestCode
-        ThreadPool.onUi {
+        Pool.onUi {
             if (context !is android.app.Activity) return@onUi
             if (context.isFinishing) return@onUi
             try {
                 UpdateService.ensureChannel(context)
-                context.startService(
+                ContextCompat.startForegroundService(
+                    context,
                     Intent(context, UpdateService::class.java)
                         .putExtra(UpdateService.EXTRA_NAME, latestName)
                         .putExtra(UpdateService.EXTRA_URL, apkUrl)
@@ -357,13 +358,13 @@ object UpdateChecker {
                 return
             }
             UpdateService.ensureChannel(context)
-            val pi = PendingIntent.getService(
-                context, 0,
+            val pi = UpdateService.pendingIntent(
+                context,
+                0,
                 Intent(context, UpdateService::class.java)
                     .putExtra(UpdateService.EXTRA_NAME, latestName)
                     .putExtra(UpdateService.EXTRA_URL, apkUrl)
-                    .putExtra(UpdateService.EXTRA_CODE, latestCode),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    .putExtra(UpdateService.EXTRA_CODE, latestCode)
             )
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val notif = NotificationCompat.Builder(context, UpdateService.CHANNEL_ID)

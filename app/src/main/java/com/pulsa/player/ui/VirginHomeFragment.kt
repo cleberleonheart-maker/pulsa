@@ -25,7 +25,7 @@ import com.pulsa.player.core.Helper
 import com.pulsa.player.core.Permissions
 import com.pulsa.player.core.ResumeInfo
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.ArtLoader
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.PlaylistDb
@@ -148,9 +148,9 @@ class VirginHomeFragment : Fragment() {
         val scroll = v.findViewById<View>(R.id.recents_scroll)
         val act = activity ?: return
         val ctx = act.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val recents = Library.recentSongs(ctx)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded || view != this.view) return@onUi
                 if (recents.isEmpty()) {
                     title?.visibility = View.GONE
@@ -498,7 +498,7 @@ class VirginHomeFragment : Fragment() {
             return
         }
         val ctx = act.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(ctx)
             val favIds = runCatching {
                 PlaylistDb.get(ctx).favorites().map { it.id }.toSet()
@@ -509,7 +509,7 @@ class VirginHomeFragment : Fragment() {
                 maxSize = maxSize,
                 exclude = DjSessionMemory.recentIds()
             )
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (act.isFinishing || act.isDestroyed) return@onUi
                 if (set.isEmpty()) {
                     Toast.makeText(act, R.string.dj_empty, Toast.LENGTH_LONG).show()
@@ -596,9 +596,9 @@ class VirginHomeFragment : Fragment() {
             return
         }
         speak(getString(if (DjSuggest.isReady(ctx)) R.string.v_rec_thinking else R.string.v_rec_offline))
-        ThreadPool.post {
+        Pool.post {
             val suggestion = DjSuggest.suggestOrOffline(ctx, songs)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (suggestion.title.isBlank()) {
                     speak(getString(R.string.v_rec_fail))
                     return@onUi
@@ -632,10 +632,10 @@ class VirginHomeFragment : Fragment() {
 
     private fun loadStats() {
         val act = activity ?: return
-        ThreadPool.post {
+        Pool.post {
             val ctx = act.applicationContext
             val totals = runCatching { DjLearn.totals(ctx) }.getOrDefault(DjLearn.Totals(0, 0L, 0))
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (act.isFinishing || act.isDestroyed) return@onUi
                 statsSub = statsSubtitle(totals.plays, totals.listenMs)
                 refresh()
@@ -645,7 +645,7 @@ class VirginHomeFragment : Fragment() {
 
     private fun showStats() {
         val act = requireActivity()
-        ThreadPool.post {
+        Pool.post {
             val ctx = act.applicationContext
             val songs = Library.allSongs(ctx).size
             val favs = runCatching { PlaylistDb.get(ctx).favorites().size }.getOrDefault(0)
@@ -653,7 +653,7 @@ class VirginHomeFragment : Fragment() {
             val cacheMb = Settings.cacheSize(ctx) / (1024L * 1024L)
             val totals = runCatching { DjLearn.totals(ctx) }.getOrDefault(DjLearn.Totals(0, 0L, 0))
             val listen = Helper.formatListenTime(totals.listenMs).ifEmpty { "0 min" }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (act.isFinishing || act.isDestroyed) return@onUi
                 MaterialAlertDialogBuilder(act)
                     .setTitle(R.string.v_stats_title)
@@ -675,9 +675,9 @@ class VirginHomeFragment : Fragment() {
             Permissions.request(act)
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val n = Library.allSongs(act.applicationContext).size
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (act.isFinishing || act.isDestroyed) return@onUi
                 Telemetry.log(act, "Virgin home scan n=$n")
                 Toast.makeText(act, getString(R.string.v_scan_done, n), Toast.LENGTH_LONG).show()
@@ -754,7 +754,7 @@ class VirginHomeFragment : Fragment() {
         renderHero(v)
         val ctx = requireContext()
         AvatarFavorites.favorite(ctx) { fav ->
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 view?.findViewById<TextView>(R.id.hero_fav)?.apply {
                     if (fav == null) {

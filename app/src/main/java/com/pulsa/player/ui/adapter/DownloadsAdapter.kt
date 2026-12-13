@@ -15,7 +15,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.pulsa.player.R
 import com.pulsa.player.core.Helper
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.media.DownloadStore
 import java.net.URL
 import java.util.LinkedHashMap
@@ -159,12 +159,12 @@ class DownloadsAdapter(
         val url = item.thumbnailUrl()
         if (url.isBlank()) return
         if (!loading.add(item.id)) return
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val bmp = runCatching {
                 URL(item.thumbnailUrl()).openStream().use { BitmapFactory.decodeStream(it) }
             }.getOrNull()
             if (bmp != null) thumbs[item.id] = bmp
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading.remove(item.id)
                 if (bmp == null || holder.boundId != item.id) return@onUi
                 holder.thumb.setImageBitmap(bmp)

@@ -10,12 +10,12 @@ import com.pulsa.player.R
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.model.Playlist
 import com.pulsa.player.model.Song
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 /**
  * Diálogos de playlist.
  *
- * **Por que todo acesso ao banco sai daqui em [ThreadPool.post].** O `PlaylistDb` é Room, e
+ * **Por que todo acesso ao banco sai daqui em [Pool.post].** O `PlaylistDb` é Room, e
  * o Room lança `IllegalStateException` em qualquer query na main thread — não é lentidão, é
  * exceção. O lugar mais fácil de quebrar isso é exatamente este arquivo: os botões de um
  * `AlertDialog` são callbacks de toque, então rodam na main. `createPlaylist`, `renamePlaylist`,
@@ -34,9 +34,9 @@ object PlaylistDialog {
 
     fun showAdd(context: Context, song: Song) {
         val appCtx = context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val playlists = runCatching { PlaylistDb.get(appCtx).playlists() }.getOrDefault(emptyList())
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (context.dead()) return@onUi
                 showAddDialog(context, song, playlists)
             }
@@ -77,10 +77,10 @@ object PlaylistDialog {
                 val name = editText.text.toString().trim()
                 dialog.dismiss()
                 if (name.isEmpty()) return@setPositiveButton
-                ThreadPool.post {
+                Pool.post {
                     val id = runCatching { PlaylistDb.get(appCtx).createPlaylist(name) }.getOrDefault(0L)
                     if (id <= 0L) return@post
-                    ThreadPool.onUi { onCreated(id) }
+                    Pool.onUi { onCreated(id) }
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -133,9 +133,9 @@ object PlaylistDialog {
                 val name = editText.text.toString().trim()
                 dialog.dismiss()
                 if (name.isEmpty()) return@setPositiveButton
-                ThreadPool.post {
+                Pool.post {
                     runCatching { PlaylistDb.get(appCtx).renamePlaylist(playlist.id, name) }
-                    ThreadPool.onUi { onSaved(name) }
+                    Pool.onUi { onSaved(name) }
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -144,7 +144,7 @@ object PlaylistDialog {
 
     private fun addAndToast(context: Context, playlistId: Long, song: Song) {
         val appCtx = context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val outcome = runCatching {
                 val db = PlaylistDb.get(appCtx)
                 val added = db.addSong(playlistId, song)
@@ -153,7 +153,7 @@ object PlaylistDialog {
                 val title = db.playlists().firstOrNull { it.id == playlistId }?.name.orEmpty()
                 added to title
             }.getOrDefault(false to "")
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (context.dead()) return@onUi
                 val (added, title) = outcome
                 val msg = if (added) {
@@ -173,6 +173,6 @@ object PlaylistDialog {
      * ainda está na fila mostra o estado velho.
      */
     private fun write(context: Context, block: () -> Unit) {
-        ThreadPool.post { runCatching { block() } }
+        Pool.post { runCatching { block() } }
     }
 }

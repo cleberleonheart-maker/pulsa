@@ -6,7 +6,7 @@ import android.content.IntentSender
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.model.Song
 
@@ -162,9 +162,9 @@ object MusicDeleter {
             return
         }
         // O usuário confirmou e o MediaStore já removeu. Falta limpar os rastros internos.
-        ThreadPool.post {
+        Pool.post {
             p.songs.forEach { cleanup(p.context, it) }
-            ThreadPool.onUi { p.onDone(Outcome.Deleted) }
+            Pool.onUi { p.onDone(Outcome.Deleted) }
         }
     }
 
@@ -178,7 +178,7 @@ object MusicDeleter {
     private fun deleteDirect(context: Context, songs: List<Song>, onDone: (Outcome) -> Unit) {
         val app = context.applicationContext
         val items = songs.distinctBy { it.id }
-        ThreadPool.post {
+        Pool.post {
             var removed = 0
             var firstError: String? = null
             for (song in items) {
@@ -210,7 +210,7 @@ object MusicDeleter {
                 }
                 else -> Outcome.Failed(firstError ?: "direct-delete-failed")
             }
-            ThreadPool.onUi { onDone(outcome) }
+            Pool.onUi { onDone(outcome) }
         }
     }
 

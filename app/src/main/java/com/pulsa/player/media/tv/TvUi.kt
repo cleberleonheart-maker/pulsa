@@ -6,7 +6,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.R
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 /**
  * A UI do "Tocar na TV", compartilhada entre a home e a tela de reprodução.
@@ -52,9 +52,9 @@ object TvUi {
         if (!fragment.isAdded) return
         val app = fragment.requireContext().applicationContext
         toast(fragment, R.string.tv_searching)
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val devices = runCatching { RokuEcp.discover() }.getOrDefault(emptyList())
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!fragment.isAdded) return@onUi
                 if (devices.isEmpty()) {
                     toastLong(fragment, R.string.tv_none)

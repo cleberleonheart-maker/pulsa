@@ -28,7 +28,7 @@ import com.pulsa.player.audio.SleepTimer
 import com.pulsa.player.core.Helper
 import com.pulsa.player.core.Permissions
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.data.StreamHistory
@@ -343,7 +343,7 @@ class DjSession(
         val activeSource = source
         val activeIntensity = intensity
         host.setMixBusy(true)
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity.applicationContext)
             val favIds = runCatching {
                 PlaylistDb.get(activity.applicationContext).favorites().map { it.id }.toSet()
@@ -360,7 +360,7 @@ class DjSession(
                     learn,
                     exclude = DjSessionMemory.recentIds()
                 )
-            ThreadPool.onUi {
+            Pool.onUi {
                 host.setMixBusy(false)
                 if (set.isEmpty()) {
                     Toast.makeText(activity, R.string.dj_empty, Toast.LENGTH_LONG).show()
@@ -390,7 +390,7 @@ class DjSession(
         }
         val activeIntensity = intensity
         host.setMixBusy(true)
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val songs = Library.allSongs(ctx)
             val favIds = runCatching {
@@ -411,7 +411,7 @@ class DjSession(
                 learn,
                 exclude = DjSessionMemory.recentIds()
             )
-            ThreadPool.onUi {
+            Pool.onUi {
                 host.setMixBusy(false)
                 if (set.isEmpty()) {
                     Toast.makeText(activity, R.string.dj_empty, Toast.LENGTH_LONG).show()
@@ -446,7 +446,7 @@ class DjSession(
             Toast.makeText(activity, R.string.dj_no_permission, Toast.LENGTH_LONG).show()
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity.applicationContext)
             val favIds = runCatching {
                 PlaylistDb.get(activity.applicationContext).favorites().map { it.id }.toSet()
@@ -457,7 +457,7 @@ class DjSession(
                 maxSize = 8,
                 exclude = DjSessionMemory.recentIds()
             )
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (set.isEmpty()) {
                     Toast.makeText(activity, R.string.dj_empty, Toast.LENGTH_LONG).show()
                     return@onUi
@@ -484,7 +484,7 @@ class DjSession(
             Toast.makeText(activity, R.string.dj_no_permission, Toast.LENGTH_LONG).show()
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity.applicationContext)
             val favIds = runCatching {
                 PlaylistDb.get(activity.applicationContext).favorites().map { it.id }.toSet()
@@ -495,7 +495,7 @@ class DjSession(
                 maxSize = 16,
                 exclude = DjSessionMemory.recentIds()
             )
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (set.isEmpty()) {
                     Toast.makeText(activity, R.string.dj_empty, Toast.LENGTH_LONG).show()
                     return@onUi
@@ -523,9 +523,9 @@ class DjSession(
             speak(activity.getString(R.string.dj_voice_only_none, query ?: ""))
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.songsByArtist(activity.applicationContext, artist)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (songs.isEmpty()) {
                     speak(activity.getString(R.string.dj_voice_only_none, artist))
                     return@onUi
@@ -556,7 +556,7 @@ class DjSession(
             Toast.makeText(activity, R.string.dj_no_permission, Toast.LENGTH_LONG).show()
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity.applicationContext)
             val favIds = runCatching {
                 PlaylistDb.get(activity.applicationContext).favorites().map { it.id }.toSet()
@@ -567,7 +567,7 @@ class DjSession(
                 includeArtist = artist,
                 exclude = DjSessionMemory.recentIds()
             )
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (set.isEmpty()) {
                     Toast.makeText(activity, R.string.dj_empty, Toast.LENGTH_LONG).show()
                     return@onUi
@@ -667,13 +667,13 @@ class DjSession(
             return
         }
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val video = VirginMedia.findVideo(ctx, q)
             val stream = if (video == null) StreamHistory.find(ctx, q) else null
             val vistos = if (video == null && stream == null) {
                 runCatching { VideoLibrary.all(ctx).size }.getOrDefault(-1)
             } else 0
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 when {
                     video != null -> {
@@ -725,9 +725,9 @@ class DjSession(
      */
     private fun voiceQueueHistory(type: String?, dayOffset: Int) {
         val t = type ?: return
-        ThreadPool.post {
+        Pool.post {
             val ranks = DjLearn.playedByKind(activity.applicationContext, t, dayOffset, 8)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 val yesterday = dayOffset < 0
                 if (ranks.isEmpty()) {
@@ -767,9 +767,9 @@ class DjSession(
             return
         }
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val episode = PodcastDb.get(ctx).episode(episodeId)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (episode == null) {
                     speak(say(R.string.dj_voice_download_fail))
@@ -788,7 +788,7 @@ class DjSession(
                 speak(say(R.string.dj_voice_download_start, episode.title))
                 PulsaWork.watchDownload(ctx, job) { ok, path ->
                     if (ok && path.isNotBlank()) {
-                        ThreadPool.post { PodcastDb.get(ctx).setFilePath(episode.id, path) }
+                        Pool.post { PodcastDb.get(ctx).setFilePath(episode.id, path) }
                         speak(say(R.string.dj_voice_download_done, episode.title))
                     } else {
                         speak(say(R.string.dj_voice_download_fail))
@@ -812,7 +812,7 @@ class DjSession(
     /** F4 · Limpeza por voz — espelho do [MainVirgin.virgCleanSpace]. */
     private fun voiceCleanSpace() {
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             DownloadStore.ensureLoaded(ctx)
             val done = DownloadStore.list().filter { it.status == DownloadStore.Status.DONE }
             val videoBytes = done.sumOf { item ->
@@ -822,7 +822,7 @@ class DjSession(
             val podcastBytes = episodes.sumOf { ep ->
                 runCatching { java.io.File(ep.filePath).length() }.getOrDefault(0L)
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (videoBytes <= 0L && podcastBytes <= 0L) {
                     speak(say(R.string.dj_voice_clean_none))
@@ -846,7 +846,7 @@ class DjSession(
     /** F4 · Confirmação do "limpa o que tá ocupando espaço". */
     private fun voiceCleanSpaceConfirm() {
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             DownloadStore.ensureLoaded(ctx)
             val done = DownloadStore.list().filter { it.status == DownloadStore.Status.DONE }
             val videoBytes = done.sumOf { item ->
@@ -865,7 +865,7 @@ class DjSession(
                     db.setFilePath(ep.id, "")
                 }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 Telemetry.log(
                     activity,
@@ -894,9 +894,9 @@ class DjSession(
             return
         }
         speak(activity.getString(R.string.dj_voice_resume_searching))
-        ThreadPool.post {
+        Pool.post {
             val song = Library.songsById(ctx, songId).firstOrNull()
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (song == null) {
                     speak(activity.getString(R.string.dj_voice_resume_none))
                     return@onUi
@@ -973,7 +973,7 @@ class DjSession(
         }
         pauseListener()
         speak(activity.getString(R.string.dj_suggest_thinking), holdEnabled = true)
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity)
             val suggestion = if (songs.isEmpty()) null else DjSuggest.suggest(activity, songs)
             if (suggestion == null) {
@@ -985,7 +985,7 @@ class DjSession(
                 val playing = freshSongs.firstOrNull { it.id == findId(suggestion, songs) }
                 if (playing != null) listOf(playing) + freshSongs.filter { it.id != playing.id } else emptyList()
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 resumeListener()
                 if (queue.isEmpty()) {
@@ -1044,7 +1044,7 @@ class DjSession(
             pauseListener()
             djVoice?.speak(text, activeLang.takeIf { it in arrayOf("en", "es") }) {
                 lastSpeechEndMs = SystemClock.elapsedRealtime()
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (!holdEnabled) uiHandler.postDelayed(resumeListenerRunnable, RESUME_LISTENER_DELAY_MS)
                     onDone?.invoke()
                 }
@@ -1115,7 +1115,7 @@ class DjSession(
             stopMic()
             return
         }
-        ThreadPool.onUi { resolveVoiceCommand(text) }
+        Pool.onUi { resolveVoiceCommand(text) }
     }
 
     private fun resolveVoiceCommand(text: String) {
@@ -1249,7 +1249,7 @@ class DjSession(
                     // entrega na main thread. Ler e gravar favorito ali era query de Room na
                     // main — falar "favoritar" derrubava o app. O inverso é calculado no pool.
                     val appCtx = activity.applicationContext
-                    ThreadPool.post {
+                    Pool.post {
                         val nextValue = runCatching {
                             val db = PlaylistDb.get(appCtx)
                             val next = !db.isFavorite(cur.id)
@@ -1260,7 +1260,7 @@ class DjSession(
                             return@post
                         }
                         if (nextValue) DjLearn.recordLiked(appCtx, cur.id)
-                        ThreadPool.onUi {
+                        Pool.onUi {
                             Toast.makeText(activity, R.string.dj_voice_fav, Toast.LENGTH_SHORT).show()
                             speak(
                                 if (nextValue) DjReactions.like(reactCtx())
@@ -1416,9 +1416,9 @@ class DjSession(
     }
 
     private fun voiceLibraryCount() {
-        ThreadPool.post {
+        Pool.post {
             val n = Library.allSongs(activity.applicationContext).size
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (n == 0) {
                     speak(activity.getString(R.string.dj_voice_count_none))
@@ -1438,9 +1438,9 @@ class DjSession(
         }
         val app = activity.applicationContext
         val key = DjLearn.typedKey(cur) ?: cur.id
-        ThreadPool.post {
+        Pool.post {
             val info = DjLearn.playCount(app, key)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (info == null) {
                     speak(say(R.string.dj_voice_playcount_none, cur.title))
@@ -1473,7 +1473,7 @@ class DjSession(
             return
         }
         val name = raw.replaceFirstChar { it.titlecase() }
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val db = PlaylistDb.get(ctx)
             val key = DjCommander.norm(name)
@@ -1485,13 +1485,13 @@ class DjSession(
                 runCatching { db.createPlaylist(name) }.getOrNull()
             }
             if (id == null) {
-                ThreadPool.onUi { speak(say(R.string.dj_voice_dynq_none)) }
+                Pool.onUi { speak(say(R.string.dj_voice_dynq_none)) }
                 return@post
             }
             val songs = queue.filter { !it.isVideo && !it.isPodcast && !it.isRadio && !it.isStream }
             runCatching { db.addAllMissingSongs(id, songs) }
             Telemetry.log(activity, "Virgin queue->playlist \"$name\" n=${songs.size}")
-            ThreadPool.onUi {
+            Pool.onUi {
                 speak(
                     if (existing != null) say(R.string.dj_voice_queue_save_merged, existing.name, songs.size)
                     else say(R.string.dj_voice_queue_save_done, name, songs.size)
@@ -1507,10 +1507,10 @@ class DjSession(
             return
         }
         val ctx = act.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(ctx)
             if (songs.isEmpty()) {
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (act.isFinishing || act.isDestroyed) return@onUi
                     speak(activity.getString(R.string.dj_empty))
                 }
@@ -1529,7 +1529,7 @@ class DjSession(
                 sorted.shuffled(rand)
             }
             val set = base.take(16)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (act.isFinishing || act.isDestroyed) return@onUi
                 Telemetry.log(ctx, "Virgin set do dia n=${set.size} seed=$seed")
                 Playback.setShuffle(false)
@@ -1541,10 +1541,10 @@ class DjSession(
     }
 
     private fun speakYesterday() {
-        ThreadPool.post {
+        Pool.post {
             val ranks = DjLearn.playedOnDay(activity.applicationContext, -1, 8)
             val songs = Library.allSongs(activity.applicationContext)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (ranks.isEmpty()) {
                     speak(activity.getString(R.string.dj_voice_yesterday_none))
@@ -1590,7 +1590,7 @@ class DjSession(
     private fun offlineSuggest(songs: List<Song>) {
         pauseListener()
         speak(activity.getString(R.string.dj_suggest_thinking), holdEnabled = true)
-        ThreadPool.post { presuggestOffline(songs) }
+        Pool.post { presuggestOffline(songs) }
     }
 
     private fun presuggestOffline(songs: List<Song>) {
@@ -1600,7 +1600,7 @@ class DjSession(
             val playing = freshSongs.firstOrNull { it.id == suggestion.let { s -> findId(s, songs) } }
             if (playing != null) listOf(playing) + freshSongs.filter { it.id != playing.id } else emptyList()
         }
-        ThreadPool.onUi {
+        Pool.onUi {
             if (activity.isFinishing || activity.isDestroyed) return@onUi
             resumeListener()
             if (suggestion.title.isBlank() || queue.isEmpty()) {
@@ -1666,9 +1666,9 @@ class DjSession(
         if (scanInFlight) return
         scanInFlight = true
         speak(activity.getString(R.string.dj_voice_dup_search), holdEnabled = true)
-        ThreadPool.post {
+        Pool.post {
             val dup = VirginMedia.findDuplicates(activity.applicationContext)
-            ThreadPool.onUi {
+            Pool.onUi {
                 scanInFlight = false
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (dup.copies == 0) {
@@ -1709,7 +1709,7 @@ class DjSession(
         videoCopiesList: List<Video>,
         alreadyDeleted: Boolean
     ) {
-        ThreadPool.post {
+        Pool.post {
             val deleted = if (alreadyDeleted) true else
                 VirginMedia.deleteDuplicates(activity.applicationContext, songsCopies, videoCopiesList)
             // `removeFromPlaylists` é query de Room: fica no `post`, não no `onUi`. Dentro do
@@ -1722,7 +1722,7 @@ class DjSession(
                     CrashLogger.writeLog(activity.applicationContext, "DJ: falha ao limpar playlists dos duplicados -> $it")
                 }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (deleted) {
                     if (Playback.currentSong?.let { c -> songsCopies.any { it.id == c.id } } == true) {
@@ -1762,9 +1762,9 @@ class DjSession(
         if (scanInFlight) return
         scanInFlight = true
         speak(activity.getString(R.string.dj_voice_pen_search), holdEnabled = true)
-        ThreadPool.post {
+        Pool.post {
             val scan = VirginMedia.scanPendrive(activity.applicationContext, rootUri)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) {
                     scanInFlight = false
                     resumeListener()
@@ -1800,12 +1800,12 @@ class DjSession(
     private fun completePendriveCopy() {
         val files = pendingPendriveFiles ?: return
         pendingPendriveFiles = null
-        ThreadPool.post {
+        Pool.post {
             var copied = 0
             for (f in files) {
                 if (VirginMedia.copyToMusic(activity.applicationContext, f)) copied++
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (copied == 0) {
                     speak(activity.getString(R.string.dj_voice_pen_copy_failed))
@@ -1844,7 +1844,7 @@ class DjSession(
 
     private fun finalizeDelete(song: Song, alreadyDeleted: Boolean) {
         val key = QueueKey.encode(song)
-        ThreadPool.post {
+        Pool.post {
             val deleted = if (alreadyDeleted) {
                 true
             } else {
@@ -1859,7 +1859,7 @@ class DjSession(
                         CrashLogger.writeLog(activity.applicationContext, "DJ: falha ao limpar playlist da faixa apagada -> $it")
                     }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (deleted) {
                     if (QueueKey.sameType(Playback.currentKey, key)) Playback.next()
                     speak(activity.getString(R.string.dj_voice_delete_done, song.title))

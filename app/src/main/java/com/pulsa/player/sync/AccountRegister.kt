@@ -6,7 +6,7 @@ import android.os.Looper
 import com.pulsa.player.core.Account
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -33,7 +33,7 @@ object AccountRegister {
         identifier: String,
         onResult: (Result) -> Unit = {}
     ) {
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val result = sendSync(context, accountId, userId, identifier)
             Telemetry.log(context, "REGISTER result=$result user=$userId")
             if (result == Result.OK) Account.markRegistered(context)

@@ -16,7 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.pulsa.player.R
 import com.pulsa.player.model.Video
 import com.pulsa.player.core.Helper
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.ui.ItemSelection
 import java.util.LinkedHashMap
 
@@ -144,10 +144,10 @@ class VideoListAdapter(
             if (cached != null) {
                 thumb.setImageBitmap(cached)
             } else {
-                ThreadPool.post {
+                Pool.post {
                     val bmp = loadThumb(itemView.context, video.id)
                     if (bmp != null) {
-                        ThreadPool.onUi {
+                        Pool.onUi {
                             if (bindingAdapterPosition == position) {
                                 thumb.setImageBitmap(bmp)
                             }

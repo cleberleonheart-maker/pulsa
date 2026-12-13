@@ -12,8 +12,8 @@
 
 **Aplicativo:** Pulsa  
 **Pacote:** `com.pulsa.player`  
-**Versão analisada:** 5.12.60 (versionCode 257)  
-**Data da análise:** 9 de dezembro de 2026  
+**Versão analisada:** 5.12.61 (versionCode 258)  
+**Data da análise:** 11 de dezembro de 2026  
 **Contato de privacidade:** cleberleonheart@gmail.com
 
 Esta ficha reúne as respostas tecnicamente defensáveis para o formulário **Data safety** do Google Play. Ela deve ser conferida novamente contra o APK publicado antes de cada atualização relevante do aplicativo.

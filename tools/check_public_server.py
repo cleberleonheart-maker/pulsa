@@ -1,0 +1,119 @@
+"""
+Prova de que o servidor público do Pulsa está de pé e aceitando o token do app.
+
+Por que um script e não um teste de instrumentation: o que precisa ser provado não é
+código do app, é o **acordo** entre o app e o servidor — o endereço padrão, o token que
+o app manda em `X-Pulsa-Token` e as rotas que o app usa. Esse acordo já quebrou uma
+vez e quebrou **em silêncio**: a rota `/cloud` do servidor público recusa o token do
+app (o segredo dela é outro), a nuvem parou de funcionar e o app só repetia a tentativa
+a cada 5 minutos, sem falar nada com ninguém. Um teste que roda na máquina do
+desenvolvedor não pega isso; uma chamada de fora da rede local pega.
+
+O que este script prova (e o que não):
+
+- **Prova:** de **fora** da rede local (o CI roda na nuvem), o servidor público
+  responde em HTTPS e aceita o token do app nas rotas que o app usa no dia a dia
+  (`/version` e `/state`). Se o token do servidor mudar sem o app mudar, ou o servidor
+  cair, o CI acusa na hora.
+- **Não prova:** acesso por 4G de um aparelho real. O CI sai da internet, não de uma
+  rede móvel; a diferença real (NAT, operadora, latência) só se prova no aparelho.
+- **Não prova:** a rota `/cloud`, que hoje é recusada por segredo diferente. O script
+  **relata** o estado em vez de falhar por causa dele — se ele falhasse, o CI ficaria
+  vermelho por um defeito já conhecido e documentado, e quem olhasse o sinal
+  ignoraria o resto.
+
+O endereço e o token são lidos do próprio código (`core/Settings.kt`), não escritos
+aqui: se o app mudar o default, o script acompanha.
+
+Uso: python3 tools/check_public_server.py
+"""
+
+import json
+import os
+import re
+import ssl
+import sys
+import urllib.error
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SETTINGS = os.path.join(ROOT, "app/src/main/java/com/pulsa/player/core/Settings.kt")
+TIMEOUT = 15
+
+# Rotas que o app usa no dia a dia. Se qualquer uma delas deixar de responder, o app
+# perde funcionalidade para todo mundo — e o app não avisa ninguém quando isso acontece.
+ROTAS_OBRIGATORIAS = ("/version", "/state")
+
+# Rota com defeito conhecido: o servidor usa um segredo diferente do token do app.
+# Fica de fora do "falha" de propósito (ver a nota no topo do arquivo).
+ROTA_COM_DEFEITO = "/cloud"
+
+
+def le_do_codigo(nome: str, padrao: str) -> str:
+    """Le uma constante do `Settings.kt` — a fonte da verdade é o app."""
+    with open(SETTINGS, encoding="utf-8") as f:
+        texto = f.read()
+    m = re.search(rf'{nome}\s*=\s*"([^"]+)"', texto)
+    return m.group(1) if m else padrao
+
+
+def chama(url: str, token: str):
+    """Devolve (status, corpo). Status 0 significa que nem chegou ao servidor."""
+    req = urllib.request.Request(url, headers={"X-Pulsa-Token": token})
+    ctx = ssl.create_default_context()
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT, context=ctx) as resp:
+            return resp.status, resp.read(400).decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(400).decode("utf-8", "replace")
+    except Exception as e:
+        return 0, str(e)
+
+
+def main() -> int:
+    base = le_do_codigo("DEFAULT_SERVER_URL", "").rstrip("/")
+    token = le_do_codigo("DEFAULT_TELEMETRY_TOKEN", "")
+    if not base or not token:
+        print("::error::Nao deu para ler o endereco/token padrao em core/Settings.kt")
+        return 1
+    if not base.startswith("https://"):
+        print(f"::error::O endereco padrao do servidor public nao e HTTPS: {base}")
+        return 1
+
+    print(f"Servidor: {base}")
+    falhas = []
+
+    for rota in ROTAS_OBRIGATORIAS:
+        status, corpo = chama(base + rota, token)
+        if status == 200:
+            print(f"  ok      {rota} -> {status}")
+        elif status == 401 or status == 403:
+            falhas.append(f"{rota} recusou o token do app ({status})")
+            print(f"  FALHA   {rota} -> {status} (token recusado)")
+        elif status == 0:
+            falhas.append(f"{rota} nao respondeu: {corpo[:120]}")
+            print(f"  FALHA   {rota} -> sem resposta ({corpo[:120]})")
+        else:
+            falhas.append(f"{rota} respondeu {status}")
+            print(f"  FALHA   {rota} -> {status}")
+
+    status, corpo = chama(base + ROTA_COM_DEFEITO, token)
+    if status == 200:
+        print(f"  ok      {ROTA_COM_DEFEITO} -> {status} (o defeito conhecido foi corrigido)")
+    else:
+        print(
+            f"  aviso   {ROTA_COM_DEFEITO} -> {status} "
+            "(defeito conhecido: o servidor usa outro segredo; conserto e no repo do servidor)"
+        )
+
+    if falhas:
+        for f in falhas:
+            print(f"::error::Servidor publico: {f}")
+        return 1
+
+    print("::notice::Servidor publico responde em HTTPS e aceita o token do app.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

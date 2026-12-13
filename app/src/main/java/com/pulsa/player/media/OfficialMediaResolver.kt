@@ -1,7 +1,7 @@
 package com.pulsa.player.media
 
 import android.os.Looper
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -41,9 +41,9 @@ object OfficialMediaResolver {
             onResult(hit)
             return
         }
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val result = resolve(url)
-            ThreadPool.onUi { onResult(result) }
+            Pool.onUi { onResult(result) }
         }
     }
 

@@ -2,7 +2,7 @@ package com.pulsa.player.dj
 
 import android.content.Context
 import com.pulsa.player.R
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.podcast.Chapters
 import com.pulsa.player.podcast.PodcastDb
@@ -49,14 +49,14 @@ object DjBookmark {
         }
         val position = Playback.position
         val app = context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val db = PodcastDb.get(app)
             val text = when (mode) {
                 MODE_LIST -> listText(db, episodeId, say)
                 MODE_REMOVE -> removeText(db, episodeId, say)
                 else -> markText(context, db, episodeId, position, title, say)
             }
-            ThreadPool.onUi { speak(text) }
+            Pool.onUi { speak(text) }
         }
     }
 
@@ -72,9 +72,9 @@ object DjBookmark {
         val id = pendingRemoval ?: return false
         pendingRemoval = null
         val app = context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             runCatching { PodcastDb.get(app).deleteBookmark(id) }
-            ThreadPool.onUi { speak(say(R.string.dj_voice_bookmark_removed, emptyArray())) }
+            Pool.onUi { speak(say(R.string.dj_voice_bookmark_removed, emptyArray())) }
         }
         return true
     }

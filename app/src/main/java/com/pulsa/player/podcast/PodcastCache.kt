@@ -10,7 +10,7 @@ package com.pulsa.player.podcast
  * problema criando um crash novo, exatamente na hora de dar play.
  *
  * Por isso o `PodcastDb` preenche este cache no mesmo acesso que já leu os episódios (ele
- * roda em `ThreadPool.post`), e o motor só lê um mapa.
+ * roda em `Pool.post`), e o motor só lê um mapa.
  *
  * **Por que `ConcurrentHashMap` e não um `HashMap`.** A escrita vem da tela e do worker de
  * refresh, em pool diferentes da leitura do player. Um `HashMap` rehashando enquanto o

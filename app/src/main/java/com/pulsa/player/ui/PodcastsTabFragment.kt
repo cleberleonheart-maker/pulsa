@@ -18,7 +18,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.MainActivity
 import com.pulsa.player.R
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.db.FeedRef
 import com.pulsa.player.data.db.PodcastFeedRow
 import com.pulsa.player.podcast.PodcastAutoDownload
@@ -100,9 +100,9 @@ class PodcastsTabFragment : Fragment() {
         if (view == null || loading) return
         val app = context?.applicationContext ?: return
         loading = true
-        ThreadPool.post {
+        Pool.post {
             val feeds = runCatching { PodcastDb.get(app).feeds() }.getOrDefault(emptyList())
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading = false
                 if (isAdded) bind(feeds)
             }
@@ -160,11 +160,11 @@ class PodcastsTabFragment : Fragment() {
 
     private fun refreshOne(ctx: android.content.Context, feed: PodcastFeedRow) {
         Toast.makeText(ctx, R.string.podcast_refreshing, Toast.LENGTH_SHORT).show()
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val ref = FeedRef(feed.id, feed.feedUrl)
             val result = PodcastSync.refreshFeed(PodcastDb.get(ctx), ref)
             PodcastAutoDownload.afterRefresh(ctx, listOf(result))
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 if (result.ok) {
                     Toast.makeText(
@@ -199,7 +199,7 @@ class PodcastsTabFragment : Fragment() {
     }
 
     private fun unsubscribe(ctx: android.content.Context, feed: PodcastFeedRow) {
-        ThreadPool.post {
+        Pool.post {
             // Os arquivos baixados são apagados junto: devolver o caminho dos só deletados
             // deixaria o arquivo órfão ocupando espaço, sem nenhuma linha no banco que
             // permitisse limpá-lo depois.
@@ -208,7 +208,7 @@ class PodcastsTabFragment : Fragment() {
             // `content://` do MediaStore entra por [PodcastFiles.delete]: `File(path)` não
             // apagaria nada e o arquivo ficaria órfão, sem linha que o localizasse depois.
             for (path in files) PodcastFiles.delete(ctx, path)
-            ThreadPool.onUi { if (isAdded) reload() }
+            Pool.onUi { if (isAdded) reload() }
         }
     }
 
@@ -308,10 +308,10 @@ class PodcastsTabFragment : Fragment() {
         loadingView.visibility = View.VISIBLE
         status.visibility = View.VISIBLE
         status.setText(R.string.podcast_loading)
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val outcome = PodcastSync.subscribeByUrl(PodcastDb.get(ctx), url)
             PodcastAutoDownload.afterNewEpisodes(ctx, outcome.newEpisodes)
-            ThreadPool.onUi {
+            Pool.onUi {
                 loadingView.visibility = View.GONE
                 if (outcome.ok) {
                     Toast.makeText(ctx, R.string.podcast_subscribed, Toast.LENGTH_SHORT).show()

@@ -2,7 +2,7 @@ package com.pulsa.player.podcast
 
 import android.content.Context
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.model.Song
 import java.util.concurrent.atomic.AtomicLong
 
@@ -27,7 +27,7 @@ object PodcastPrefetch {
      * Decide e dispara o prefetch, se fizer sentido para ([current], [next]).
      *
      * Barato o bastante para rodar a cada troca de faixa: só as guardas de estado na memória
-     * rodam no chamador; o banco e o WorkManager ficam no [ThreadPool].
+     * rodam no chamador; o banco e o WorkManager ficam no [Pool].
      */
     fun maybePrefetch(context: Context, current: Song?, next: Song?) {
         val app = context.applicationContext
@@ -42,7 +42,7 @@ object PodcastPrefetch {
             )
         ) return
         requested.set(epId)
-        ThreadPool.post {
+        Pool.post {
             val ep = PodcastDb.get(app).episode(epId) ?: return@post
             // Já baixado, é vídeo (a tela cuida do download sozinha) ou nem tem URL de áudio.
             if (ep.downloaded || ep.isVideo || !ep.audioUrl.startsWith("http")) return@post

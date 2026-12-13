@@ -13,7 +13,7 @@ import android.provider.Settings
 import android.webkit.MimeTypeMap
 import com.pulsa.player.R
 import com.pulsa.player.core.Helper
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.model.Song
 import java.io.File
 
@@ -110,7 +110,7 @@ object RingtoneSetter {
     }
 
     private fun setTone(context: Context, tone: Tone, type: Int) {
-        ThreadPool.post {
+        Pool.post {
             val ok = try {
                 val uri = addToMediaStore(context, tone, type)
                 if (uri != null) {
@@ -120,7 +120,7 @@ object RingtoneSetter {
             } catch (t: Throwable) {
                 false
             }
-            ThreadPool.onUi { notifyResult(context, ok, type) }
+            Pool.onUi { notifyResult(context, ok, type) }
         }
     }
 

@@ -30,12 +30,12 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.60):
-→ PRIVACY
-• The policy now states how long each outside service keeps what it receives.
-• It also warns that deleting your data in Pulsa does not delete it at those services.
-• On Gemini, the free tier may use the audio and text you send to improve Google products.
-• Data is sent to those services only for the features you turn on.
+    <string name="changelog">What is new (5.12.61):
+→ INTERNAL
+• Background work in the app now runs on coroutines (kotlinx.coroutines).
+• Thread names and screen behaviour stay exactly the same.
+• An error in one background task no longer takes the others down with it.
+• The CI now checks that the public server is up and accepting the token the app uses.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -324,6 +324,7 @@
     <string name="login_password_short">Password must have at least 4 characters</string>
     <string name="login_password_mismatch">The passwords do not match</string>
     <string name="login_wrong">Incorrect login or password</string>
+    <string name="login_failed">Couldn\'t complete sign-in. Please try again.</string>
     <string name="login_created_toast">Account created! Welcome to Pulsa</string>
     <string name="login_forgot">I forgot my access</string>
     <string name="login_forgot_confirm">Erase the current access? You will be able to create a new account.</string>
@@ -1150,6 +1151,9 @@
     <string name="server_token_subtitle">Access key for your server. Use the same token on the other devices and on the server.</string>
     <string name="server_token_hint">Paste your server token here</string>
     <string name="server_cloud_token_hint">Cloud token (optional)</string>
+    <string name="server_protected_token_hint">Protected routes token (optional)</string>
+    <string name="server_protected_token_subtitle">The public server protects the session and the remote command (/session and /cmd) with another secret. Paste it here. Blank uses the token above.</string>
+    <string name="mirror_token_rejected">The server refused the token for this route. Paste the protected routes token in Settings → Server.</string>
     <string name="server_cloud_token_subtitle">If the server protects the cloud folder (/cloud) with a different secret, paste it here. Blank uses the token above.</string>
     <string name="server_token_saved">Token saved!</string>
     <string name="server_token_missing">App default (no custom token)</string>

@@ -1,6 +1,6 @@
 package com.pulsa.player.sync
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.Context
 import com.pulsa.player.model.Song
@@ -100,7 +100,7 @@ object LastFm {
         val apiSig = sign(params, Settings.lastFmSecret(context))
         params["api_sig"] = apiSig
         params["format"] = "json"
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             post(params)
         }
     }

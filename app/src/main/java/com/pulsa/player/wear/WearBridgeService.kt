@@ -7,7 +7,7 @@ import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
 import com.pulsa.player.core.Permissions
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.dj.DjCommander
@@ -116,7 +116,7 @@ class WearBridgeService : WearableListenerService() {
             replyState(node, "idle")
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val db = PlaylistDb.get(applicationContext)
             db.setFavorite(song, !db.isFavorite(song.id))
             replyState(node)
@@ -136,7 +136,7 @@ class WearBridgeService : WearableListenerService() {
      */
     private fun playQuery(node: String, text: String) {
         val ctx = applicationContext
-        ThreadPool.post {
+        Pool.post {
             if (!Permissions.hasAccess(ctx)) {
                 replyState(node, "no_permission")
                 return@post
@@ -191,7 +191,7 @@ class WearBridgeService : WearableListenerService() {
                 sendState(node, false, song, false, 0L, null, msg.ifEmpty { "idle" }, arg)
                 return@post
             }
-            ThreadPool.post {
+            Pool.post {
                 val favorite = song?.takeIf { canFavorite(it) }
                     ?.let { PlaylistDb.get(applicationContext).isFavorite(it.id) }
                 sendState(node, true, song, playing, position, favorite, msg, arg)

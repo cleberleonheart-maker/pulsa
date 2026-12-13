@@ -21,7 +21,7 @@ import com.pulsa.player.model.Playlist
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.ui.adapter.SongListAdapter
 import com.pulsa.player.core.Helper
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.playback.QueueKey
 import java.io.File
 
@@ -47,13 +47,13 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
         if (uri == null) return@registerForActivityResult
         val app = context?.applicationContext ?: return@registerForActivityResult
         val id = playlistId
-        ThreadPool.post {
+        Pool.post {
             val text = runCatching { M3u.serialize(PlaylistDb.get(app).songs(id)) }.getOrNull()
             val ok = text != null && runCatching {
                 app.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) }
                 true
             }.getOrDefault(false)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isAdded) {
                     android.widget.Toast.makeText(
                         requireContext(),
@@ -130,7 +130,7 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
         loading = true
         val ctx = requireContext().applicationContext
         val playlistId = this.playlistId
-        ThreadPool.post {
+        Pool.post {
             val db = PlaylistDb.get(ctx)
             // O `isAutoAdd` fica aqui, na mesma thread do resto da leitura, e **não** dentro do
             // `onUi` abaixo. O Room recusa acesso ao banco na main thread
@@ -152,7 +152,7 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
             } catch (t: Throwable) {
                 emptyList()
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading = false
                 if (isAdded) {
                     adapter?.songs = songs
@@ -184,9 +184,9 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
             .setMessage(R.string.remove_song_confirm)
             .setPositiveButton(R.string.remove_from_playlist) { dialog, _ ->
                 dialog.dismiss()
-                ThreadPool.post {
+                Pool.post {
                     runCatching { PlaylistDb.get(app).removeSong(playlistId, song.id) }
-                    ThreadPool.onUi { if (isAdded) load() }
+                    Pool.onUi { if (isAdded) load() }
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -198,7 +198,7 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
      *
      * Um diálogo só para o lote, como no resto do app. Cada `removeSong` é um `DELETE` no
      * Room; num lote isso não pode ser feito na thread da UI, e a `PlaylistDb` é a mesma
-     * instância que o resto do app usa, então o `ThreadPool` evita competir por ela.
+     * instância que o resto do app usa, então o `Pool` evita competir por ela.
      */
     private fun confirmRemoveMany(songs: List<com.pulsa.player.model.Song>, reload: () -> Unit) {
         if (songs.isEmpty()) return
@@ -209,10 +209,10 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
                 dialog.dismiss()
                 val ids = songs.map { it.id }
                 val app = context?.applicationContext ?: return@setPositiveButton
-                ThreadPool.post {
+                Pool.post {
                     val db = PlaylistDb.get(app)
                     ids.forEach { db.removeSong(playlistId, it) }
-                    ThreadPool.onUi {
+                    Pool.onUi {
                         if (isAdded) {
                             android.widget.Toast.makeText(
                                 requireContext(),
@@ -269,10 +269,10 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
         val app = context?.applicationContext ?: return
         val id = playlistId
         val name = playlistName
-        ThreadPool.post {
+        Pool.post {
             val songs = runCatching { PlaylistDb.get(app).songs(id) }.getOrDefault(emptyList())
             if (songs.isEmpty()) {
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (isAdded) android.widget.Toast.makeText(
                         requireContext(), R.string.m3u_empty, android.widget.Toast.LENGTH_SHORT
                     ).show()
@@ -281,7 +281,7 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
             }
             val text = M3u.serialize(songs)
             val uri = runCatching { writeM3uToCache(app, name, text) }.getOrNull()
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 if (uri == null) {
                     android.widget.Toast.makeText(
@@ -314,9 +314,9 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
 
     private fun showAddSongs() {
         val ctx = requireContext()
-        ThreadPool.post {
+        Pool.post {
             val all = Library.allSongs(ctx)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 if (all.isEmpty()) return@onUi
                 val titles = all.map { it.title }
@@ -331,11 +331,11 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
                         // antes mesmo de lançar a exceção.
                         val picked = all.filterIndexed { i, _ -> checked[i] }
                         if (picked.isEmpty()) return@setPositiveButton
-                        ThreadPool.post {
+                        Pool.post {
                             var added = 0
                             val db = PlaylistDb.get(ctx)
                             picked.forEach { if (db.addSong(playlistId, it)) added++ }
-                            ThreadPool.onUi {
+                            Pool.onUi {
                                 if (!isAdded) return@onUi
                                 if (added > 0) {
                                     android.widget.Toast.makeText(

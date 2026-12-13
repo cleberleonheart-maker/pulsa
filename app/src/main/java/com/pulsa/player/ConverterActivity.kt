@@ -24,7 +24,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.pulsa.player.audio.RingtoneSetter
 import com.pulsa.player.core.Helper
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.media.ConversionService
 import com.pulsa.player.media.ConversionStore
 import com.pulsa.player.media.ConverterOptions
@@ -119,9 +119,9 @@ class ConverterActivity : AppCompatActivity() {
         if (incomingUri.isNotBlank()) {
             val title = intent.getStringExtra(EXTRA_SOURCE_TITLE).orEmpty()
             val uri = Uri.parse(incomingUri)
-            ThreadPool.post {
+            Pool.post {
                 val info = runCatching { ConverterSourceInspector.inspect(this, uri) }.getOrNull()
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (isFinishing || isDestroyed) return@onUi
                     setSource(incomingUri, ConverterSourceType.LOCAL, title, info)
                 }
@@ -296,9 +296,9 @@ class ConverterActivity : AppCompatActivity() {
         updateOutputControls()
         if (info == null && type == ConverterSourceType.LOCAL) {
             val parsed = Uri.parse(uri)
-            ThreadPool.post {
+            Pool.post {
                 val inspected = runCatching { ConverterSourceInspector.inspect(this, parsed) }.getOrNull()
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (sourceUri != uri || isFinishing || isDestroyed) return@onUi
                     sourceInfo = inspected
                     applyClipDefaults(inspected)
@@ -308,9 +308,9 @@ class ConverterActivity : AppCompatActivity() {
             }
         }
         if (info == null && type == ConverterSourceType.URL) {
-            ThreadPool.post {
+            Pool.post {
                 val inspected = runCatching { ConverterSourceInspector.inspectUrl(uri, title) }.getOrNull()
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (sourceUri != uri || isFinishing || isDestroyed) return@onUi
                     sourceInfo = inspected
                     applyClipDefaults(inspected)

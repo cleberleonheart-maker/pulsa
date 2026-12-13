@@ -3,7 +3,7 @@ package com.pulsa.player.dj
 import android.content.Context
 import com.pulsa.player.R
 import com.pulsa.player.core.CrashLogger
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.podcast.PodcastDb
 import com.pulsa.player.podcast.PodcastTranscribe
 import com.pulsa.player.playback.Playback
@@ -43,7 +43,7 @@ internal object DjPodcastAsk {
             falar(resolver(R.string.dj_voice_transcribe_none, emptyList()))
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val ep = runCatching {
                 PodcastDb.get(app).getEpisodeById(pid)
             }.getOrElse {
@@ -51,7 +51,7 @@ internal object DjPodcastAsk {
                 null
             }
             if (ep == null) {
-                ThreadPool.onUi { falar(resolver(R.string.dj_voice_transcribe_none, emptyList())) }
+                Pool.onUi { falar(resolver(R.string.dj_voice_transcribe_none, emptyList())) }
                 return@post
             }
             PodcastTranscribe.askAboutEpisode(app, ep, question) { ans ->

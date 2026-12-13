@@ -15,7 +15,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.R
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.VideoBookmarks
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.podcast.Bookmark
@@ -114,7 +114,7 @@ class ChapterSheetFragment : BottomSheetDialogFragment() {
         val app = requireContext().applicationContext
         val episode = episodeId
         val video = videoKey
-        ThreadPool.post {
+        Pool.post {
             val found = runCatching {
                 if (episode > 0L) {
                     PodcastDb.get(app).bookmarks(episode)
@@ -122,7 +122,7 @@ class ChapterSheetFragment : BottomSheetDialogFragment() {
                     VideoBookmarks.get(app).list(video)
                 }
             }.getOrDefault(emptyList())
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 bookmarks = found
                 render()
@@ -158,7 +158,7 @@ class ChapterSheetFragment : BottomSheetDialogFragment() {
                 val app = requireContext().applicationContext
                 val episode = episodeId
                 val video = videoKey
-                ThreadPool.post {
+                Pool.post {
                     runCatching {
                         if (episode > 0L) {
                             PodcastDb.get(app).addBookmark(episode, at, title)
@@ -166,7 +166,7 @@ class ChapterSheetFragment : BottomSheetDialogFragment() {
                             VideoBookmarks.get(app).add(video, at, title)
                         }
                     }
-                    ThreadPool.onUi { if (isAdded) loadBookmarks() }
+                    Pool.onUi { if (isAdded) loadBookmarks() }
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -184,7 +184,7 @@ class ChapterSheetFragment : BottomSheetDialogFragment() {
                 val app = requireContext().applicationContext
                 val episode = episodeId
                 val video = videoKey
-                ThreadPool.post {
+                Pool.post {
                     runCatching {
                         if (episode > 0L) {
                             PodcastDb.get(app).deleteBookmark(bookmarkId)
@@ -192,7 +192,7 @@ class ChapterSheetFragment : BottomSheetDialogFragment() {
                             VideoBookmarks.get(app).delete(bookmarkId)
                         }
                     }
-                    ThreadPool.onUi { if (isAdded) loadBookmarks() }
+                    Pool.onUi { if (isAdded) loadBookmarks() }
                 }
             }
             .setNegativeButton(R.string.cancel, null)

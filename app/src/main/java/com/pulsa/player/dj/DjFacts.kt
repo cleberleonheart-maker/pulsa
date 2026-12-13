@@ -1,6 +1,6 @@
 package com.pulsa.player.dj
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.Context
 import android.os.SystemClock
@@ -115,13 +115,13 @@ object DjFacts {
             onResult(null)
             return
         }
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val facts = musicBrainzFacts(key)
             synchronized(remoteCache) {
                 remoteCache[key] = facts
                 remoteInFlight.remove(key)
             }
-            ThreadPool.onUi { onResult(pickFact(key, facts)) }
+            Pool.onUi { onResult(pickFact(key, facts)) }
         }
     }
 

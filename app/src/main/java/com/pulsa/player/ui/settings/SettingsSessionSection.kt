@@ -18,7 +18,7 @@ import com.pulsa.player.R
 import com.pulsa.player.SettingsActivity
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.sync.Handoff
 import com.pulsa.player.sync.MirrorQr
 import com.pulsa.player.sync.MirrorSync
@@ -58,12 +58,16 @@ internal fun SettingsActivity.mirrorMenu() {
 }
 
 internal fun SettingsActivity.createSession() {
-    ThreadPool.postNetwork {
+    Pool.postNetwork {
         val res = sessionCall("""{"create":true}""")
         runOnUiThread {
-            val code = runCatching { JSONObject(res) }.getOrNull()?.optString("code")
+            val code = runCatching { JSONObject(res.body) }.getOrNull()?.optString("code")
             if (code.isNullOrBlank()) {
-                Toast.makeText(this, R.string.mirror_error, Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    if (res.tokenRecusado) R.string.mirror_token_rejected else R.string.mirror_error,
+                    Toast.LENGTH_LONG
+                ).show()
                 return@runOnUiThread
             }
             Settings.setMirrorCode(this, code)
@@ -156,12 +160,16 @@ internal fun SettingsActivity.joinByTypingDialog() {
 }
 
 internal fun SettingsActivity.joinWithCode(code: String) {
-    ThreadPool.postNetwork {
+    Pool.postNetwork {
         val res = sessionGet(code)
-        val ok = runCatching { JSONObject(res) }.getOrNull()?.optBoolean("ok", false) == true
+        val ok = runCatching { JSONObject(res.body) }.getOrNull()?.optBoolean("ok", false) == true
         runOnUiThread {
             if (!ok) {
-                Toast.makeText(this, R.string.mirror_error, Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    if (res.tokenRecusado) R.string.mirror_token_rejected else R.string.mirror_error,
+                    Toast.LENGTH_LONG
+                ).show()
                 return@runOnUiThread
             }
             Settings.setMirrorCode(this, code)
@@ -186,7 +194,7 @@ internal fun SettingsActivity.joinWithCode(code: String) {
 }
 
 internal fun SettingsActivity.leaveSession() {
-    ThreadPool.postNetwork {
+    Pool.postNetwork {
         sessionCall("""{"leave":true}""")
         Settings.setMirrorCode(self, "")
         Settings.setMirrorHost(self, false)
@@ -442,6 +450,21 @@ internal fun SettingsActivity.promptServerToken() {
         isSingleLine = true
         setPadding(48, 16, 48, 16)
     }
+    val protectedInput = EditText(this).apply {
+        if (Settings.hasCustomProtectedToken(self)) {
+            setText(Settings.protectedToken(self))
+        }
+        hint = getString(R.string.server_protected_token_hint)
+        inputType = android.text.InputType.TYPE_CLASS_TEXT
+        maxLines = 1
+        isSingleLine = true
+        setPadding(48, 16, 48, 16)
+    }
+    val protectedLabel = TextView(this).apply {
+        text = getString(R.string.server_protected_token_subtitle)
+        setTextSize(12f)
+        setPadding(48, 8, 48, 8)
+    }
     val cloudInput = EditText(this).apply {
         if (Settings.hasCustomCloudToken(self)) {
             setText(Settings.cloudToken(self))
@@ -460,6 +483,8 @@ internal fun SettingsActivity.promptServerToken() {
     val box = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         addView(input)
+        addView(protectedLabel)
+        addView(protectedInput)
         addView(cloudLabel)
         addView(cloudInput)
     }
@@ -469,6 +494,7 @@ internal fun SettingsActivity.promptServerToken() {
         .setView(box)
         .setPositiveButton(R.string.save) { _, _ ->
             Settings.setTelemetryToken(this, input.text.toString().trim())
+            Settings.setProtectedToken(this, protectedInput.text.toString().trim())
             Settings.setCloudToken(this, cloudInput.text.toString().trim())
             refreshServerToken()
             Toast.makeText(this, R.string.server_token_saved, Toast.LENGTH_SHORT).show()
@@ -477,7 +503,16 @@ internal fun SettingsActivity.promptServerToken() {
         .show()
 }
 
-internal fun SettingsActivity.sessionCall(body: String): String {
+/**
+ * Resposta de uma chamada de sessão.
+ *
+ * [tokenRecusado] separa "o servidor recusou o token desta rota" de "não deu" — sem
+ * isso, a tela mostrava a mesma mensagem genérica para token errado, servidor fora do
+ * ar e sessão inexistente, e a pessoa não tinha como saber onde olhar.
+ */
+internal class SessionReply(val body: String, val tokenRecusado: Boolean = false)
+
+internal fun SettingsActivity.sessionCall(body: String): SessionReply {
     val device = Settings.deviceId(this)
     for (base in sessionHosts()) {
         try {
@@ -487,22 +522,27 @@ internal fun SettingsActivity.sessionCall(body: String): String {
             conn.readTimeout = 2500
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             conn.setRequestProperty("X-Pulsa-Device", device)
-            conn.setRequestProperty("X-Pulsa-Token", Settings.telemetryToken(this))
+            conn.setRequestProperty("X-Pulsa-Token", Settings.protectedToken(this))
             Net.user(this, conn)
             conn.doOutput = true
             conn.setFixedLengthStreamingMode(body.toByteArray().size)
             conn.outputStream.use { it.write(body.toByteArray()) }
-            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            val http = conn.responseCode
+            val recusou = http == 401 || http == 403
+            if (recusou) Net.registraTokenRecusado(this, "/session")
+            val text = if (http == 200) {
+                conn.inputStream.bufferedReader().use { it.readText() }
+            } else ""
             Net.close(conn)
-            return text
+            return SessionReply(text, recusou)
         } catch (t: Throwable) {
             CrashLogger.writeLog(applicationContext, "SETTINGS: enviar sessao falhou -> $t")
         }
     }
-    return ""
+    return SessionReply("")
 }
 
-internal fun SettingsActivity.sessionGet(code: String): String {
+internal fun SettingsActivity.sessionGet(code: String): SessionReply {
     val device = Settings.deviceId(this)
     for (base in sessionHosts()) {
         try {
@@ -512,16 +552,21 @@ internal fun SettingsActivity.sessionGet(code: String): String {
             conn.connectTimeout = 2000
             conn.readTimeout = 2500
             conn.setRequestProperty("X-Pulsa-Device", device)
-            conn.setRequestProperty("X-Pulsa-Token", Settings.telemetryToken(this))
+            conn.setRequestProperty("X-Pulsa-Token", Settings.protectedToken(this))
             Net.user(this, conn)
-            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            val http = conn.responseCode
+            val recusou = http == 401 || http == 403
+            if (recusou) Net.registraTokenRecusado(this, "/session")
+            val text = if (http == 200) {
+                conn.inputStream.bufferedReader().use { it.readText() }
+            } else ""
             Net.close(conn)
-            return text
+            return SessionReply(text, recusou)
         } catch (t: Throwable) {
             CrashLogger.writeLog(applicationContext, "SETTINGS: ler sessao falhou -> $t")
         }
     }
-    return ""
+    return SessionReply("")
 }
 
 internal fun SettingsActivity.sessionHosts(): List<String> = Settings.serverCandidates(this)

@@ -15,7 +15,7 @@ import com.pulsa.player.ui.adapter.SongListAdapter
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Permissions
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.playback.QueueKey
 
 class SongsTabFragment : Fragment(), HighlightSync {
@@ -79,7 +79,7 @@ class SongsTabFragment : Fragment(), HighlightSync {
         }
         if (loading) return
         loading = true
-        ThreadPool.post {
+        Pool.post {
             val songs = try {
                 Library.allSongs(ctx)
             } catch (t: Throwable) {
@@ -90,7 +90,7 @@ class SongsTabFragment : Fragment(), HighlightSync {
             } else {
                 songs
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 CrashLogger.writeLog(ctx, "MARK: Songs carregados=" + ordered.size)
                 loading = false
                 if (isAdded) {

@@ -1,7 +1,7 @@
 package com.pulsa.player.dj
 
 import android.content.Context
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.Library
 import com.pulsa.player.model.Song
 
@@ -41,6 +41,6 @@ object AvatarFavorites {
     }
 
     fun favorite(context: Context, onResult: (Song?) -> Unit) {
-        ThreadPool.post { onResult(favorite(context)) }
+        Pool.post { onResult(favorite(context)) }
     }
 }

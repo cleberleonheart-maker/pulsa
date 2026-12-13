@@ -15,7 +15,7 @@ import com.pulsa.player.model.Song
  * F3 — o podcast sobre o Room, com o [FeedParser] como único ponto que entende XML.
  *
  * Assíncrono por dentro ([refresh]) e síncrono para o resto do app, como o `PlaylistDb`: quem
- * chama já está em `ThreadPool.post`, e os testes rodam sem aparelho.
+ * chama já está em `Pool.post`, e os testes rodam sem aparelho.
  */
 class PodcastDb(
     val dao: PodcastDao,

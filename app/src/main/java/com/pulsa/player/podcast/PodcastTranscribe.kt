@@ -6,7 +6,7 @@ import android.util.Log
 import com.pulsa.player.R
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.db.PodcastTranscriptEntity
 import com.pulsa.player.data.db.PulsaDatabase
 import com.pulsa.player.dj.DjSuggest
@@ -115,7 +115,7 @@ object PodcastTranscribe {
             return
         }
 
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             var ok = false
             try {
                 val segments = transcribe(context, episode, key)
@@ -150,7 +150,7 @@ object PodcastTranscribe {
                         )
                     }
                 }
-                ThreadPool.onUi { concluir(episode.id, ok, if (ok) null else "transcribe_failed", onDone) }
+                Pool.onUi { concluir(episode.id, ok, if (ok) null else "transcribe_failed", onDone) }
             }
         }
     }
@@ -188,7 +188,7 @@ object PodcastTranscribe {
         question: String,
         onAnswer: (String?) -> Unit
     ) {
-        ThreadPool.post {
+        Pool.post {
             val transcript = runCatching {
                 getTranscript(context, episode.id)
             }.getOrElse { t ->
@@ -206,16 +206,16 @@ object PodcastTranscribe {
             }
             transcribeIfNeeded(context, episode) { ok, msg ->
                 if (!ok) {
-                    ThreadPool.onUi { onAnswer(msg ?: "transcribe_none") }
+                    Pool.onUi { onAnswer(msg ?: "transcribe_none") }
                     return@transcribeIfNeeded
                 }
                 // A transcrição ficou pronta: reler o banco também sai da main thread.
-                ThreadPool.post {
+                Pool.post {
                     val fresh = runCatching { getTranscript(context, episode.id) }.getOrNull()
                     if (fresh != null && fresh.segments.isNotEmpty()) {
                         answerWithTranscript(context, episode, fresh, question, onAnswer)
                     } else {
-                        ThreadPool.onUi { onAnswer("transcribe_none") }
+                        Pool.onUi { onAnswer("transcribe_none") }
                     }
                 }
             }
@@ -471,7 +471,7 @@ Regras:
     ) {
         val relevant = PodcastTranscriptParser.findRelevant(transcript.segments, question)
         if (relevant.isEmpty()) {
-            ThreadPool.onUi { onAnswer("transcribe_no_match") }
+            Pool.onUi { onAnswer("transcribe_no_match") }
             return
         }
         val quote = relevant.first()
@@ -481,11 +481,11 @@ Regras:
 
         val key = Settings.geminiKey(context)
         if (key.isBlank()) {
-            ThreadPool.onUi { onAnswer(offline) }
+            Pool.onUi { onAnswer(offline) }
             return
         }
 
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val answer = try {
                 val contextText = relevant.joinToString("\n\n") {
                     "[${PodcastTranscriptParser.formatTime(it.startMs)}] ${it.text}"
@@ -531,7 +531,7 @@ Regras:
                 Log.w(TAG, "erro ao perguntar sobre episódio", t)
                 offline
             }
-            ThreadPool.onUi { onAnswer(answer) }
+            Pool.onUi { onAnswer(answer) }
         }
     }
 }

@@ -12,7 +12,7 @@ import android.util.LruCache
 import android.util.Size
 import android.widget.ImageView
 import com.pulsa.player.R
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.model.Song
 import java.io.File
 
@@ -62,11 +62,11 @@ object ArtLoader {
         }
         imageView.tag = albumId.toString()
         val context = imageView.context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val bitmap = decode(context, albumId, path)
             if (bitmap != null) {
                 cache.put(albumId, bitmap)
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (imageView.tag == albumId.toString()) {
                         imageView.setImageBitmap(bitmap)
                         imageView.clearColorFilter()
@@ -96,15 +96,15 @@ object ArtLoader {
             return
         }
         // A tag é o que impede o frame de cair numa `ImageView` que já mudou de faixa
-        // enquanto o `ThreadPool.post` trabalhava.
+        // enquanto o `Pool.post` trabalhava.
         imageView.tag = key.toString()
         val context = imageView.context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val disk = videoArtFile(context, videoId)
             val bitmap = runCatching {
                 if (disk.exists()) BitmapFactory.decodeFile(disk.absolutePath) else null
             }.getOrNull() ?: videoFrame(context, videoId)?.also { saveToDisk(disk, it) }
-            ThreadPool.onUi {
+            Pool.onUi {
                 // A view pode ter sido reciclada entre o post e a volta: sem esta
                 // comparação, o frame do vídeo velho aparece na música nova.
                 if (imageView.tag != key.toString()) return@onUi
@@ -309,10 +309,10 @@ object ArtLoader {
         }
         imageView.tag = key
         val context = imageView.context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val bitmap = decodeForSong(context, song)
             val fallback = if (bitmap == null) cache.get(song.albumId) else null
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (imageView.tag != key) return@onUi
                 if (bitmap != null) {
                     namedCache.put(key, bitmap)
@@ -337,9 +337,9 @@ object ArtLoader {
         }
         imageView.tag = key
         val context = imageView.context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val bitmap = decodeArtist(context, name)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (imageView.tag != key) return@onUi
                 if (bitmap != null) {
                     namedCache.put(key, bitmap)
@@ -353,7 +353,7 @@ object ArtLoader {
     }
 
     private fun saveToDisk(file: File, bitmap: Bitmap) {
-        ThreadPool.post {
+        Pool.post {
             runCatching {
                 file.parentFile?.mkdirs()
                 file.outputStream().use { out ->

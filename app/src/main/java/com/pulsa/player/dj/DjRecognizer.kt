@@ -2,7 +2,7 @@ package com.pulsa.player.dj
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Settings
 import com.pulsa.player.sync.Telemetry
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.Context
 import android.media.AudioFormat
@@ -25,19 +25,19 @@ object DjRecognizer {
     fun recognize(context: Context, onResult: (Result?, error: String?) -> Unit) {
         val token = Settings.recToken(context)
         if (token.isBlank()) {
-            ThreadPool.onUi { onResult(null, "no_token") }
+            Pool.onUi { onResult(null, "no_token") }
             return
         }
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             try {
                 val wav = captureWav()
                 if (wav == null) {
-                    ThreadPool.onUi { onResult(null, "mic_failed") }
+                    Pool.onUi { onResult(null, "mic_failed") }
                     return@postNetwork
                 }
                 val json = queryAudD(token, wav)
                 if (json == null) {
-                    ThreadPool.onUi { onResult(null, "network") }
+                    Pool.onUi { onResult(null, "network") }
                     return@postNetwork
                 }
                 val status = runCatching { json.getString("status") }.getOrNull()
@@ -45,26 +45,26 @@ object DjRecognizer {
                     val err = runCatching { json.getJSONObject("error") }
                         .getOrNull() ?: runCatching { json.getJSONObject("result") }.getOrNull()
                     val code = runCatching { err?.getInt("error_code") }.getOrDefault(0)
-                    ThreadPool.onUi { onResult(null, "audd_error:$code") }
+                    Pool.onUi { onResult(null, "audd_error:$code") }
                     return@postNetwork
                 }
                 val result = runCatching { json.getJSONObject("result") }.getOrNull()
                 if (result == null) {
-                    ThreadPool.onUi { onResult(null, null) }
+                    Pool.onUi { onResult(null, null) }
                     return@postNetwork
                 }
                 val title = runCatching { result.getString("title") }.getOrDefault("").trim()
                 val artist = runCatching { result.getString("artist") }.getOrDefault("").trim()
                 val album = runCatching { result.getString("album") }.getOrNull()?.trim()
                 if (title.isBlank()) {
-                    ThreadPool.onUi { onResult(null, null) }
+                    Pool.onUi { onResult(null, null) }
                     return@postNetwork
                 }
-                ThreadPool.onUi { onResult(Result(title, artist, album), null) }
+                Pool.onUi { onResult(Result(title, artist, album), null) }
             } catch (t: Throwable) {
                 CrashLogger.writeLog(context, "REC: pipe falhou  $t")
                 Telemetry.log(context, "REC erro interno $t")
-                ThreadPool.onUi { onResult(null, "internal") }
+                Pool.onUi { onResult(null, "internal") }
             }
         }
     }

@@ -30,12 +30,12 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.60):
-→ PRIVACIDAD
-• La política ahora indica cuánto tiempo conserva cada servicio externo lo que recibe.
-• También advierte que borrar tus datos en Pulsa no los borra en esos servicios.
-• En Gemini, el nivel gratuito puede usar el audio y el texto que envías para mejorar productos de Google.
-• Los datos solo se envían a esos servicios para las funciones que actives.
+    <string name="changelog">Novedades de esta versión (5.12.61):
+→ INTERNO
+• El trabajo en segundo plano de la app ahora se ejecuta con coroutines (kotlinx.coroutines).
+• Los nombres de los hilos y el comportamiento de las pantallas siguen igual.
+• Un error en una tarea en segundo plano ya no se lleva por delante a las demás.
+• El CI ahora comprueba que el servidor público está en pie y acepta el token de la app.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -324,6 +324,7 @@
     <string name="login_password_short">La contraseña debe tener al menos 4 caracteres</string>
     <string name="login_password_mismatch">Las contraseñas no coinciden</string>
     <string name="login_wrong">Usuario o contraseña incorrectos</string>
+    <string name="login_failed">No se pudo completar el acceso. Inténtalo de nuevo.</string>
     <string name="login_created_toast">¡Cuenta creada! Bienvenido(a) a Pulsa</string>
     <string name="login_forgot">Olvidé mi acceso</string>
     <string name="login_forgot_confirm">¿Borrar el acceso actual? Podrás crear una cuenta nueva.</string>
@@ -1152,6 +1153,9 @@
     <string name="server_token_subtitle">Clave de acceso a tu servidor. Usa el mismo token en los otros dispositivos y en el servidor.</string>
     <string name="server_token_hint">Pega aquí el token del servidor</string>
     <string name="server_cloud_token_hint">Token de la nube (opcional)</string>
+    <string name="server_protected_token_hint">Token de las rutas protegidas (opcional)</string>
+    <string name="server_protected_token_subtitle">El servidor público protege la sesión y el comando remoto (/session y /cmd) con otro secreto. Pégalo aquí. En blanco vale el token de arriba.</string>
+    <string name="mirror_token_rejected">El servidor rechazó el token de esta ruta. Pega el token de las rutas protegidas en Configuración → Servidor.</string>
     <string name="server_cloud_token_subtitle">Si el servidor protege la carpeta de la nube (/cloud) con otro secreto, pégalo aquí. En blanco vale el token de arriba.</string>
     <string name="server_token_saved">¡Token guardado!</string>
     <string name="server_token_missing">Predeterminado de la app (sin token propio)</string>

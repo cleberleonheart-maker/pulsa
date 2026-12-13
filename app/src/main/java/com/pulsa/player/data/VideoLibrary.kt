@@ -5,7 +5,7 @@ import android.content.Context
 import android.provider.MediaStore
 import com.pulsa.player.model.Video
 import com.pulsa.player.core.Permissions
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 object VideoLibrary {
 
@@ -46,9 +46,9 @@ object VideoLibrary {
         ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, videoId)
 
     fun load(context: Context, onResult: (List<Video>) -> Unit) {
-        ThreadPool.post {
+        Pool.post {
             val videos = all(context)
-            ThreadPool.onUi { onResult(videos) }
+            Pool.onUi { onResult(videos) }
         }
     }
 }

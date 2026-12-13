@@ -5,7 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import com.pulsa.player.R
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.Library
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
@@ -65,10 +65,10 @@ object TamiRadio {
         if (active) return
         val ctx = context.applicationContext
         app = ctx
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(ctx)
             if (songs.isEmpty()) {
-                ThreadPool.onUi {
+                Pool.onUi {
                     speak(ctx.getString(R.string.radio_need_format, Settings.assistantName(ctx)))
                 }
                 return@post
@@ -79,7 +79,7 @@ object TamiRadio {
                 queue.remove(fav)
                 queue.add(0, fav)
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 Telemetry.log(ctx, "TamiRadio start n=${queue.size} fav=${fav?.title}")
                 Playback.setShuffle(true)
                 Playback.setRepeatAll(true)
@@ -156,10 +156,10 @@ object TamiRadio {
         // Radio ligada mas nada tocando: a Virgin comeca uma musica de verdade,
         // e so entao fala qual e. Antes ela falava "vamos comecar com essa
         // musica" e nao tocava nada.
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(ctx)
             val picked = songs.shuffled().firstOrNull()
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!active) return@onUi
                 if (picked == null) {
                     speak(listOf(greet, time).filter { it.isNotBlank() }.joinToString(" "))

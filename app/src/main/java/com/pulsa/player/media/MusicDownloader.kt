@@ -1,7 +1,7 @@
 package com.pulsa.player.media
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Helper
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.ContentUris
 import android.content.ContentValues
@@ -43,7 +43,7 @@ object MusicDownloader {
         name: String,
         onDone: (ok: Boolean, message: String?) -> Unit
     ) {
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             var ok = false
             var message: String? = null
             try {
@@ -63,7 +63,7 @@ object MusicDownloader {
             } catch (t: Throwable) {
                 message = context.getString(R.string.download_failed, name)
             }
-            ThreadPool.onUi { onDone(ok, message) }
+            Pool.onUi { onDone(ok, message) }
         }
     }
 

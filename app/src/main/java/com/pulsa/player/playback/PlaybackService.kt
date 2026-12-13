@@ -29,6 +29,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
@@ -46,7 +47,7 @@ import androidx.media3.cast.CastPlayer
 import com.google.android.gms.cast.framework.CastContext
 import com.pulsa.player.cast.CastBridge
 import com.pulsa.player.cast.SwitchablePlayer
-import com.pulsa.player.media.IcyDataSourceFactory
+import com.pulsa.player.media.IcyMetadata
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.ListenableFuture
@@ -86,7 +87,7 @@ import com.pulsa.player.core.NetworkStatus
 import com.pulsa.player.core.RadioStations
 import com.pulsa.player.core.KidsFilter
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.podcast.PodcastCache
 import com.pulsa.player.podcast.AdSkip
@@ -690,7 +691,7 @@ class PlaybackService : MediaLibraryService() {
      * o preset do EQ entrar com o gênero correto — sem a varredura do MediaStore na main.
      */
     private fun warmGenresAsync() {
-        ThreadPool.post {
+        Pool.post {
             val changed = runCatching { Library.prewarmGenres(applicationContext) }.getOrDefault(false)
             if (changed) mainHandler.post { attachEffects() }
         }
@@ -852,16 +853,16 @@ class PlaybackService : MediaLibraryService() {
         // trava). Por isso a reconstrução vai para a thread de rede e só o `start()` volta
         // para a main, que é onde o player vive.
         val extras = parseQueueExtras()
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val songs = runCatching { resolveSavedQueue(keys, extras) }.getOrDefault(emptyList())
             if (songs.isEmpty()) {
                 // Toda a fila sumiu do MediaStore (fotos apagadas, sdcard removido) ou da
                 // base de podcast. Não tenta de novo em todo boot e não deixa lixo salvo.
-                ThreadPool.onUi { Settings.clearQueueState(this@PlaybackService) }
+                Pool.onUi { Settings.clearQueueState(this@PlaybackService) }
                 return@postNetwork
             }
             val index = QueueKey.reanchor(keys, savedIndex, QueueKey.encodeAll(songs))
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (index < 0) {
                     Settings.clearQueueState(this@PlaybackService)
                     return@onUi
@@ -1633,7 +1634,7 @@ class PlaybackService : MediaLibraryService() {
         // background e só aplicamos na main — mutar `queue` e mexer no player/notificação de
         // fora da main causava "wrong thread" no ExoPlayer e corrida com `enqueue`/`next`
         // (que escrevem `queue` na main) revertendo a fila.
-        ThreadPool.post {
+        Pool.post {
             val meta = runCatching { PlaylistDb.get(this).songMeta(id) }.getOrNull() ?: return@post
             mainHandler.post { applyCurrentMeta(id, meta) }
         }
@@ -1901,7 +1902,7 @@ class PlaybackService : MediaLibraryService() {
      * `mediaItemFor` roda no callback do ExoPlayer, na main thread, e o `PodcastDb` é Room: uma
      * query aqui lançaria `IllegalStateException` no exato instante de dar play. Por isso o
      * endereço vem do [PodcastCache], que o `PodcastDb` preenche no mesmo acesso que já leu os
-     * episódios, num `ThreadPool.post`.
+     * episódios, num `Pool.post`.
      *
      * `null` quando o episódio não está no cache: o `Uri.fromFile` abaixo receberia a string
      * `"podcast:123"` e o player daria `onTrackError` — erro visível, que é melhor do que um
@@ -1933,16 +1934,11 @@ class PlaybackService : MediaLibraryService() {
      * duplo (item 130) precisa de uma **segunda** instância idêntica à principal.
      */
     private fun buildPlayer(): ExoPlayer {
-        var owner: ExoPlayer? = null
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(USER_AGENT)
             .setConnectTimeoutMs(10000)
             .setReadTimeoutMs(10000)
             .setAllowCrossProtocolRedirects(true)
-            .setDefaultRequestProperties(mapOf("Icy-MetaData" to "1"))
-        val icy = IcyDataSourceFactory(http) { title ->
-            if (owner != null && owner === player) onRadioTitle(title)
-        }
         val p = ExoPlayer.Builder(this, SpatialRenderersFactory(this))
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -1953,11 +1949,10 @@ class PlaybackService : MediaLibraryService() {
             )
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .setMediaSourceFactory(
-                DefaultMediaSourceFactory(DefaultDataSource.Factory(this, icy))
+                DefaultMediaSourceFactory(DefaultDataSource.Factory(this, http))
                     .setSubtitleParserFactory(DefaultSubtitleParserFactory())
             )
             .build()
-        owner = p
         val l = listenerFor(p)
         playerListeners[p] = l
         p.addListener(l)
@@ -2007,7 +2002,17 @@ class PlaybackService : MediaLibraryService() {
         override fun onPlayerError(error: PlaybackException) {
             if (p !== player) return
             if (::sessionPlayer.isInitialized && sessionPlayer.isCasting) return
+            CrashLogger.writeLog(
+                applicationContext,
+                "PLAYBACK: erro em ${currentSong?.radioUrl?.let(CrashLogger::urlSemQuery) ?: "item local"} -> $error"
+            )
             onTrackError()
+        }
+
+        override fun onMetadata(metadata: Metadata) {
+            if (p !== player) return
+            if (::sessionPlayer.isInitialized && sessionPlayer.isCasting) return
+            IcyMetadata.title(metadata)?.let { onRadioTitle(it) }
         }
     }
 
@@ -2054,7 +2059,7 @@ class PlaybackService : MediaLibraryService() {
             if (id < 0L || id == learnedId) return
             learnedId = id
             // Gravação de banco fora da main: `prepareCurrent` roda no meio da troca de faixa.
-            ThreadPool.post { DjLearn.recordPlay(app, id) }
+            Pool.post { DjLearn.recordPlay(app, id) }
             return
         }
         // Vídeo/podcast/rádio/stream: só o histórico por tipo, com a chave negativa própria —
@@ -2062,7 +2067,7 @@ class PlaybackService : MediaLibraryService() {
         val key = DjLearn.typedKey(s) ?: return
         if (key == learnedId) return
         learnedId = key
-        ThreadPool.post { DjLearn.recordTyped(app, s) }
+        Pool.post { DjLearn.recordTyped(app, s) }
     }
 
     /** Último `id` já registrado no aprendizado; evita contar o mesmo toque duas vezes. */
@@ -2084,7 +2089,7 @@ class PlaybackService : MediaLibraryService() {
         if (bingeQueuedKey == key) return
         bingeQueuedKey = key
         val app = applicationContext
-        ThreadPool.post {
+        Pool.post {
             val db = runCatching { PodcastDb.get(app) }.getOrNull() ?: return@post
             val current = runCatching { db.episode(epId) }.getOrNull() ?: return@post
             val unplayed = runCatching { db.unplayed(current.podcastId) }.getOrDefault(emptyList())
@@ -2094,7 +2099,7 @@ class PlaybackService : MediaLibraryService() {
             val feedTitle = runCatching { db.feed(current.podcastId)?.title }
                 .getOrNull() ?: song.artist
             val nextSong = runCatching { db.toSong(feedTitle, next) }.getOrNull() ?: return@post
-            ThreadPool.onUi {
+            Pool.onUi {
                 val already = queue.any { it.path == nextSong.path }
                 if (already) return@onUi
                 enqueue(listOf(nextSong))
@@ -2261,7 +2266,7 @@ class PlaybackService : MediaLibraryService() {
             val pares = mediaItems.map { it.mediaId to it }
             val kids = Settings.kidsMode(this@PlaybackService)
             val future = SettableFuture.create<MutableList<MediaItem>>()
-            ThreadPool.post {
+            Pool.post {
                 val out = if (kids) {
                     pares.mapNotNull { (id, orig) ->
                         val song = libraryTree.songFor(id)
@@ -2286,7 +2291,7 @@ class PlaybackService : MediaLibraryService() {
          * monta a fila, prepara e publica o estado.
          *
          * A tradução (Room/MediaStore) roda em background; o `start()` volta para a main via
-         * [ThreadPool.onUi] porque o ExoPlayer só é chamado de lá.
+         * [Pool.onUi] porque o ExoPlayer só é chamado de lá.
          */
         override fun onSetMediaItems(
             mediaSession: MediaSession,
@@ -2298,7 +2303,7 @@ class PlaybackService : MediaLibraryService() {
             val ids = mediaItems.map { it.mediaId }
             val kids = Settings.kidsMode(this@PlaybackService)
             val future = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
-            ThreadPool.post {
+            Pool.post {
                 val resolved = ids.mapNotNull { libraryTree.songFor(it) }
                 val songs = KidsFilter.filter(resolved, kids)
                 if (songs.isEmpty()) {
@@ -2319,7 +2324,7 @@ class PlaybackService : MediaLibraryService() {
                     songs.indexOfFirst { it.id == cur.id && it.path == cur.path }
                 }?.takeIf { it >= 0 } ?: 0
                 val items = songs.map { mediaItemFor(it) }
-                ThreadPool.onUi {
+                Pool.onUi {
                     start(songs, at)
                     future.set(
                         MediaSession.MediaItemsWithStartPosition(items, at, startPositionMs)
@@ -2455,12 +2460,12 @@ class PlaybackService : MediaLibraryService() {
     private fun restorePodcastPosition(song: Song, p: ExoPlayer) {
         val episodeId = song.podcastId ?: return
         val expectedKey = QueueKey.encode(song)
-        ThreadPool.post {
+        Pool.post {
             val saved = runCatching {
                 PodcastDb.get(applicationContext).episode(episodeId)
             }.getOrNull()
             val position = saved?.positionMs ?: 0L
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!QueueKey.sameType(Playback.currentKey, expectedKey)) return@onUi
                 // A duração é lida AGORA, na main, e não no READY: numa fonte sem duração
                 // declarada (episódio via HLS/proxy, `C.TIME_UNSET`), `duration` ainda era
@@ -2736,7 +2741,7 @@ class PlaybackService : MediaLibraryService() {
         // A virada só pode acontecer se o episódio resumido ainda for o atual: se o usuário
         // pulou na mão enquanto o texto vinha, quem manda é o pulo dele, não o resumo.
         val proceed = Runnable { if (currentSong?.id == songId) onContinue() }
-        ThreadPool.post {
+        Pool.post {
             val db = runCatching { PodcastDb.get(app) }.getOrNull()
             val ep = db?.let { runCatching { it.episode(epId) }.getOrNull() }
             val description = ep?.description.orEmpty()
@@ -2750,7 +2755,7 @@ class PlaybackService : MediaLibraryService() {
                 }
             }.getOrNull()
 
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (summary.isNullOrBlank()) { proceed.run(); return@onUi }
                 val voice = bgVoice ?: DjVoice(
                     this, Settings.languageTag(Settings.language(this))
@@ -2956,7 +2961,7 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun savePodcastPosition(song: Song, positionMs: Long) {
         val episodeId = song.podcastId ?: return
-        ThreadPool.post {
+        Pool.post {
             runCatching {
                 val db = PodcastDb.get(applicationContext)
                 db.setPosition(episodeId, positionMs)
@@ -3211,9 +3216,9 @@ class PlaybackService : MediaLibraryService() {
         // Chave capturada agora: no `onUi` a fila pode já ter andado, e comparar `id` direto
         // deixaria a capa de uma faixa antiga virar a notificação da nova.
         val key = QueueKey.encode(song) ?: return
-        ThreadPool.post {
+        Pool.post {
             val bmp = ArtLoader.decodeForSong(applicationContext, song)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (bmp != null) {
                     largeIcon = bmp
                     if (QueueKey.sameType(QueueKey.encode(currentSong ?: return@onUi), key)) {
@@ -3243,9 +3248,9 @@ class PlaybackService : MediaLibraryService() {
         if (key == lyricKey) return
         lyricKey = key
         lyricLines = emptyList()
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val result = Lyrics.resolve(song, applicationContext)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (QueueKey.sameType(QueueKey.encode(currentSong ?: return@onUi), key)) {
                     lyricLines = result?.lines.orEmpty()
                 }
@@ -3259,7 +3264,7 @@ class PlaybackService : MediaLibraryService() {
         val clean = title.trim()
         if (clean.isEmpty() || clean == radioNowPlaying) return
         radioNowPlaying = clean
-        ThreadPool.onUi {
+        Pool.onUi {
             val song = currentSong
             if (song?.isRadio != true) return@onUi
             Playback.notifyRadioMeta(clean)

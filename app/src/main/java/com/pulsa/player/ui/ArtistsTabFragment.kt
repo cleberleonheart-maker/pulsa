@@ -14,7 +14,7 @@ import com.pulsa.player.data.Library
 import com.pulsa.player.model.Artist
 import com.pulsa.player.ui.adapter.ArtistListAdapter
 import com.pulsa.player.core.Permissions
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 class ArtistsTabFragment : Fragment() {
 
@@ -61,9 +61,9 @@ class ArtistsTabFragment : Fragment() {
         }
         if (loading) return
         loading = true
-        ThreadPool.post {
+        Pool.post {
             val artists = Library.artists(ctx)
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading = false
                 if (isAdded) {
                     headerContainer?.visibility = View.GONE

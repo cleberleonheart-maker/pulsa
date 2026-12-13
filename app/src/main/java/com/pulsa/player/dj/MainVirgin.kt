@@ -33,7 +33,7 @@ import com.pulsa.player.core.RadioEnergy
 import com.pulsa.player.core.RadioStations
 import com.pulsa.player.core.ResumeInfo
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.model.RemoteSongs
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.VideoLibrary
@@ -279,7 +279,7 @@ class MainVirgin(
         // Ignora o eco da própria voz da Virgin logo apos ela terminar de falar,
         // evitando o loop em que ela se escuta e reage.
         if (SystemClock.elapsedRealtime() - virginLastSpeechEndMs < 1500L) return
-        ThreadPool.onUi { resolveVirginCommand(text) }
+        Pool.onUi { resolveVirginCommand(text) }
     }
 
     /** Comando chegando do mãos-livres (serviço em segundo plano, música tocando). */
@@ -294,7 +294,7 @@ class MainVirgin(
             return
         }
         if (SystemClock.elapsedRealtime() - virginLastSpeechEndMs < 1500L) return
-        ThreadPool.onUi { resolveHandsFreeCommand(text) }
+        Pool.onUi { resolveHandsFreeCommand(text) }
     }
 
     fun canHandsFreeFollowUp(): Boolean =
@@ -363,7 +363,7 @@ class MainVirgin(
                     // (`virginOn` `true`, ícone aceso, nenhuma janela aberta). O toque
                     // seguinte no ícone é toggle, e com `virginOn` `true` ele desligava
                     // tudo em vez de reabrir a janela — o "dou dois toques e ela some".
-                    ThreadPool.onUi { stopVirgin(silent = true) }
+                    Pool.onUi { stopVirgin(silent = true) }
                 }
             }
         )
@@ -481,7 +481,7 @@ class MainVirgin(
             voice.speak(text, lang) {
                 virginLastSpeechEndMs = SystemClock.elapsedRealtime()
                 if (duckAmbient) Ambient.setDuck(1f)
-                ThreadPool.onUi {
+                Pool.onUi {
                     Playback.setMicListening(false)
                     if (!hold) resumeVirginSpeech()
                 }
@@ -523,10 +523,10 @@ class MainVirgin(
     private fun virgRelaxMix() = virgCalmMix(sleep = false, speakRes = R.string.v_relax_msg, tag = "Virgin relaxar")
 
     private fun virgCalmMix(sleep: Boolean, speakRes: Int, tag: String) {
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity.applicationContext)
             if (songs.isEmpty()) {
-                ThreadPool.onUi { virginSpeak(say(R.string.dj_voice_only_none, "")) }
+                Pool.onUi { virginSpeak(say(R.string.dj_voice_only_none, "")) }
                 return@post
             }
             val favIds = runCatching {
@@ -538,7 +538,7 @@ class MainVirgin(
                 maxSize = 8,
                 exclude = DjSessionMemory.recentIds()
             )
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (set.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_only_none, ""))
                     return@onUi
@@ -563,7 +563,7 @@ class MainVirgin(
             virginSpeak(say(R.string.dj_voice_session_none))
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val songs = Library.allSongs(ctx)
             val favIds = runCatching {
@@ -600,7 +600,7 @@ class MainVirgin(
             }
 
             val set = SessionMix.build(ordered, episodes, plan)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (set.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_only_none, ""))
                     return@onUi
@@ -621,11 +621,11 @@ class MainVirgin(
     }
 
     private fun virgMonthMix() {
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val songs = Library.allSongs(ctx)
             if (songs.isEmpty()) {
-                ThreadPool.onUi { virginSpeak(say(R.string.dj_voice_only_none, "")) }
+                Pool.onUi { virginSpeak(say(R.string.dj_voice_only_none, "")) }
                 return@post
             }
             val favIds = runCatching {
@@ -640,7 +640,7 @@ class MainVirgin(
                 pool, favIds, DjEngine.Source.FAVORITES, DjEngine.Intensity.BALANCED, learn,
                 exclude = DjSessionMemory.recentIds()
             )
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (set.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_only_none, ""))
                     return@onUi
@@ -665,9 +665,9 @@ class MainVirgin(
             virginSpeak(say(R.string.dj_voice_only_none, query ?: ""))
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.songsByArtist(activity.applicationContext, artist)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (songs.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_only_none, artist))
                     return@onUi
@@ -687,11 +687,11 @@ class MainVirgin(
             virginSpeak(say(R.string.dj_voice_dynq_none))
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val songs = Library.allSongs(ctx)
             if (songs.isEmpty()) {
-                ThreadPool.onUi { virginSpeak(say(R.string.dj_voice_dynq_none)) }
+                Pool.onUi { virginSpeak(say(R.string.dj_voice_dynq_none)) }
                 return@post
             }
             val favIds = runCatching {
@@ -722,7 +722,7 @@ class MainVirgin(
             }
             val avoidNoteStr = avoidNote(learn, baseFits)
             val pool = baseFits.filter { it.id !in learn.avoided }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (pool.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_dynq_none))
                     return@onUi
@@ -748,11 +748,11 @@ class MainVirgin(
      * intervalo — "essa você não ouvia há 8 meses".
      */
     private fun virgRelaunch() {
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val songs = Library.allSongs(ctx)
             if (songs.isEmpty()) {
-                ThreadPool.onUi { virginSpeak(say(R.string.dj_voice_relaunch_none)) }
+                Pool.onUi { virginSpeak(say(R.string.dj_voice_relaunch_none)) }
                 return@post
             }
             val learn = DjLearn.learn(ctx)
@@ -766,7 +766,7 @@ class MainVirgin(
                 val last = lastPlayed[s.id] ?: return@filter false
                 nowSec - last >= gapSec
             }.sortedByDescending { nowSec - (lastPlayed[it.id] ?: nowSec) }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (forgotten.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_relaunch_none))
@@ -811,7 +811,7 @@ class MainVirgin(
             return
         }
         val name = raw.replaceFirstChar { it.titlecase() }
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val db = PlaylistDb.get(ctx)
             // Comparação sem acento e sem caixa: o nome falado quase nunca bate com o salvo.
@@ -819,14 +819,14 @@ class MainVirgin(
             val existing = runCatching { db.playlists() }.getOrDefault(emptyList())
                 .firstOrNull { DjCommander.norm(it.name) == key }
             if (existing != null) {
-                ThreadPool.onUi { virginSpeak(say(R.string.dj_voice_playlist_exists, existing.name)) }
+                Pool.onUi { virginSpeak(say(R.string.dj_voice_playlist_exists, existing.name)) }
                 return@post
             }
             // `createPlaylist` é INSERT de Room: ele fica **aqui**, dentro do `post`, e não no
             // `onUi` como estava. Dizer "cria uma playlist chamada batidinhas" derrubava o app.
             val id = runCatching { db.createPlaylist(name) }.getOrNull()
             Telemetry.log(activity, "Virgin playlist nova \"$name\" ok=${id != null}")
-            ThreadPool.onUi {
+            Pool.onUi {
                 virginSpeak(
                     if (id != null) say(R.string.dj_voice_playlist_created, name)
                     else say(R.string.dj_voice_dynq_none)
@@ -848,7 +848,7 @@ class MainVirgin(
             virgDynamicQueue(DjCommander.dynamicQuery(norm))
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val db = PlaylistDb.get(ctx)
             val key = DjCommander.norm(raw)
@@ -865,14 +865,14 @@ class MainVirgin(
                 // batia com nada. Resultado: "toca a playlist de rock" sem playlist Rock
                 // respondia "não achei", que é a resposta mais inútil possível.
                 if (!hasAnyPlaylist) {
-                    ThreadPool.onUi { virginSpeak(say(R.string.dj_voice_playlist_none, raw)) }
+                    Pool.onUi { virginSpeak(say(R.string.dj_voice_playlist_none, raw)) }
                 } else {
                     virgDynamicQueue(DjCommander.dynamicQuery(norm))
                 }
                 return@post
             }
             val songs = runCatching { db.songs(found.id) }.getOrDefault(emptyList())
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (songs.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_playlist_empty, found.name))
                     return@onUi
@@ -906,11 +906,11 @@ class MainVirgin(
             virginSpeak(say(R.string.dj_voice_decade_none))
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val songs = Library.allSongs(ctx)
             if (songs.isEmpty()) {
-                ThreadPool.onUi { virginSpeak(say(R.string.dj_voice_decade_none)) }
+                Pool.onUi { virginSpeak(say(R.string.dj_voice_decade_none)) }
                 return@post
             }
             val learn = DjLearn.learn(ctx)
@@ -922,7 +922,7 @@ class MainVirgin(
             }
             val avoidNoteStr = avoidNote(learn, candidates)
             val pool = candidates.filter { it.id !in learn.avoided }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (pool.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_decade_none))
                     return@onUi
@@ -1047,13 +1047,13 @@ class MainVirgin(
             return
         }
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val video = VirginMedia.findVideo(ctx, q)
             val stream = if (video == null) StreamHistory.find(ctx, q) else null
             val vistos = if (video == null && stream == null) {
                 runCatching { VideoLibrary.all(ctx).size }.getOrDefault(-1)
             } else 0
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 when {
                     video != null -> {
@@ -1112,9 +1112,9 @@ class MainVirgin(
      */
     private fun virgQueueHistory(type: String?, dayOffset: Int) {
         val t = type ?: return
-        ThreadPool.post {
+        Pool.post {
             val ranks = DjLearn.playedByKind(activity.applicationContext, t, dayOffset, 8)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 val yesterday = dayOffset < 0
                 if (ranks.isEmpty()) {
@@ -1158,9 +1158,9 @@ class MainVirgin(
             return
         }
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val episode = PodcastDb.get(ctx).episode(episodeId)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (episode == null) {
                     virginSpeak(say(R.string.dj_voice_download_fail))
@@ -1179,7 +1179,7 @@ class MainVirgin(
                 virginSpeak(say(R.string.dj_voice_download_start, episode.title))
                 PulsaWork.watchDownload(ctx, job) { ok, path ->
                     if (ok && path.isNotBlank()) {
-                        ThreadPool.post { PodcastDb.get(ctx).setFilePath(episode.id, path) }
+                        Pool.post { PodcastDb.get(ctx).setFilePath(episode.id, path) }
                         virginSpeak(say(R.string.dj_voice_download_done, episode.title))
                     } else {
                         virginSpeak(say(R.string.dj_voice_download_fail))
@@ -1209,7 +1209,7 @@ class MainVirgin(
      */
     private fun virgCleanSpace() {
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             DownloadStore.ensureLoaded(ctx)
             val done = DownloadStore.list().filter { it.status == DownloadStore.Status.DONE }
             val videoBytes = done.sumOf { item ->
@@ -1219,7 +1219,7 @@ class MainVirgin(
             val podcastBytes = episodes.sumOf { ep ->
                 runCatching { java.io.File(ep.filePath).length() }.getOrDefault(0L)
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (videoBytes <= 0L && podcastBytes <= 0L) {
                     virginSpeak(say(R.string.dj_voice_clean_none))
@@ -1243,7 +1243,7 @@ class MainVirgin(
     /** Confirmação do "limpa o que tá ocupando espaço": apaga e conta o que liberou. */
     private fun virgCleanSpaceConfirm() {
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             DownloadStore.ensureLoaded(ctx)
             val done = DownloadStore.list().filter { it.status == DownloadStore.Status.DONE }
             val videoBytes = done.sumOf { item ->
@@ -1264,7 +1264,7 @@ class MainVirgin(
                     db.setFilePath(ep.id, "")
                 }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 Telemetry.log(
                     activity,
@@ -1313,9 +1313,9 @@ class MainVirgin(
             return
         }
         virginSpeak(say(R.string.dj_voice_resume_searching))
-        ThreadPool.post {
+        Pool.post {
             val song = Library.songsById(ctx, songId).firstOrNull()
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (song == null) {
                     virginSpeak(say(R.string.dj_voice_resume_none))
                     return@onUi
@@ -1334,10 +1334,10 @@ class MainVirgin(
             virginSpeak(say(R.string.dj_voice_mixwith_none, query ?: ""))
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity.applicationContext)
             if (songs.isEmpty()) {
-                ThreadPool.onUi { virginSpeak(say(R.string.dj_voice_only_none, "")) }
+                Pool.onUi { virginSpeak(say(R.string.dj_voice_only_none, "")) }
                 return@post
             }
             val favIds = runCatching {
@@ -1349,7 +1349,7 @@ class MainVirgin(
                 includeArtist = artist,
                 exclude = DjSessionMemory.recentIds()
             )
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (set.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_only_none, ""))
                     return@onUi
@@ -1366,10 +1366,10 @@ class MainVirgin(
     }
 
     private fun virgWildMix() {
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity.applicationContext)
             if (songs.isEmpty()) {
-                ThreadPool.onUi { virginSpeak(say(R.string.dj_voice_only_none, "")) }
+                Pool.onUi { virginSpeak(say(R.string.dj_voice_only_none, "")) }
                 return@post
             }
             val favIds = runCatching {
@@ -1381,7 +1381,7 @@ class MainVirgin(
                 maxSize = 16,
                 exclude = DjSessionMemory.recentIds()
             )
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (set.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_only_none, ""))
                     return@onUi
@@ -1404,10 +1404,10 @@ class MainVirgin(
     }
 
     private fun virginSpeakYesterday() {
-        ThreadPool.post {
+        Pool.post {
             val ranks = DjLearn.playedOnDay(activity.applicationContext, -1, 8)
             val songs = Library.allSongs(activity.applicationContext)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (ranks.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_yesterday_none))
@@ -1658,7 +1658,7 @@ class MainVirgin(
                     // Mesmo motivo do DjSession: `onResults` do reconhecimento chega na main,
                     // e ler/gravar favorito ali é query de Room na main thread.
                     val appCtx = activity.applicationContext
-                    ThreadPool.post {
+                    Pool.post {
                         val nextValue = runCatching {
                             val db = PlaylistDb.get(appCtx)
                             val next = !db.isFavorite(cur.id)
@@ -1669,7 +1669,7 @@ class MainVirgin(
                             return@post
                         }
                         if (nextValue) DjLearn.recordLiked(appCtx, cur.id)
-                        ThreadPool.onUi {
+                        Pool.onUi {
                             host.syncMiniPlayer()
                             virginSpeak(
                                 if (nextValue) DjReactions.like(reactCtx())
@@ -1804,9 +1804,9 @@ class MainVirgin(
     }
 
     private fun virgVoiceLibraryCount() {
-        ThreadPool.post {
+        Pool.post {
             val n = Library.allSongs(activity.applicationContext).size
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (n == 0) {
                     virginSpeak(say(R.string.dj_voice_count_none))
@@ -1819,10 +1819,10 @@ class MainVirgin(
 
     private fun virgSuggestSong() {
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(ctx)
             if (songs.isEmpty()) {
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (activity.isFinishing || activity.isDestroyed) return@onUi
                     virginSpeak(say(R.string.dj_empty))
                 }
@@ -1833,7 +1833,7 @@ class MainVirgin(
             } else {
                 DjSuggest.offline(ctx, songs)
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 val speech = DjSuggest.toSpeech(suggestion)
                 val found = DjSuggest.findSong(songs, suggestion)
@@ -1854,10 +1854,10 @@ class MainVirgin(
             return
         }
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(ctx)
             if (songs.isEmpty()) {
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (activity.isFinishing || activity.isDestroyed) return@onUi
                     virginSpeak(say(R.string.dj_empty))
                 }
@@ -1876,7 +1876,7 @@ class MainVirgin(
                 sorted.shuffled(rand)
             }
             val set = base.take(16)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 Telemetry.log(ctx, "Virgin set do dia n=${set.size} seed=$seed")
                 Playback.setShuffle(false)
@@ -1896,9 +1896,9 @@ class MainVirgin(
         }
         val app = activity.applicationContext
         val key = DjLearn.typedKey(cur) ?: cur.id
-        ThreadPool.post {
+        Pool.post {
             val info = DjLearn.playCount(app, key)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (info == null) {
                     virginSpeak(say(R.string.dj_voice_playcount_none, cur.title))
@@ -1931,7 +1931,7 @@ class MainVirgin(
             return
         }
         val name = raw.replaceFirstChar { it.titlecase() }
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val db = PlaylistDb.get(ctx)
             val key = DjCommander.norm(name)
@@ -1943,13 +1943,13 @@ class MainVirgin(
                 runCatching { db.createPlaylist(name) }.getOrNull()
             }
             if (id == null) {
-                ThreadPool.onUi { virginSpeak(say(R.string.dj_voice_dynq_none)) }
+                Pool.onUi { virginSpeak(say(R.string.dj_voice_dynq_none)) }
                 return@post
             }
             val songs = queue.filter { !it.isVideo && !it.isPodcast && !it.isRadio && !it.isStream }
             runCatching { db.addAllMissingSongs(id, songs) }
             Telemetry.log(activity, "Virgin queue->playlist \"$name\" n=${songs.size}")
-            ThreadPool.onUi {
+            Pool.onUi {
                 virginSpeak(
                     if (existing != null) say(R.string.dj_voice_queue_save_merged, existing.name, songs.size)
                     else say(R.string.dj_voice_queue_save_done, name, songs.size)
@@ -2038,12 +2038,12 @@ class MainVirgin(
 
     private fun virgRadioByEnergy(intensity: DjEngine.Intensity, label: String, logTag: String) {
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val stations = RadioStations.all(ctx)
             val ordered = RadioEnergy.orderByEnergy(stations, intensity)
             val picked = RadioEnergy.filterByEnergy(ordered, intensity, minSize = 4).take(20)
             val songs = picked.map { s -> RemoteSongs.radio(s.url, s.name, s.genre, activity.getString(R.string.radio)) }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (songs.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_radio_energy_none))
@@ -2074,10 +2074,10 @@ class MainVirgin(
             return
         }
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(ctx)
             if (songs.isEmpty()) {
-                ThreadPool.onUi { virginSpeak(say(R.string.dj_empty)) }
+                Pool.onUi { virginSpeak(say(R.string.dj_empty)) }
                 return@post
             }
             val favIds = runCatching { PlaylistDb.get(ctx).favorites().map { it.id }.toSet() }
@@ -2103,10 +2103,10 @@ class MainVirgin(
             if (bpmWindow != null) {
                 val lote = SceneBpm.paraAnalise(pool, bpms, SceneBpm.LOTE)
                 if (lote.isNotEmpty()) {
-                    ThreadPool.post { SceneBpm.analisarLote(ctx, lote) }
+                    Pool.post { SceneBpm.analisarLote(ctx, lote) }
                 }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (set.isEmpty()) {
                     virginSpeak(say(R.string.dj_empty))
@@ -2133,10 +2133,10 @@ class MainVirgin(
     }
 
     private fun virgWeekSummary() {
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity.applicationContext)
             val rew = DjLearn.rewind(activity.applicationContext, 7, 10)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (rew.plays == 0) {
                     virginSpeak(say(R.string.dj_voice_week_none))
@@ -2159,11 +2159,11 @@ class MainVirgin(
      * Soma o sábado + domingo mais recentes (se hoje for sábado/domingo, só o que já rolou).
      */
     private fun virgWeekendSummary() {
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity.applicationContext)
             val (fromSec, toSec) = lastWeekendRange()
             val res = DjLearn.rangeSummary(activity.applicationContext, fromSec, toSec, 1)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (res.plays == 0) {
                     virginSpeak(say(R.string.dj_voice_weekend_none))
@@ -2217,10 +2217,10 @@ class MainVirgin(
      * (quem soma mais toques dentro do top 10) e mês mais forte.
      */
     private fun virgYearSummary() {
-        ThreadPool.post {
+        Pool.post {
             val songs = Library.allSongs(activity.applicationContext)
             val rew = DjLearn.rewind(activity.applicationContext, 365, 10)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (rew.plays == 0) {
                     virginSpeak(say(R.string.dj_voice_year_none))
@@ -2427,7 +2427,7 @@ class MainVirgin(
      */
     private fun virgQuiz() {
         val cur = Playback.currentSong
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val songs = Library.allSongs(ctx)
             val byId = songs.associateBy { it.id }
@@ -2455,7 +2455,7 @@ class MainVirgin(
                     qs.add(QuizQuestion(say(R.string.dj_voice_quiz_q_current), pc.total.toLong(), maxOf(2L, (pc.total * 0.2).toLong())))
                 }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (qs.isEmpty()) {
                     virginSpeak(say(R.string.dj_voice_quiz_none))
@@ -2549,11 +2549,11 @@ class MainVirgin(
         val pos = Playback.position
         val duration = song.durationMs
         val ctx = activity.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val desc = runCatching { PodcastDb.get(ctx).episode(epId)?.description }
                 .getOrNull().orEmpty()
             val chapters = Chapters.parse(desc)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (chapters.isEmpty()) {
                     virginSpeak(say(R.string.chapters_empty))
@@ -2668,7 +2668,7 @@ class MainVirgin(
 
     private fun virgAlarmMix(gentle: Boolean = false) {
         if (!Permissions.hasAccess(activity)) return
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val songs = Library.allSongs(ctx)
             if (songs.isEmpty()) return@post
@@ -2681,7 +2681,7 @@ class MainVirgin(
                 maxSize = 20, exclude = DjSessionMemory.recentIds()
             )
             if (set.isEmpty()) return@post
-            ThreadPool.onUi { playWhenBound(set, 0, gentle) }
+            Pool.onUi { playWhenBound(set, 0, gentle) }
         }
     }
 
@@ -2795,9 +2795,9 @@ class MainVirgin(
         if (virginScanInFlight) return
         virginScanInFlight = true
         virginSpeak(say(R.string.dj_voice_dup_search), hold = true)
-        ThreadPool.post {
+        Pool.post {
             val dup = VirginMedia.findDuplicates(activity.applicationContext)
-            ThreadPool.onUi {
+            Pool.onUi {
                 virginScanInFlight = false
                 if (activity.isFinishing || activity.isDestroyed) {
                     resumeVirginSpeech()
@@ -2842,7 +2842,7 @@ class MainVirgin(
         alreadyDeleted: Boolean,
         unplayed: Boolean = false
     ) {
-        ThreadPool.post {
+        Pool.post {
             val deleted = if (alreadyDeleted) true else
                 VirginMedia.deleteDuplicates(activity.applicationContext, songsCopies, videoCopiesList)
             // A limpeza das playlists é query de Room, então fica **aqui**, dentro do `post`, e
@@ -2857,7 +2857,7 @@ class MainVirgin(
                     CrashLogger.writeLog(activity.applicationContext, "VIRGIN: falha ao limpar playlists dos duplicados -> $it")
                 }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (deleted) {
                     if (Playback.currentSong?.let { c -> songsCopies.any { it.id == c.id } } == true) {
@@ -2886,12 +2886,12 @@ class MainVirgin(
         if (virginScanInFlight) return
         virginScanInFlight = true
         virginSpeak(say(R.string.dj_voice_unplayed_search), hold = true)
-        ThreadPool.post {
+        Pool.post {
             val ctx = activity.applicationContext
             val played = DjLearn.lastPlayedMap(ctx)
             val never = runCatching { Library.allSongs(ctx).filter { it.id !in played } }
                 .getOrDefault(emptyList())
-            ThreadPool.onUi {
+            Pool.onUi {
                 virginScanInFlight = false
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (never.isEmpty()) {
@@ -2959,9 +2959,9 @@ class MainVirgin(
         if (virginScanInFlight) return
         virginScanInFlight = true
         virginSpeak(say(R.string.dj_voice_pen_search), hold = true)
-        ThreadPool.post {
+        Pool.post {
             val scan = VirginMedia.scanPendrive(activity.applicationContext, rootUri)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) {
                     virginScanInFlight = false
                     resumeVirginSpeech()
@@ -2995,12 +2995,12 @@ class MainVirgin(
         activity.getString(R.string.dj_voice_pen_confirm, count)
 
     private fun completePendriveCopy(files: List<VirginMedia.PendriveFile>) {
-        ThreadPool.post {
+        Pool.post {
             var copied = 0
             for (f in files) {
                 if (VirginMedia.copyToMusic(activity.applicationContext, f)) copied++
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (copied == 0) {
                     virginSpeak(say(R.string.dj_voice_pen_copy_failed))
@@ -3056,7 +3056,7 @@ class MainVirgin(
 
     private fun completeVirginDelete(song: Song, alreadyDeleted: Boolean) {
         val key = QueueKey.encode(song)
-        ThreadPool.post {
+        Pool.post {
             val deleted = if (alreadyDeleted) true else VirginMedia.deleteSong(activity.applicationContext, song)
             // Fora do `onUi` pelo mesmo motivo dos duplicados: `removeFromPlaylists` é query de
             // Room. Aqui nem havia `runCatching`, então apagar uma faixa pela Virgin derrubava o
@@ -3067,7 +3067,7 @@ class MainVirgin(
                         CrashLogger.writeLog(activity.applicationContext, "VIRGIN: falha ao limpar playlist da faixa apagada -> $it")
                     }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (activity.isFinishing || activity.isDestroyed) return@onUi
                 if (deleted) {
                     if (QueueKey.sameType(Playback.currentKey, key)) Playback.next()

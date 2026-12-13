@@ -2,7 +2,7 @@ package com.pulsa.player.sync
 
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.Context
 import android.os.Handler
@@ -51,7 +51,7 @@ object Handoff {
             notify(listener, false, "código vazio")
             return
         }
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val resp = postAssume(ctx, c)
             if (resp == null) {
                 handler.post { notify(listener, false, "sem conexão com o servidor") }
@@ -101,12 +101,13 @@ object Handoff {
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 conn.setRequestProperty("X-Pulsa-Device", device)
-                conn.setRequestProperty("X-Pulsa-Token", Settings.telemetryToken(ctx))
+                conn.setRequestProperty("X-Pulsa-Token", Settings.protectedToken(ctx))
                 Net.user(ctx, conn)
                 conn.setFixedLengthStreamingMode(body.size)
                 conn.outputStream.use { it.write(body) }
                 val http = conn.responseCode
                 val text = if (http == 200) conn.inputStream.bufferedReader().use { it.readText() } else ""
+                if (http == 401 || http == 403) Net.registraTokenRecusado(ctx, "/session")
                 Net.close(conn)
                 if (http != 200 || text.isBlank()) continue
                 return JSONObject(text)

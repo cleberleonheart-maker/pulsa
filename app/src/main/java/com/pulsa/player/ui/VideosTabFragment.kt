@@ -37,7 +37,7 @@ import com.pulsa.player.model.toSong
 import com.pulsa.player.ui.adapter.PeerTubeAdapter
 import com.pulsa.player.ui.adapter.VideoListAdapter
 import com.pulsa.player.core.Permissions
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 class VideosTabFragment : Fragment() {
 
@@ -486,13 +486,13 @@ class VideosTabFragment : Fragment() {
             return
         }
         loading = true
-        ThreadPool.post {
+        Pool.post {
             val videos = try {
                 VideoLibrary.all(ctx).sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
             } catch (t: Throwable) {
                 emptyList()
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading = false
                 if (isAdded) {
                     adapter?.videos = videos

@@ -3,7 +3,7 @@ package com.pulsa.player.dj
 import android.content.Context
 import android.net.Uri
 import com.pulsa.player.R
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.PeerTube
 import com.pulsa.player.data.StreamHistory
 import com.pulsa.player.media.DownloadService
@@ -23,7 +23,7 @@ object VoiceDownloadVideo {
                 onResult(Outcome(R.string.dj_voice_download_video_none))
             else -> {
                 val streamUrl = song.streamUrl.orEmpty()
-                ThreadPool.post {
+                Pool.post {
                     DownloadStore.ensureLoaded(context)
                     val entry = StreamHistory.list(context).firstOrNull { it.url == streamUrl }
                     val existing = entry?.let { DownloadStore.byId(it.uuid) }
@@ -73,6 +73,6 @@ object VoiceDownloadVideo {
     }
 
     private fun emit(onResult: (Outcome) -> Unit, outcome: Outcome) {
-        ThreadPool.onUi { onResult(outcome) }
+        Pool.onUi { onResult(outcome) }
     }
 }

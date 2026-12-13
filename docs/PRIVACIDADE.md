@@ -1,7 +1,7 @@
 # Política de Privacidade do Pulsa
 
-**Status:** vigente a partir de 9 de dezembro de 2026  
-**Versão do aplicativo coberta:** 5.12.60 (versionCode 257)  
+**Status:** vigente a partir de 11 de dezembro de 2026  
+**Versão do aplicativo coberta:** 5.12.61 (versionCode 258)  
 **Contato:** cleberleonheart@gmail.com
 
 Esta é a política de privacidade do Pulsa, aplicativo Android de reprodução e organização de mídia. A mesma versão é empacotada no aplicativo em `app/src/main/res/raw/privacidade.html` e pode ser aberta em **Configurações → Conta → Privacidade**.
@@ -36,7 +36,7 @@ Ao solicitar a exclusão, informe o e-mail, telefone ou ID da conta, se souber. 
 | Perfil e preferências | Apelido, status, foto, equalizador, perfis de som, efeitos, alarmes e configuração geral | Personalizar o aplicativo | `core/Profile.kt:11-46`, `core/Settings.kt` |
 | Podcasts e vídeos | Transcrições, respostas, marcações de propaganda, progresso e transferências | Reproduzir e pesquisar conteúdo | `podcast/PodcastTranscribe.kt`, `podcast/AdSkip.kt` |
 | Diagnóstico | Logs locais de erros e atividades | Diagnosticar falhas | `core/CrashLogger.kt:28-36,51,84` |
-| Credenciais | Hashes de senha, tokens e chaves de integrações | Autenticar a pessoa e os serviços | `core/Account.kt:76-78,106-113`, `core/Settings.kt:327-360,437-476` |
+| Credenciais | Hashes de senha derivados com PBKDF2, tokens e chaves de integrações | Autenticar a pessoa e os serviços | `core/Account.kt:80-96,115-143`, `core/Settings.kt:327-360,437-476` |
 
 O botão de limpeza remove o cache configurado. Limpar os dados do aplicativo ou desinstalá-lo remove os demais dados locais, respeitando as exceções do sistema operacional e do armazenamento externo.
 
@@ -55,7 +55,7 @@ O botão de limpeza remove o cache configurado. Limpar os dados do aplicativo ou
 
 Evidências: `sync/AccountRegister.kt:14-42`, `sync/Telemetry.kt:12-44`, `sync/RemoteSync.kt:194-267,340-430`, `sync/MirrorSync.kt`, `sync/RemoteControl.kt`, `sync/Handoff.kt`, `core/Blacklist.kt:9-45`.
 
-O e-mail usado no login Google pode aparecer em um evento de diagnóstico enviado ao servidor (`LoginActivity.kt:389`). A senha do Pulsa não é enviada: o aplicativo mantém localmente sal e hash da senha (`core/Account.kt:76-78,106-113`).
+O e-mail usado no login Google pode aparecer em um evento de diagnóstico enviado ao servidor (`LoginActivity.kt:389`). A senha do Pulsa não é enviada: o aplicativo mantém localmente sal e hash derivado com PBKDF2-HMAC-SHA256 (`core/Account.kt:80-96,115-143`).
 
 ### 3.3 Recursos opcionais e terceiros
 

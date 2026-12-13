@@ -8,10 +8,12 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import com.pulsa.player.R
 
 class UpdateService : Service() {
@@ -37,11 +39,22 @@ class UpdateService : Service() {
                 nm.createNotificationChannel(channel)
             }
         }
+
+        fun pendingIntent(context: Context, requestCode: Int, intent: Intent): PendingIntent {
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            return if (Build.VERSION.SDK_INT >= 26) {
+                PendingIntent.getForegroundService(context, requestCode, intent, flags)
+            } else {
+                PendingIntent.getService(context, requestCode, intent, flags)
+            }
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val name = intent?.getStringExtra(EXTRA_NAME) ?: "latest"
+        startForeground(name)
         val apkPath = intent?.getStringExtra(EXTRA_APK)
         if (!apkPath.isNullOrEmpty()) {
             Thread {
@@ -53,7 +66,6 @@ class UpdateService : Service() {
             }.start()
             return START_NOT_STICKY
         }
-        val name = intent?.getStringExtra(EXTRA_NAME) ?: "latest"
         val url = intent?.getStringExtra(EXTRA_URL) ?: ""
         val code = intent?.getLongExtra(EXTRA_CODE, 0L) ?: 0L
         Thread {
@@ -64,6 +76,26 @@ class UpdateService : Service() {
             }
         }.start()
         return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= 24) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
+        super.onDestroy()
+    }
+
+    private fun startForeground(name: String) {
+        ensureChannel(this)
+        val type = if (Build.VERSION.SDK_INT >= 29) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        } else {
+            0
+        }
+        ServiceCompat.startForeground(this, NOTIF_PROGRESS, buildProgress(name, 0), type)
     }
 
     private fun download(name: String, url: String, code: Long) {
@@ -108,13 +140,13 @@ class UpdateService : Service() {
             else UpdateChecker.clearAttempted(this)
         } else {
             UpdateChecker.clearAttempted(this)
-            val pi = PendingIntent.getService(
-                this, 1,
+            val pi = pendingIntent(
+                this,
+                1,
                 Intent(this, UpdateService::class.java)
                     .putExtra(EXTRA_NAME, name)
                     .putExtra(EXTRA_URL, url)
-                    .putExtra(EXTRA_CODE, code),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    .putExtra(EXTRA_CODE, code)
             )
             val notif = NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_music_note)

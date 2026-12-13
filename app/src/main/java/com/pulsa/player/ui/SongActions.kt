@@ -15,14 +15,14 @@ import com.pulsa.player.playback.Playback
 import com.pulsa.player.media.MusicDeleter
 import com.pulsa.player.media.MusicEditor
 import com.pulsa.player.audio.RingtoneSetter
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 object SongActions {
 
     /**
  * Menu de uma música.
  *
- * **Por que o diálogo abre depois de [ThreadPool.post].** O rótulo do item de favorito depende
+ * **Por que o diálogo abre depois de [Pool.post].** O rótulo do item de favorito depende
  * do banco ("Favoritar" ou "Remover dos favoritos"), e essa leitura estava na main thread —
  * o Room lança exceção ali. Como o mesmo padrão já era usado no [PlaylistDialog.showAdd], o
  * diálogo abre alguns milissegundos depois do toque, com o rótulo certo. A alternativa (abrir
@@ -36,9 +36,9 @@ fun show(
         onDeleted: (() -> Unit)? = null
     ) {
         val appCtx = context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val favorite = runCatching { PlaylistDb.get(appCtx).isFavorite(song.id) }.getOrDefault(false)
-            ThreadPool.onUi { showDialog(context, appCtx, song, favorite, extra, onDeleted) }
+            Pool.onUi { showDialog(context, appCtx, song, favorite, extra, onDeleted) }
         }
     }
 
@@ -117,9 +117,9 @@ fun show(
         favorite: Boolean,
         onDeleted: (() -> Unit)?
     ) {
-        ThreadPool.post {
+        Pool.post {
             runCatching { PlaylistDb.get(appCtx).setFavorite(song, !favorite) }
-            ThreadPool.onUi {
+            Pool.onUi {
                 android.widget.Toast.makeText(
                     context,
                     if (!favorite) R.string.favorite_added else R.string.favorite_removed,

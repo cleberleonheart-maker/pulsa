@@ -1,6 +1,6 @@
 package com.pulsa.player.data
 
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -99,7 +99,7 @@ object PeerTube {
             return
         }
         val root = normalizeInstance(instance)
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val result = runCatching {
                 val url = "$root/api/v1/search/videos?search=" +
                     URLEncoder.encode(q, "UTF-8") + "&count=25"
@@ -110,7 +110,7 @@ object PeerTube {
                 }
                 out
             }
-            ThreadPool.onUi { onResult(result) }
+            Pool.onUi { onResult(result) }
         }
     }
 
@@ -119,12 +119,12 @@ object PeerTube {
      * instância não expõe nem HLS nem MP4 utilizável (vídeo removido, ou formato exótico).
      */
     fun resolve(item: Item, onResult: (Item?) -> Unit) {
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val resolved = runCatching {
                 val url = "${item.pageUrl.substringBefore("/videos/watch")}/api/v1/videos/${item.uuid}"
                 fromDetail(JSONObject(get(url)), item)
             }.getOrNull()
-            ThreadPool.onUi { onResult(resolved) }
+            Pool.onUi { onResult(resolved) }
         }
     }
 

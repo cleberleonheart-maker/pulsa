@@ -1,6 +1,6 @@
 package com.pulsa.player.podcast
 
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -8,7 +8,7 @@ import java.net.URL
  * F3 — a rede do podcast: baixa o XML do feed e procura podcast por nome.
  *
  * Mesma forma do [com.pulsa.player.data.PeerTube]: método síncrono puro para o teste, e o
- * embrulho em [ThreadPool] para a tela. Sem corrotina, como o resto do app.
+ * embrulho em [Pool] para a tela. Sem corrotina, como o resto do app.
  */
 object PodcastNet {
 
@@ -132,12 +132,12 @@ object PodcastNet {
             onResult(Result.success(emptyList()))
             return
         }
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val result = runCatching {
                 val fromIndex = if (credentials != null) searchIndex(q, credentials) else null
                 if (!fromIndex.isNullOrEmpty()) fromIndex else searchItunes(q)
             }
-            ThreadPool.onUi { onResult(result) }
+            Pool.onUi { onResult(result) }
         }
     }
 

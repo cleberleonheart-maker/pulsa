@@ -33,7 +33,7 @@ import androidx.media3.ui.CaptionStyleCompat
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Helper
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.PeerTube
 import com.pulsa.player.data.StreamHistory
 import com.pulsa.player.data.VideoLibrary
@@ -862,12 +862,12 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
         embeddedChapters = emptyList()
         currentVideoKey = video?.path.orEmpty()
         val path = video?.path?.takeIf { it.isNotBlank() } ?: return
-        ThreadPool.post {
+        Pool.post {
             val found = runCatching { ChapterFiles.read(File(path)) }.getOrDefault(emptyList())
             val titled = found.map {
                 if (it.title.isBlank()) it.copy(title = Chapters.formatTime(it.startMs)) else it
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isFinishing && !isDestroyed) {
                     embeddedChapters = titled
                     updateChaptersButton()
@@ -915,7 +915,7 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
      * legenda e nada acontece.
      *
      * A busca toca o disco (MediaStore) e o load por link toca a rede, então vai para a
-     * `ThreadPool`. Só trocamos o item se ainda for o MESMO: senão a legenda do vídeo
+     * `Pool`. Só trocamos o item se ainda for o MESMO: senão a legenda do vídeo
      * anterior entraria no seguinte, e o `MediaItem` novo seria sobrescrito por um velho.
      */
     private fun applySubtitle(song: Song) {
@@ -924,14 +924,14 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
         val before = player.currentMediaItem?.localConfiguration?.uri
         val ctx = applicationContext
         val mediaId = song.id
-        ThreadPool.post {
+        Pool.post {
             val withTrack = runCatching {
                 val base = player.currentMediaItem ?: return@runCatching null
                 // Base sem legenda: a convenção primeiro, e a config por cima.
                 val withAuto = Subtitles.attach(ctx, base) ?: base
                 SubtitleConfig.apply(ctx, withAuto, mediaId)
             }.getOrNull()
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
                 if (player.currentMediaItem?.localConfiguration?.uri != before) return@onUi
                 // `withTrack` pode ser o mesmo item (sem legenda nenhuma) — nesse caso não
@@ -1183,9 +1183,9 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
             return
         }
         val key = QueueKey.encode(song)
-        ThreadPool.post {
+        Pool.post {
             val hit = SubtitleCues.nearest(Subtitles.readLines(applicationContext, loaded), targetMs)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
                 if (!QueueKey.sameType(Playback.currentKey, key)) return@onUi
                 if (hit == null) {
@@ -1209,10 +1209,10 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
             return
         }
         val key = QueueKey.encode(song)
-        ThreadPool.post {
+        Pool.post {
             val lines = Subtitles.readLines(applicationContext, loaded)
                 .map { Lyrics.Line(it.timeMs, it.text) }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
                 if (!QueueKey.sameType(Playback.currentKey, key)) return@onUi
                 if (lines.isEmpty()) {
@@ -1247,15 +1247,15 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
             .show()
     }
 
-    /** Baixa a legenda por link e aplica. A rede acontece na `ThreadPool`. */
+    /** Baixa a legenda por link e aplica. A rede acontece na `Pool`. */
     private fun downloadSubtitle(song: Song, url: String) {
         val player = Playback.player
         val base = player?.currentMediaItem ?: return
         val before = base.localConfiguration?.uri
         Toast.makeText(this, R.string.video_subtitle_downloading, Toast.LENGTH_SHORT).show()
-        ThreadPool.post {
+        Pool.post {
             val updated = Subtitles.attachFromUrl(applicationContext, base, url)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
                 if (player.currentMediaItem?.localConfiguration?.uri != before) return@onUi
                 if (updated == null) {

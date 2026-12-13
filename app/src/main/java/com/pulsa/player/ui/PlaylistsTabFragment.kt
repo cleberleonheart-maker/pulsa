@@ -20,7 +20,7 @@ import com.pulsa.player.data.M3u
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.model.Playlist
 import com.pulsa.player.ui.adapter.PlaylistListAdapter
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 /**
  * Lista de todas as playlists do usuário.
@@ -106,13 +106,13 @@ class PlaylistsTabFragment : Fragment() {
         if (loading) return
         val app = context?.applicationContext ?: return
         loading = true
-        ThreadPool.post {
+        Pool.post {
             val playlists = try {
                 PlaylistDb.get(app).playlists()
             } catch (t: Throwable) {
                 emptyList()
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading = false
                 if (isAdded) bind(playlists)
             }
@@ -187,7 +187,7 @@ class PlaylistsTabFragment : Fragment() {
     /**
      * Importa um `.m3u`: casa as faixas com a biblioteca e cria/atualiza a playlist.
      *
-     * Ler, casar e gravar vão para o `ThreadPool` — o parse é barato, mas o casamento varre o
+     * Ler, casar e gravar vão para o `Pool` — o parse é barato, mas o casamento varre o
      * MediaStore e o insert é Room, e nenhum dos dois pode rodar na main thread. O nome da
      * playlist sai do nome do arquivo (é o que a pessoa espera ao escolher "rock.m3u").
      */
@@ -199,7 +199,7 @@ class PlaylistsTabFragment : Fragment() {
             ).show()
             return
         }
-        ThreadPool.post {
+        Pool.post {
             val text = runCatching {
                 app.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
             }.getOrNull()
@@ -227,7 +227,7 @@ class PlaylistsTabFragment : Fragment() {
                 resolved.songs.count { db.addSong(id, it) }
             }.getOrDefault(0)
 
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 val missing = resolved.missing.size
                 val base = getString(R.string.m3u_import_done, added, name)
@@ -243,7 +243,7 @@ class PlaylistsTabFragment : Fragment() {
     }
 
     private fun failImport(messageRes: Int) {
-        ThreadPool.onUi {
+        Pool.onUi {
             if (isAdded) android.widget.Toast.makeText(
                 requireContext(), messageRes, android.widget.Toast.LENGTH_LONG
             ).show()

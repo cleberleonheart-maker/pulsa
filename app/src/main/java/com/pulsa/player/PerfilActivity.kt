@@ -26,7 +26,7 @@ import com.pulsa.player.core.Changelog
 import com.pulsa.player.dj.DjLearn
 import com.pulsa.player.core.Profile
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.ui.settings.clearCache
 import com.pulsa.player.ui.settings.updateCacheLabel
 
@@ -249,7 +249,7 @@ class PerfilActivity : AppCompatActivity() {
         (value * resources.displayMetrics.density).toInt()
 
     private fun showStats() {
-        ThreadPool.post {
+        Pool.post {
             val now = System.currentTimeMillis() / 1000L
             val summary = DjLearn.rangeSummary(this, now - 30L * 24 * 60 * 60, now, 10)
             val songsById = Library.allSongs(this).associateBy { it.id }
@@ -261,7 +261,7 @@ class PerfilActivity : AppCompatActivity() {
                     getString(R.string.stats_item, "${song.title} · ${song.artist}", count)
                 }
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
                 MaterialAlertDialogBuilder(this)
                     .setTitle(

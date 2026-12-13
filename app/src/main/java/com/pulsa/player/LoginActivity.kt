@@ -291,9 +291,10 @@ class LoginActivity : AppCompatActivity() {
      * sua thread. Como só o login com Google usa, o executor nasce no primeiro uso.
      */
     private val loginExecutor: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     /**
-     * A verificação do token NÃO pode esperar a fila do `ThreadPool` (3 threads, e no boot o
+     * A verificação do token NÃO pode esperar a fila do `Pool` (3 threads, e no boot o
      * `UpdateChecker`/`Blacklist` ocupam as três com rede). Com a task presa na fila, a tela
      * ficava parada para sempre depois de escolher o e-mail — sem erro, sem retorno. Login é
      * caminho crítico: executor dedicado, e a tela mostra que está verificando.
@@ -378,11 +379,37 @@ class LoginActivity : AppCompatActivity() {
         if (existing == null || !existing.equals(email, ignoreCase = true)) {
             val randomPw = ByteArray(16).also { SecureRandom().nextBytes(it) }
                 .joinToString("") { "%02x".format(it) }
-            // Google nao tem tela de ID: usa a parte local do e-mail como rotulo e registra
-            // a conta no servidor junto, do mesmo jeito do cadastro manual.
             val userId = Account.userId(this) ?: Account.defaultUserId(email)
-            val accountId = Account.create(this, email, randomPw, userId)
-            registerAccount(accountId, userId, email)
+            try {
+                loginExecutor.execute {
+                    val accountId = try {
+                        Account.create(this@LoginActivity, email, randomPw, userId)
+                    } catch (t: Throwable) {
+                        Telemetry.log(this@LoginActivity, "LOGIN google: conta local falhou: ${t.message}")
+                        null
+                    }
+                    mainHandler.post {
+                        if (isFinishing || isDestroyed) return@post
+                        if (accountId == null) {
+                            showError(getString(R.string.login_google_error))
+                            return@post
+                        }
+                        registerAccount(accountId, userId, email)
+                        Account.setProvider(this@LoginActivity, "google")
+                        Account.enterAccount(this@LoginActivity)
+                        Telemetry.log(this@LoginActivity, "LOGIN google sucesso $email")
+                        Toast.makeText(
+                            this@LoginActivity,
+                            R.string.login_google_success,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        enterMain()
+                    }
+                }
+            } catch (t: Throwable) {
+                showError(getString(R.string.login_google_error))
+            }
+            return
         }
         Account.setProvider(this, "google")
         Account.enterAccount(this)
@@ -471,34 +498,80 @@ class LoginActivity : AppCompatActivity() {
             showError(getString(R.string.login_password_short))
             return
         }
-        if (createMode) {
+        val creating = createMode
+        val userId = if (creating) {
             val confirm = confirmInput.text.toString()
             if (confirm != password) {
                 showError(getString(R.string.login_password_mismatch))
                 return
             }
-            val userId = Account.sanitizeUserId(userInput.text.toString())
-            if (userId.isEmpty()) {
+            val cleanUserId = Account.sanitizeUserId(userInput.text.toString())
+            if (cleanUserId.isEmpty()) {
                 showError(getString(R.string.login_user_required))
                 return
             }
-            if (!Account.isUserIdValid(userId)) {
+            if (!Account.isUserIdValid(cleanUserId)) {
                 showError(getString(R.string.login_user_invalid))
                 return
             }
-            val accountId = Account.create(this, identifier, password, userId)
-            Account.enterAccount(this)
-            Toast.makeText(this, R.string.login_created_toast, Toast.LENGTH_SHORT).show()
-            registerAccount(accountId, userId, identifier)
-            sendWelcome(identifier)
-            enterMain()
+            cleanUserId
         } else {
-            if (Account.verify(this, identifier, password)) {
-                Account.enterAccount(this)
-                enterMain()
-            } else {
-                showError(getString(R.string.login_wrong))
+            ""
+        }
+        primaryButton.isEnabled = false
+        try {
+            loginExecutor.execute {
+                var accountId: String? = null
+                var verified = false
+                var failed = false
+                if (creating) {
+                    accountId = try {
+                        Account.create(this@LoginActivity, identifier, password, userId)
+                    } catch (t: Throwable) {
+                        Telemetry.log(this@LoginActivity, "LOGIN: conta local falhou: ${t.message}")
+                        failed = true
+                        null
+                    }
+                } else {
+                    verified = try {
+                        Account.verify(this@LoginActivity, identifier, password)
+                    } catch (t: Throwable) {
+                        Telemetry.log(this@LoginActivity, "LOGIN: verificacao falhou: ${t.message}")
+                        failed = true
+                        false
+                    }
+                }
+                mainHandler.post {
+                    if (isFinishing || isDestroyed) return@post
+                    primaryButton.isEnabled = true
+                    if (failed) {
+                        showError(getString(R.string.login_failed))
+                    } else if (creating) {
+                        val createdAccountId = accountId
+                        if (createdAccountId == null) {
+                            showError(getString(R.string.login_failed))
+                            return@post
+                        }
+                        Account.enterAccount(this@LoginActivity)
+                        Toast.makeText(
+                            this@LoginActivity,
+                            R.string.login_created_toast,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        registerAccount(createdAccountId, userId, identifier)
+                        sendWelcome(identifier)
+                        enterMain()
+                    } else if (verified) {
+                        Account.enterAccount(this@LoginActivity)
+                        enterMain()
+                    } else {
+                        showError(getString(R.string.login_wrong))
+                    }
+                }
             }
+        } catch (t: Throwable) {
+            primaryButton.isEnabled = true
+            showError(getString(R.string.login_failed))
         }
     }
 

@@ -19,7 +19,7 @@ import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.ui.adapter.SongListAdapter
 import com.pulsa.player.core.Permissions
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.playback.QueueKey
 
 class LibraryDetailFragment : Fragment(), HighlightSync {
@@ -95,14 +95,14 @@ class LibraryDetailFragment : Fragment(), HighlightSync {
         }
         if (loading) return
         loading = true
-        ThreadPool.post {
+        Pool.post {
             val type = arguments?.getString(ARG_TYPE)
             val songs = if (type == TYPE_ALBUM) {
                 Library.songsByAlbum(ctx, arguments?.getLong(ARG_ALBUM_ID, -1L) ?: -1L)
             } else {
                 Library.songsByArtist(ctx, arguments?.getString(ARG_TITLE) ?: "")
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading = false
                 if (isAdded) {
                     adapter?.songs = songs

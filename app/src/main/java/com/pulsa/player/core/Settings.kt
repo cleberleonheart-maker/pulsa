@@ -326,6 +326,7 @@ object Settings {
      */
     val secretKeys: List<String> = listOf(
         "telemetry_token",
+        "server_token",
         "cloud_token",
         "admin_token",
         "gemini_key",
@@ -441,6 +442,40 @@ object Settings {
         setSecret(context, "telemetry_token", value)
 
     /**
+     * O token das **rotas protegidas** do servidor: `/session` (ouvir juntos) e `/cmd`
+     * (controle remoto).
+     *
+     * **Por que isso existe.** Medido no servidor público em 09/12/2026: `/version` e
+     * `/state` aceitam o token normal do app, mas `/cmd`, `/session` e `/cloud` respondem
+     * `unauthorized` — **com qualquer token, inclusive o certo**. Ou seja: o servidor
+     * guarda essas rotas atrás de outro segredo, e o app mandava o token normal. O
+     * resultado era o controle remoto e o "ouvir juntos" quebrados contra o servidor
+     * público, e em silêncio: o comando sumia e a tela só mostrava uma falha genérica.
+     *
+     * Este token é **opcional**: em branco, vale o token normal — que é o caso de quem
+     * roda o servidor em casa, sem segredo extra. Quem usa o servidor público cola o
+     * segredo uma vez em Configurações → Servidor e as rotas passam a responder.
+     */
+    fun protectedToken(context: Context): String =
+        resolveProtectedToken(secret(context, "server_token"), telemetryToken(context))
+
+    fun setProtectedToken(context: Context, value: String) {
+        setSecret(context, "server_token", value)
+    }
+
+    /** `true` quando as rotas protegidas têm token próprio (e não o token normal). */
+    fun hasCustomProtectedToken(context: Context): Boolean =
+        secret(context, "server_token").isNotBlank()
+
+    /**
+     * Regra pura do token das rotas protegidas: o token próprio manda; em branco, vale o
+     * token normal. Separada do `Context` de propósito — é a regra inteira, e ela se
+     * testa na JVM.
+     */
+    fun resolveProtectedToken(own: String, fallback: String): String =
+        own.trim().ifBlank { fallback }
+
+    /**
      * O token do **blob da nuvem**, quando o servidor usa um segredo diferente.
      *
      * **Por que isso existe.** O servidor público aceita o token normal em `/state`, `/telem`
@@ -448,12 +483,13 @@ object Settings {
      * duas. O sintoma é silencioso: o app insiste a cada 5 min e nunca diz nada, e a nuvem
      * "funciona" só no papel (nada nunca chega, nada nunca sai).
      *
-     * Este token é **opcional**: em branco, vale o token normal. Só é preciso quando o
-     * servidor Guardar a nuvem atrás de outro segredo — e, nesse caso, é o jeito de o app
-     * funcionar sem esperar o servidor mudar.
+     * Este token é **opcional**: em branco, vale o token das rotas protegidas — que, por
+     * sua vez, vale o token normal. Só é preciso quando o servidor guardar a nuvem atrás
+     * de outro segredo — e, nesse caso, é o jeito de o app funcionar sem esperar o
+     * servidor mudar.
      */
     fun cloudToken(context: Context): String =
-        resolveCloudToken(secret(context, "cloud_token"), telemetryToken(context))
+        resolveCloudToken(secret(context, "cloud_token"), protectedToken(context))
 
     fun setCloudToken(context: Context, value: String) {
         setSecret(context, "cloud_token", value)

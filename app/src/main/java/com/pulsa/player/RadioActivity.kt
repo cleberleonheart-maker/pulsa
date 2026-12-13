@@ -22,7 +22,7 @@ import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.RadioBrowser
 import com.pulsa.player.core.RadioStations
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 class RadioActivity : AppCompatActivity() {
 
@@ -287,14 +287,14 @@ class RadioActivity : AppCompatActivity() {
 
     private fun searchOnline(query: String) {
         statusText.text = getString(R.string.radio_status_connecting)
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val result = try {
                 RadioBrowser.search(this, query)
             } catch (e: Exception) {
                 CrashLogger.writeLog(this, "RADIO busca falhou $query -> $e")
                 null
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
                 renderStatus()
                 if (result == null) {
@@ -328,14 +328,14 @@ class RadioActivity : AppCompatActivity() {
     private fun tuneAutomatic() {
         val state = RadioStations.state(this)
         statusText.text = getString(R.string.radio_status_connecting)
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val result = try {
                 RadioBrowser.byState(this, state)
             } catch (e: Exception) {
                 CrashLogger.writeLog(this, "RADIO sintonia $state falhou -> $e")
                 null
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
                 renderStatus()
                 if (result == null || result.stations.isEmpty()) {

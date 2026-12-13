@@ -61,9 +61,11 @@ jobs:
       - name: Checagem das migrações do Room
         run: |
           ./gradlew :app:kspDebugKotlin --console=plain
+          test -f app/schemas/com.pulsa.player.data.db.PulsaDatabase/13.json
+          git ls-files --error-unmatch app/schemas/com.pulsa.player.data.db.PulsaDatabase/13.json
+          git diff --exit-code -- app/schemas
           python3 tools/check_room_migration.py
-      - name: Lint do Android (nao bloqueia)
-        continue-on-error: true
+      - name: Lint do Android
         run: ./gradlew :app:lintDebug --console=plain
       - name: Monta o APK
         run: |

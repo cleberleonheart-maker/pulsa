@@ -2,7 +2,7 @@ package com.pulsa.player.media.tv
 
 import android.content.Context
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.data.VideoLibrary
@@ -21,8 +21,8 @@ import java.util.UUID
  * camada de UI que a TV não pediu.
  *
  * **Thread.** Toda a montagem (MediaStore + Room não entra aqui, só MediaStore) roda em
- * [ThreadPool.postNetwork] — montar a árvore de mil faixas e ligar socket não pode segurar
- * a UI. Estado volta para a UI só via [ThreadPool.onUi].
+ * [Pool.postNetwork] — montar a árvore de mil faixas e ligar socket não pode segurar
+ * a UI. Estado volta para a UI só via [Pool.onUi].
  */
 object TvLink {
 
@@ -75,7 +75,7 @@ object TvLink {
 
     private fun setState(s: State) {
         state = s
-        ThreadPool.onUi { listeners.toList().forEach { it(s) } }
+        Pool.onUi { listeners.toList().forEach { it(s) } }
     }
 
     /**
@@ -90,7 +90,7 @@ object TvLink {
         val app = context.applicationContext
         contexto = app
         setState(State.Busy(device.friendlyName))
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val ok = runCatching {
                 val srv = subirServidor(app) ?: return@runCatching false
                 server = srv
@@ -139,7 +139,7 @@ object TvLink {
         val app = context.applicationContext
         contexto = app
         setState(State.Busy(name))
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val srv = runCatching { subirServidor(app) }.getOrNull()
             if (srv != null) {
                 server = srv
@@ -177,7 +177,7 @@ object TvLink {
      */
     fun keypress(key: String) {
         val device = (state as? State.Connected)?.device ?: return
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             runCatching { RokuEcp.keypress(device.host, key) }
             // Captura do id do RMP sem exigir clique extra: se o player está aberto e
             // ainda não guardamos o id (TV com /query/apps 403), a primeira tecla que o
@@ -200,7 +200,7 @@ object TvLink {
     fun relaunch(onResultado: ((Boolean) -> Unit)? = null) {
         val device = (state as? State.Connected)?.device ?: return
         val ctx = contexto
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val idSalvo = ctx?.let { Settings.tvRmpId(it) }
             // Abrir é explícito (botão do painel): pode trocar o que está na TV mesmo
             // com a família assistindo — o clique já foi o "sim".
@@ -214,7 +214,7 @@ object TvLink {
                 val cur = state as? State.Connected
                 if (cur != null) setState(State.Connected(cur.device, true))
             }
-            ThreadPool.onUi { onResultado?.invoke(info.aberto) }
+            Pool.onUi { onResultado?.invoke(info.aberto) }
         }
     }
 

@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
 /**
  * O trabalho de fundo que precisa **sobreviver à morte do processo**.
  *
- * O resto do app usa [com.pulsa.player.core.ThreadPool] e `Handler.postDelayed`: enquanto o
+ * O resto do app usa [com.pulsa.player.core.Pool] e `Handler.postDelayed`: enquanto o
  * processo estiver vivo, roda — e morre com ele. WorkManager é o que troca isso: o SO
  * (JobScheduler/AlarmManager) reassina o job, e ele roda com o app fora da tela e depois de um
  * reinício.

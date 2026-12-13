@@ -9,7 +9,7 @@ import androidx.room.Query
  * F3 — podcast.
  *
  * **Por que os métodos não suspendem.** O resto das tabelas é síncrono e vive dentro de
- * `ThreadPool.post`; o podcast segue a mesma regra em vez de introduzir corrotina só aqui,
+ * `Pool.post`; o podcast segue a mesma regra em vez de introduzir corrotina só aqui,
  * para não haver dois jeitos de esperar o mesmo banco no app.
  */
 @Dao

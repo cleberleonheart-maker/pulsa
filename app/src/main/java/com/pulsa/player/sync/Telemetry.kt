@@ -1,7 +1,7 @@
 package com.pulsa.player.sync
 import com.pulsa.player.core.Blacklist
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.Context
 import android.util.Log
@@ -31,7 +31,7 @@ object Telemetry {
         val enabled = Settings.telemetryEnabled(context)
         val banned = Blacklist.isBanned(context)
         if (!shouldSend(enabled, banned)) return
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             val payload = URLEncoder.encode(msg, "UTF-8")
             val token = Settings.telemetryToken(context)
             val device = Settings.deviceId(context)

@@ -13,7 +13,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.ArtLoader
 import com.pulsa.player.data.Library
 import com.pulsa.player.dj.DjLearn
@@ -99,11 +99,11 @@ class RewindActivity : AppCompatActivity() {
         loading.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
         loading.text = getString(R.string.rw_loading)
         container.addView(loading)
-        ThreadPool.post {
+        Pool.post {
             val ctx = applicationContext
             val songs = Library.allSongs(ctx)
             val rw = DjLearn.rewind(ctx, periodDays, 10, listOf(Kinds.MUSIC))
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (seq != loadSeq || isFinishing || isDestroyed) return@onUi
                 render(rw, songs, periodDays)
             }
@@ -351,11 +351,11 @@ class RewindActivity : AppCompatActivity() {
 
     private fun playTop(index: Int, top: List<Pair<Long, Int>>) {
         val ctx = applicationContext
-        ThreadPool.post {
+        Pool.post {
             val all = Library.allSongs(ctx)
             val byId = all.associateBy { it.id }
             val queue = DjLearn.rewindQueue(top, byId.keys)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
                 if (queue.isNotEmpty()) {
                     val startIndex = DjLearn.rewindQueueIndex(top, queue, index)

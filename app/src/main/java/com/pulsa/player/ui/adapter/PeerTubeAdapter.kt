@@ -14,7 +14,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.pulsa.player.R
 import com.pulsa.player.data.PeerTube
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import java.net.URL
 import java.util.LinkedHashMap
 
@@ -83,11 +83,11 @@ class PeerTubeAdapter(
     private fun loadThumb(holder: VH, item: PeerTube.Item) {
         val url = item.thumbnail ?: return
         if (!loading.add(item.uuid)) return
-        ThreadPool.post {
+        Pool.post {
             val bmp = runCatching { URL(url).openStream().use { BitmapFactory.decodeStream(it) } }
                 .getOrNull()
             if (bmp != null) thumbs[item.uuid] = bmp
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading.remove(item.uuid)
                 // O holder pode já estar recycler pra outro item: só aplica se for o mesmo.
                 if (bmp == null || holder.boundUuid != item.uuid) return@onUi

@@ -5,7 +5,7 @@ import android.content.IntentSender
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.VideoLibrary
 import com.pulsa.player.model.Video
 
@@ -105,7 +105,7 @@ object VideoDeleter {
     private fun deleteDirect(context: Context, videos: List<Video>, onDone: (MusicDeleter.Outcome) -> Unit) {
         val app = context.applicationContext
         val items = videos.distinctBy { it.id }
-        ThreadPool.post {
+        Pool.post {
             var removed = 0
             var firstError: String? = null
             for (video in items) {
@@ -132,7 +132,7 @@ object VideoDeleter {
                 }
                 else -> MusicDeleter.Outcome.Failed(firstError ?: "direct-delete-failed")
             }
-            ThreadPool.onUi { onDone(outcome) }
+            Pool.onUi { onDone(outcome) }
         }
     }
 }

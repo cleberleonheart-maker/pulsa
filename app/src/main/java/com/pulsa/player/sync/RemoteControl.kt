@@ -3,7 +3,7 @@ package com.pulsa.player.sync
 import com.pulsa.player.core.Blacklist
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.Context
 import android.os.Handler
@@ -72,7 +72,7 @@ object RemoteControl {
                 return
             }
             busy = true
-            ThreadPool.postNetwork {
+            Pool.postNetwork {
                 try {
                     runCatching { step() }
                 } finally {
@@ -152,10 +152,11 @@ object RemoteControl {
                 conn.connectTimeout = 1000
                 conn.readTimeout = 1800
                 conn.setRequestProperty("X-Pulsa-Device", device)
-                conn.setRequestProperty("X-Pulsa-Token", Settings.telemetryToken(ctx))
+                conn.setRequestProperty("X-Pulsa-Token", Settings.protectedToken(ctx))
                 Net.user(ctx, conn)
                 val http = conn.responseCode
                 val text = if (http == 200) conn.inputStream.bufferedReader().use { it.readText() } else ""
+                if (Net.recusouToken(conn)) Net.registraTokenRecusado(ctx, "/session")
                 Net.close(conn)
                 if (http != 200 || text.isBlank()) continue
                 return RemoteProtocol.parseSession(text)
@@ -172,7 +173,7 @@ object RemoteControl {
         val target = host
         if (target.isBlank()) return
         val body = RemoteProtocol.cmdJson(cmd, value)
-        ThreadPool.postNetwork {
+        Pool.postNetwork {
             for (base in hosts(ctx)) {
                 try {
                     val conn = URL("$base/cmd").openConnection() as HttpURLConnection
@@ -181,12 +182,13 @@ object RemoteControl {
                     conn.readTimeout = 2000
                     conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
                     conn.setRequestProperty("X-Pulsa-Device", target)
-                    conn.setRequestProperty("X-Pulsa-Token", Settings.telemetryToken(ctx))
+                    conn.setRequestProperty("X-Pulsa-Token", Settings.protectedToken(ctx))
                     Net.user(ctx, conn)
                     conn.doOutput = true
                     conn.setFixedLengthStreamingMode(body.toByteArray().size)
                     conn.outputStream.use { it.write(body.toByteArray()) }
-                    conn.responseCode
+                    val http = conn.responseCode
+                    if (http == 401 || http == 403) Net.registraTokenRecusado(ctx, "/cmd")
                     Net.close(conn)
                     return@postNetwork
                 } catch (t: Throwable) {

@@ -12,7 +12,7 @@ import com.pulsa.player.R
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.ui.adapter.SongListAdapter
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.playback.QueueKey
 
 class FavoritesTabFragment : Fragment(), HighlightSync {
@@ -73,13 +73,13 @@ class FavoritesTabFragment : Fragment(), HighlightSync {
         // contexto pego na UI: requireContext() na thread do pool lancava e matava o processo
         val app = context?.applicationContext ?: return
         loading = true
-        ThreadPool.post {
+        Pool.post {
             val songs = try {
                 PlaylistDb.get(app).favorites()
             } catch (t: Throwable) {
                 emptyList()
             }
-            ThreadPool.onUi {
+            Pool.onUi {
                 loading = false
                 if (isAdded) {
                     headerContainer?.visibility = View.GONE

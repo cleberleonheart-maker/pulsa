@@ -14,7 +14,7 @@ import com.pulsa.player.data.Library
 import com.pulsa.player.model.Album
 import com.pulsa.player.ui.adapter.AlbumGridAdapter
 import com.pulsa.player.core.Permissions
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 class AlbumsTabFragment : Fragment() {
 
@@ -64,10 +64,10 @@ class AlbumsTabFragment : Fragment() {
         }
         if (loading) return
         loading = true
-        ThreadPool.post {
+        Pool.post {
             val albums = Library.albums(ctx)
                 .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
-                ThreadPool.onUi {
+                Pool.onUi {
                     loading = false
                     if (isAdded) {
                         headerContainer?.visibility = View.GONE

@@ -1,5 +1,5 @@
 package com.pulsa.player.media
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.content.Context
 import android.media.MediaScannerConnection
@@ -21,7 +21,7 @@ object GalleryScanner {
     fun scan(context: Context, onDone: (songs: Int, videos: Int) -> Unit) {
         if (scanning) return
         scanning = true
-        ThreadPool.post {
+        Pool.post {
             // DIRECTORY_PODCASTS fica de fora de propósito: a pasta de podcasts do sistema
             // não é álbum de música. O PodcastDb é quem varre os feeds assinados; varrer
             // isso aqui fazia cada episódio baixado aparecer como "álbum" na biblioteca.
@@ -52,7 +52,7 @@ object GalleryScanner {
                 scanning = false
                 val songs = Library.allSongs(context).size
                 val videos = VideoLibrary.all(context).size
-                ThreadPool.onUi { onDone(songs, videos) }
+                Pool.onUi { onDone(songs, videos) }
             }
         }
     }
@@ -64,7 +64,7 @@ object GalleryScanner {
         }
         val chunk = files.subList(index, minOf(index + 500, files.size)).toTypedArray()
         MediaScannerConnection.scanFile(context.applicationContext, chunk, null) { _, _ ->
-            ThreadPool.onUi { scanChunks(context, files, index + chunk.size, onDone) }
+            Pool.onUi { scanChunks(context, files, index + chunk.size, onDone) }
         }
     }
 }

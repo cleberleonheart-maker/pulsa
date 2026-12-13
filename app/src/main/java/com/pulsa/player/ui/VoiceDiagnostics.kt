@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import java.util.Locale
 
 /**
@@ -63,7 +63,7 @@ object VoiceDiagnostics {
                     languageLabel = locale.getDisplayLanguage(locale)
                         .replaceFirstChar { it.uppercase(locale) }
                 )
-                ThreadPool.onUi { onResult(report) }
+                Pool.onUi { onResult(report) }
             }
         }.onFailure {
             onResult(

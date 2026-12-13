@@ -19,7 +19,7 @@ import com.pulsa.player.playback.Playback
 import com.pulsa.player.ui.AnimatedBackground
 import com.pulsa.player.sync.MirrorQr
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.PlaylistBackup
 import com.pulsa.player.util.GestureRules
 import com.pulsa.player.ui.settings.bindAppearance
@@ -55,14 +55,14 @@ class SettingsActivity : AppCompatActivity() {
             // Fora da main: `PlaylistBackup.export` varre a biblioteca uma vez para traduzir os
             // ids das correções de nome em caminho, e isso é uma consulta ao MediaStore. Com a
             // biblioteca grande, fazer isso no callback do launcher trava a tela.
-            ThreadPool.post {
+            Pool.post {
                 val json = runCatching { buildBackup().toString() }.getOrElse {
-                    ThreadPool.onUi {
+                    Pool.onUi {
                         Toast.makeText(this, R.string.backup_failed, Toast.LENGTH_SHORT).show()
                     }
                     return@post
                 }
-                ThreadPool.onUi {
+                Pool.onUi {
                     runCatching {
                         contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
                         Toast.makeText(this, R.string.backup_done, Toast.LENGTH_SHORT).show()
@@ -80,14 +80,14 @@ class SettingsActivity : AppCompatActivity() {
             // O restore inteiro vai junto, para o trabalho antigo (que era rápido e síncrono)
             // não ficar metade na main e metade fora — um `Playback.refreshFx()` disparado no
             // meio do restore mostraria o som antigo enquanto a biblioteca já mudou.
-            ThreadPool.post {
+            Pool.post {
                 val applied = runCatching {
                     val text = contentResolver.openInputStream(uri)?.use {
                         it.readBytes().toString(Charsets.UTF_8)
                     } ?: return@post
                     applyRestore(text)
                 }.getOrNull() ?: return@post
-                ThreadPool.onUi {
+                Pool.onUi {
                     if (applied.settingsChanged) Playback.refreshFx()
                     showRestoreReport(applied.report, applied.profileChanged)
                 }

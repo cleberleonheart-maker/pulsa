@@ -12,7 +12,7 @@ import android.widget.Toast
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.R
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.AutoRuleField
 import com.pulsa.player.data.PlaylistDb
 
@@ -24,7 +24,7 @@ import com.pulsa.player.data.PlaylistDb
  * (`MainActivity.seedAutoPlaylists` → `syncAutoSongs`), então o papel da tela é só **definir**
  * o critério — o enchimento acontece sozinho depois.
  *
- * O diálogo vive enquanto a Activity existe e as regras são lidas no `ThreadPool`: o Room recusa
+ * O diálogo vive enquanto a Activity existe e as regras são lidas no `Pool`: o Room recusa
  * acesso ao banco na main thread (`assertNotMainThread`), e perguntar na main derrubava o app
  * ao abrir qualquer playlist.
  */
@@ -42,9 +42,9 @@ object AutoRulesDialog {
 
     fun show(context: Context, playlistId: Long, playlistName: String, onChanged: () -> Unit) {
         val app = context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val rules = runCatching { PlaylistDb.get(app).autoRules(playlistId) }.getOrDefault(emptyList())
-            ThreadPool.onUi {
+            Pool.onUi {
                 build(context, playlistId, playlistName, rules, onChanged)
             }
         }
@@ -131,10 +131,10 @@ object AutoRulesDialog {
                     return@setOnClickListener
                 }
                 val app = context.applicationContext
-                ThreadPool.post {
+                Pool.post {
                     PlaylistDb.get(app).addAutoRule(playlistId, field, value)
                     val updated = PlaylistDb.get(app).autoRules(playlistId)
-                    ThreadPool.onUi {
+                    Pool.onUi {
                         keyword.text.clear()
                         renderRules(updated)
                         Toast.makeText(context, R.string.auto_rule_added, Toast.LENGTH_SHORT).show()
@@ -167,10 +167,10 @@ object AutoRulesDialog {
             .setPositiveButton(R.string.remove_auto) { d, _ ->
                 d.dismiss()
                 val app = context.applicationContext
-                ThreadPool.post {
+                Pool.post {
                     PlaylistDb.get(app).removeAutoRule(rule.id)
                     val updated = PlaylistDb.get(app).autoRules(playlistId)
-                    ThreadPool.onUi {
+                    Pool.onUi {
                         rerender(updated)
                         Toast.makeText(context, R.string.auto_rule_removed, Toast.LENGTH_SHORT).show()
                         onChanged()

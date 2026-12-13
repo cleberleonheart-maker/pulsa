@@ -1,7 +1,7 @@
 package com.pulsa.player.media
 
 import com.pulsa.player.core.CrashLogger
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -52,9 +52,9 @@ object MusicEditor {
     private val pendingLock = Any()
 
     fun edit(context: Context, song: Song, onChanged: (() -> Unit)?) {
-        ThreadPool.post {
+        Pool.post {
             val tags = load(context, song)
-            ThreadPool.onUi {
+            Pool.onUi {
                 val activity = context as? Activity
                 if (activity != null && (activity.isFinishing || activity.isDestroyed)) return@onUi
                 showDialog(context, song, tags, onChanged)
@@ -187,7 +187,7 @@ object MusicEditor {
             fallback(p)
             return
         }
-        ThreadPool.post {
+        Pool.post {
             if (apply(p)) {
                 CrashLogger.writeLog(p.activity, "EDIT: update OK apos permissao")
             } else {
@@ -205,7 +205,7 @@ object MusicEditor {
         album: String?,
         onDone: (Boolean) -> Unit
     ) {
-        ThreadPool.post {
+        Pool.post {
             val values = ContentValues().apply {
                 put(MediaStore.Audio.Media.TITLE, title)
                 if (artist.isNotBlank()) put(MediaStore.Audio.Media.ARTIST, artist)
@@ -232,7 +232,7 @@ object MusicEditor {
             // pode ser chamado de qualquer thread (antes, mutava `queue`/player daqui, o que
             // dava "wrong thread" no ExoPlayer e corrida com a fila).
             if (updated || dbSaved) Playback.refreshCurrentMeta()
-            ThreadPool.onUi { onDone(updated || dbSaved) }
+            Pool.onUi { onDone(updated || dbSaved) }
         }
     }
 
@@ -251,7 +251,7 @@ object MusicEditor {
         val activity = (context as? Activity) as? MainActivity
         val p = Pending(activity ?: return, song, title, artist, album, year, track, genre, composer, onChanged)
         CrashLogger.writeLog(activity, "EDIT: save iniciado song=" + song.title + " -> " + title + " sdk=" + Build.VERSION.SDK_INT)
-        ThreadPool.post {
+        Pool.post {
             if (apply(p)) {
                 CrashLogger.writeLog(activity, "EDIT: update OK direto (sem pedir permissao)")
                 return@post
@@ -273,7 +273,7 @@ object MusicEditor {
             synchronized(pendingLock) { pending = p }
             CrashLogger.writeLog(activity, "EDIT: lancando createWriteRequest dialog")
             runCatching {
-                ThreadPool.onUi { activity.launchWriteRequest(request.intentSender) }
+                Pool.onUi { activity.launchWriteRequest(request.intentSender) }
             }.onFailure {
                 CrashLogger.writeLog(activity, "EDIT: erro ao lancar dialog: $it")
                 synchronized(pendingLock) { pending = null }
@@ -319,7 +319,7 @@ object MusicEditor {
                 )
             }
         }
-        ThreadPool.onUi {
+        Pool.onUi {
             Toast.makeText(p.activity, R.string.song_edited, Toast.LENGTH_SHORT).show()
             p.onChanged?.invoke()
         }
@@ -335,7 +335,7 @@ object MusicEditor {
             true
         }.getOrDefault(false)
         CrashLogger.writeLog(p.activity, "EDIT: fallback dbSaved=$dbSaved")
-        ThreadPool.onUi {
+        Pool.onUi {
             Toast.makeText(p.activity, if (dbSaved) R.string.edit_db_only else R.string.edit_failed, Toast.LENGTH_SHORT).show()
             if (dbSaved) p.onChanged?.invoke()
         }

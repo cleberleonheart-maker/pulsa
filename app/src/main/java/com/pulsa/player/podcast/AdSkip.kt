@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.pulsa.player.core.NetworkStatus
 import com.pulsa.player.core.Settings
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.db.PulsaDatabase
 import com.pulsa.player.dj.DjSuggest
 import org.json.JSONArray
@@ -61,7 +61,7 @@ object AdSkip {
         if (episodeId <= 0L) return
         if (cache.containsKey(episodeId)) return
         val app = context.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val entity = PulsaDatabase.get(app).podcastDao().transcriptForEpisode(episodeId) ?: return@post
             if (entity.status != "done") return@post
             val segments = PodcastTranscriptParser.fromJson(entity.segmentsJson)
@@ -88,7 +88,7 @@ object AdSkip {
         val app = context.applicationContext
         if (!enabled(app)) return
         if (!marked.add(episodeId)) return
-        ThreadPool.post {
+        Pool.post {
             val db = PulsaDatabase.get(app)
             val entity = db.podcastDao().transcriptForEpisode(episodeId)
             if (entity?.status != "done") {
@@ -115,7 +115,7 @@ object AdSkip {
             // A classificação fala com o Gemini — rede vai no pool de rede. O pool local tem
             // 4 threads e é o que faz a biblioteca e o comando de voz aparecerem; uma espera
             // de 30s parada ali trava a fila inteira do app (já aconteceu com o sync).
-            ThreadPool.postNetwork {
+            Pool.postNetwork {
                 val markedSegs = classify(app, segments, key)
                 if (markedSegs == null || markedSegs == segments) return@postNetwork
                 db.podcastDao().upsertTranscript(

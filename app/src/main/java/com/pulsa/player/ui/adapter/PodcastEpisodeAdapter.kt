@@ -14,7 +14,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.pulsa.player.R
 import com.pulsa.player.core.Helper
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.podcast.Episode
 import java.net.URL
 import java.text.SimpleDateFormat
@@ -132,11 +132,11 @@ class PodcastEpisodeAdapter(
 
         private fun loadArt(ep: Episode, url: String) {
             if (!loading.add(url)) return
-            ThreadPool.post {
+            Pool.post {
                 val bmp = runCatching { URL(url).openStream().use { BitmapFactory.decodeStream(it) } }
                     .getOrNull()
                 if (bmp != null) arts[url] = bmp
-                ThreadPool.onUi {
+                Pool.onUi {
                     loading.remove(url)
                     if (bmp == null || boundGuid != ep.guid) return@onUi
                     art.setImageBitmap(bmp)

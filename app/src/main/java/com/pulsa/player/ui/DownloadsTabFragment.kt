@@ -24,7 +24,7 @@ import com.pulsa.player.R
 import com.pulsa.player.VideoPlayerActivity
 
 import com.pulsa.player.core.Helper
-import com.pulsa.player.core.ThreadPool
+import com.pulsa.player.core.Pool
 import com.pulsa.player.data.StreamHistory
 
 
@@ -184,10 +184,10 @@ class DownloadsTabFragment : Fragment() {
         if (!force && offlineUsed >= 0L && now - lastSpaceScan < 5_000L) return
         val app = context?.applicationContext ?: return
         scanningSpace = true
-        ThreadPool.post {
+        Pool.post {
             val used = OfflineSpace.usedBytes(app)
             val at = System.currentTimeMillis()
-            ThreadPool.onUi {
+            Pool.onUi {
                 scanningSpace = false
                 if (!isAdded) return@onUi
                 offlineUsed = used
@@ -297,11 +297,11 @@ class DownloadsTabFragment : Fragment() {
     private fun enqueueDownload(ctx: Context, url: String, name: String) {
         val finalName = name.ifEmpty { UrlDownloader.guessName(url) }
         val app = ctx.applicationContext
-        ThreadPool.post {
+        Pool.post {
             val limit = OfflineSpace.limitBytes(app)
             val used = OfflineSpace.usedBytes(app, fresh = true)
             val free = OfflineSpace.freeBytes(app)
-            ThreadPool.onUi {
+            Pool.onUi {
                 if (!isAdded) return@onUi
                 when {
                     limit > 0L && used >= limit -> MaterialAlertDialogBuilder(ctx)
