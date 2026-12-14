@@ -40,6 +40,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
 class LoginActivity : AppCompatActivity() {
 
@@ -191,6 +192,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     override fun onStart() {
+        loginTasks.start()
         super.onStart()
         AnimatedBackground.apply(this)
     }
@@ -285,12 +287,7 @@ class LoginActivity : AppCompatActivity() {
         verifyGoogleToken(idToken)
     }
 
-    /**
-     * Criado sob demanda: a maioria das telas de login nem toca no Google, e a `LoginActivity` não
-     * é `singleTask` (o manifest), então abrir duas vezes criaria duas instâncias — cada uma com
-     * sua thread. Como só o login com Google usa, o executor nasce no primeiro uso.
-     */
-    private val loginExecutor: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
+    private val loginTasks = LoginTaskRunner()
     private val mainHandler = Handler(Looper.getMainLooper())
 
     /**
@@ -303,7 +300,7 @@ class LoginActivity : AppCompatActivity() {
         val clientId = BuildConfig.GOOGLE_WEB_CLIENT_ID
         val main = Handler(Looper.getMainLooper())
         main.post { showVerifying(true) }
-        loginExecutor.execute {
+        val accepted = loginTasks.submit {
             fun fail(reason: String) {
                 Telemetry.log(this@LoginActivity, "LOGIN google: $reason")
                 main.post {
@@ -327,13 +324,13 @@ class LoginActivity : AppCompatActivity() {
                     JSONObject(text)
                 } catch (t: Throwable) {
                     fail("tokeninfo resposta ilegivel http=${conn.responseCode} corpo=${text.take(200)}")
-                    return@execute
+                    return@submit
                 }
                 val aud = json.optString("aud", "")
                 val verified = json.optString("email_verified", "false")
                 if (aud != clientId || !verified.equals("true", true)) {
                     fail("token invalido aud=$aud verified=$verified")
-                    return@execute
+                    return@submit
                 }
                 json.optString("email", "")
             } catch (t: Throwable) {
@@ -342,16 +339,20 @@ class LoginActivity : AppCompatActivity() {
                     showVerifying(false)
                     showError(getString(R.string.login_google_network_error))
                 }
-                return@execute
+                return@submit
             }
             if (email.isNullOrEmpty()) {
                 fail("token sem email")
-                return@execute
+                return@submit
             }
             main.post {
                 showVerifying(false)
                 loginWithGoogle(email)
             }
+        }
+        if (!accepted) {
+            showVerifying(false)
+            showError(getString(R.string.login_google_error))
         }
     }
 
@@ -380,33 +381,32 @@ class LoginActivity : AppCompatActivity() {
             val randomPw = ByteArray(16).also { SecureRandom().nextBytes(it) }
                 .joinToString("") { "%02x".format(it) }
             val userId = Account.userId(this) ?: Account.defaultUserId(email)
-            try {
-                loginExecutor.execute {
-                    val accountId = try {
-                        Account.create(this@LoginActivity, email, randomPw, userId)
-                    } catch (t: Throwable) {
-                        Telemetry.log(this@LoginActivity, "LOGIN google: conta local falhou: ${t.message}")
-                        null
-                    }
-                    mainHandler.post {
-                        if (isFinishing || isDestroyed) return@post
-                        if (accountId == null) {
-                            showError(getString(R.string.login_google_error))
-                            return@post
-                        }
-                        registerAccount(accountId, userId, email)
-                        Account.setProvider(this@LoginActivity, "google")
-                        Account.enterAccount(this@LoginActivity)
-                        Telemetry.log(this@LoginActivity, "LOGIN google sucesso $email")
-                        Toast.makeText(
-                            this@LoginActivity,
-                            R.string.login_google_success,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        enterMain()
-                    }
+            val accepted = loginTasks.submit {
+                val accountId = try {
+                    Account.create(this@LoginActivity, email, randomPw, userId)
+                } catch (t: Throwable) {
+                    Telemetry.log(this@LoginActivity, "LOGIN google: conta local falhou: ${t.message}")
+                    null
                 }
-            } catch (t: Throwable) {
+                mainHandler.post {
+                    if (isFinishing || isDestroyed) return@post
+                    if (accountId == null) {
+                        showError(getString(R.string.login_google_error))
+                        return@post
+                    }
+                    registerAccount(accountId, userId, email)
+                    Account.setProvider(this@LoginActivity, "google")
+                    Account.enterAccount(this@LoginActivity)
+                    Telemetry.log(this@LoginActivity, "LOGIN google sucesso $email")
+                    Toast.makeText(
+                        this@LoginActivity,
+                        R.string.login_google_success,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    enterMain()
+                }
+            }
+            if (!accepted) {
                 showError(getString(R.string.login_google_error))
             }
             return
@@ -435,7 +435,7 @@ class LoginActivity : AppCompatActivity() {
     override fun onStop() {
         // Se a pessoa sair no meio da verificação, o executor não pode vazar: a task segura o
         // `Activity` e o `main.post` continuaria apontando para uma tela morta.
-        loginExecutor.shutdownNow()
+        loginTasks.stop()
         orbSets.forEach { runCatching { it.cancel() } }
         orbSets.clear()
         runCatching { pulseSet?.cancel() }
@@ -519,57 +519,56 @@ class LoginActivity : AppCompatActivity() {
             ""
         }
         primaryButton.isEnabled = false
-        try {
-            loginExecutor.execute {
-                var accountId: String? = null
-                var verified = false
-                var failed = false
-                if (creating) {
-                    accountId = try {
-                        Account.create(this@LoginActivity, identifier, password, userId)
-                    } catch (t: Throwable) {
-                        Telemetry.log(this@LoginActivity, "LOGIN: conta local falhou: ${t.message}")
-                        failed = true
-                        null
-                    }
-                } else {
-                    verified = try {
-                        Account.verify(this@LoginActivity, identifier, password)
-                    } catch (t: Throwable) {
-                        Telemetry.log(this@LoginActivity, "LOGIN: verificacao falhou: ${t.message}")
-                        failed = true
-                        false
-                    }
+        val accepted = loginTasks.submit {
+            var accountId: String? = null
+            var verified = false
+            var failed = false
+            if (creating) {
+                accountId = try {
+                    Account.create(this@LoginActivity, identifier, password, userId)
+                } catch (t: Throwable) {
+                    Telemetry.log(this@LoginActivity, "LOGIN: conta local falhou: ${t.message}")
+                    failed = true
+                    null
                 }
-                mainHandler.post {
-                    if (isFinishing || isDestroyed) return@post
-                    primaryButton.isEnabled = true
-                    if (failed) {
-                        showError(getString(R.string.login_failed))
-                    } else if (creating) {
-                        val createdAccountId = accountId
-                        if (createdAccountId == null) {
-                            showError(getString(R.string.login_failed))
-                            return@post
-                        }
-                        Account.enterAccount(this@LoginActivity)
-                        Toast.makeText(
-                            this@LoginActivity,
-                            R.string.login_created_toast,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        registerAccount(createdAccountId, userId, identifier)
-                        sendWelcome(identifier)
-                        enterMain()
-                    } else if (verified) {
-                        Account.enterAccount(this@LoginActivity)
-                        enterMain()
-                    } else {
-                        showError(getString(R.string.login_wrong))
-                    }
+            } else {
+                verified = try {
+                    Account.verify(this@LoginActivity, identifier, password)
+                } catch (t: Throwable) {
+                    Telemetry.log(this@LoginActivity, "LOGIN: verificacao falhou: ${t.message}")
+                    failed = true
+                    false
                 }
             }
-        } catch (t: Throwable) {
+            mainHandler.post {
+                if (isFinishing || isDestroyed) return@post
+                primaryButton.isEnabled = true
+                if (failed) {
+                    showError(getString(R.string.login_failed))
+                } else if (creating) {
+                    val createdAccountId = accountId
+                    if (createdAccountId == null) {
+                        showError(getString(R.string.login_failed))
+                        return@post
+                    }
+                    Account.enterAccount(this@LoginActivity)
+                    Toast.makeText(
+                        this@LoginActivity,
+                        R.string.login_created_toast,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    registerAccount(createdAccountId, userId, identifier)
+                    sendWelcome(identifier)
+                    enterMain()
+                } else if (verified) {
+                    Account.enterAccount(this@LoginActivity)
+                    enterMain()
+                } else {
+                    showError(getString(R.string.login_wrong))
+                }
+            }
+        }
+        if (!accepted) {
             primaryButton.isEnabled = true
             showError(getString(R.string.login_failed))
         }
@@ -680,5 +679,35 @@ class LoginActivity : AppCompatActivity() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         )
         finish()
+    }
+}
+
+internal class LoginTaskRunner(
+    private val newExecutor: () -> ExecutorService = { Executors.newSingleThreadExecutor() }
+) {
+    private var executor: ExecutorService? = null
+
+    @Synchronized
+    fun start() {
+        if (executor?.isShutdown != false) {
+            executor = newExecutor()
+        }
+    }
+
+    @Synchronized
+    fun submit(task: () -> Unit): Boolean {
+        val current = executor ?: return false
+        return try {
+            current.execute(task)
+            true
+        } catch (_: RejectedExecutionException) {
+            false
+        }
+    }
+
+    @Synchronized
+    fun stop() {
+        executor?.shutdownNow()
+        executor = null
     }
 }

@@ -1,10 +1,14 @@
 package com.pulsa.player.core
 
+import com.pulsa.player.LoginTaskRunner
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
@@ -66,5 +70,46 @@ class PoolTest {
     fun `withLocal roda na fila local`() = runBlocking {
         val nome = Pool.withLocal { Thread.currentThread().name }
         assertTrue("fila local errada: $nome", nome.startsWith("pulsa-local"))
+    }
+
+    @Test
+    fun `runner de login recria o executor depois de parar`() {
+        val runner = LoginTaskRunner()
+        val latch = CountDownLatch(1)
+        try {
+            runner.start()
+            runner.stop()
+            runner.start()
+
+            assertTrue(runner.submit { latch.countDown() })
+            assertTrue(latch.await(5, TimeUnit.SECONDS))
+        } finally {
+            runner.stop()
+        }
+    }
+
+    @Test
+    fun `runner de login recusa tarefa depois de parar`() {
+        val runner = LoginTaskRunner()
+        runner.start()
+        runner.stop()
+
+        assertFalse(runner.submit { })
+    }
+
+    @Test
+    fun `runner de login converte rejeicao em falha controlada`() {
+        var executor: ExecutorService? = null
+        val runner = LoginTaskRunner {
+            Executors.newSingleThreadExecutor().also {
+                it.shutdown()
+                executor = it
+            }
+        }
+        runner.start()
+        executor?.shutdownNow()
+
+        assertFalse(runner.submit { })
+        runner.stop()
     }
 }
