@@ -33,12 +33,11 @@
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
 
-    <string name="changelog">Novidades desta versão (5.12.61):
-→ INTERNO
-• O trabalho de fundo do app agora roda em coroutines (kotlinx.coroutines).
-• Os nomes das threads e o comportamento das telas continuam iguais.
-• Um erro em uma tarefa de fundo não derruba mais as outras.
-• O CI agora confere se o servidor público está de pé e aceitando o token do app.
+    <string name="changelog">Novidades desta versão (5.12.62):
+→ LOGIN
+• O login voltou a funcionar depois de sair da tela e voltar: o executor da verificação era encerrado e nunca nascia de novo.
+• Criar conta, entrar com e-mail e senha e entrar com o Google não ficam mais parados sem mostrar erro.
+• Quando a verificação não pode começar, a tela mostra o erro em vez de parecer travada.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>

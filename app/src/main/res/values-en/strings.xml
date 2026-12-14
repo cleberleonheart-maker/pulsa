@@ -30,12 +30,11 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.61):
-→ INTERNAL
-• Background work in the app now runs on coroutines (kotlinx.coroutines).
-• Thread names and screen behaviour stay exactly the same.
-• An error in one background task no longer takes the others down with it.
-• The CI now checks that the public server is up and accepting the token the app uses.
+    <string name="changelog">What is new (5.12.62):
+→ LOGIN
+• Logging in works again after leaving the screen and coming back: the verification executor was shut down and never started again.
+• Creating an account, signing in with email and password and signing in with Google no longer get stuck without showing an error.
+• When the verification cannot start, the screen shows the error instead of looking frozen.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>

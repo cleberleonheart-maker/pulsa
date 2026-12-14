@@ -9,12 +9,11 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.61):
-→ INTERNO
-• O trabalho em segundo plano da app passa a correr em coroutines (kotlinx.coroutines).
-• Os nomes das threads e o comportamento dos ecrãs mantêm-se iguais.
-• Um erro numa tarefa de segundo plano já não derruba as outras.
-• O CI passa a verificar se o servidor público está de pé e aceita o token da app.
+    <string name="changelog">Novidades desta versão (5.12.62):
+→ LOGIN
+• O login voltou a funcionar depois de sair do ecrã e voltar: o executor da verificação era encerrado e nunca nascia de novo.
+• Criar conta, entrar com e-mail e palavra-passe e entrar com o Google já não ficam parados sem mostrar erro.
+• Quando a verificação não pode começar, o ecrã mostra o erro em vez de parecer travado.
 </string>
 
     <string name="now_playing">A tocar agora</string>
