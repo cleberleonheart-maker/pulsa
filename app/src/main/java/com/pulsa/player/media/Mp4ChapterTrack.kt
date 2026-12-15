@@ -229,10 +229,13 @@ object Mp4ChapterTrack {
     private fun findSampleEntry(moov: ByteArray, mdia: IntRange, format: String): IntRange? {
         val stbl = findStbl(moov, mdia) ?: return null
         val stsd = findChild(moov, stbl, "stsd") ?: return null
+        // O payload do `stsd` é: version+flags (4 bytes), contagem de entradas (4 bytes) e
+        // então as entradas. A contagem fica em `first + 4` — as entradas começam em
+        // `first + 8`. Pular os 8 bytes antes de ler a contagem lia o **tamanho da
+        // primeira entrada** como se fosse a contagem, e o parser nunca achava o `tx3g`.
         var pos = stsd.first + 8
-        if (pos + 8 > stsd.last + 1) return null
-        val count = readUInt32(moov, pos)
-        pos += 4
+        if (stsd.first + 8 > stsd.last + 1) return null
+        val count = readUInt32(moov, stsd.first + 4)
         if (count > 1024L) return null
         for (i in 0 until count.toInt()) {
             if (pos + 8 > stsd.last + 1) return null
