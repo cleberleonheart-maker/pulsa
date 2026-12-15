@@ -12,7 +12,7 @@ Esta é a política de privacidade do Pulsa, aplicativo Android de reprodução 
 - O servidor do Pulsa recebe dados quando são usados conta, telemetria, controle remoto, “ouvir juntos”, espelho da biblioteca, aprendizado da DJ ou sincronização na nuvem.
 - **A telemetria é opcional e desligável:** em Configurações → Conta, o interruptor “Enviar diagnóstico ao servidor” corta todo evento de diagnóstico. Os logs de erro continuam locais.
 - IA, transcrição, identificação de músicas, Last.fm e outros recursos externos dependem de ativação e, quando necessário, de uma chave ou token do próprio usuário.
-- O modo servidor local, a integração com TVs e o DLNA podem usar HTTP na rede local. Nesse caso, os dados não são criptografados durante o trânsito. O mesmo vale para a projeção em TVs, que abre um servidor HTTP temporário na rede local.
+- O servidor público e as integrações externas usam HTTPS por padrão. O texto claro só é liberado para os hosts LAN/loopback conhecidos (`192.168.100.7` e `127.0.0.1`, via `res/xml/network_security_config.xml`); outros endereços em claro ficam bloqueados pelo sistema. O modo servidor local, TVs e DLNA ainda podem usar HTTP na rede local nesses hosts — nesses casos, os dados não são criptografados durante o trânsito. O mesmo vale para a projeção em TVs, que abre um servidor HTTP temporário na rede local.
 - Não há venda de dados, publicidade baseada em rastreamento, acesso a contatos, SMS, agenda, localização ou histórico de chamadas.
 - O pedido de exclusão dos dados do servidor pode ser enviado para `cleberleonheart@gmail.com`.
 
@@ -117,8 +117,9 @@ O aplicativo não solicita permissões para contatos, agenda, SMS, localização
 
 ## 5. Armazenamento e segurança
 
-- O servidor público padrão usa HTTPS: `https://pulsa.3.151.24.62.sslip.io` (`core/Settings.kt:76-83`).
-- O modo LAN, o servidor local e as integrações com TV/DLNA podem usar HTTP dentro da rede local. Token e dados podem atravessar a rede sem criptografia nesse modo.
+- O servidor público padrão usa HTTPS: `https://pulsa.3.151.24.62.sslip.io` (`core/Settings.kt:76-83`). HTTPS é o padrão: o download de atualizações (`util/UpdateChecker.kt`) não aceita mais hosts em claro.
+- O texto claro só é permitido para os hosts LAN/loopback conhecidos (`192.168.100.7` e `127.0.0.1`, declarados em `res/xml/network_security_config.xml`). Outros endereços em claro — incluindo servidores custom `http://` digitados pelo usuário — são bloqueados pelo sistema.
+- O modo LAN, o servidor local e as integrações com TV/DLNA podem usar HTTP dentro da rede local nesses hosts. Token e dados podem atravessar a rede sem criptografia nesse modo.
 - Ao projetar para uma TV, o app abre temporariamente um servidor HTTP na rede local para entregar o arquivo ao aparelho receptor (`cast/CastBridge.kt:58-76`); ele só fica ativo durante a sessão de projeção.
 - Tokens e segredos usam o Android Keystore quando disponível (`core/Settings.kt:327-360`).
 - Os logs locais têm limite de tamanho e removem parâmetros de consulta dos endereços registrados (`core/CrashLogger.kt:30,51,84`).

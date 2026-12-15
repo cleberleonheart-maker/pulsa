@@ -27,7 +27,7 @@ Esta ficha reúne as respostas tecnicamente defensáveis para o formulário **Da
 | Os dados são compartilhados com terceiros? | **Sim, de forma opcional** | Google (Cast, Android Auto, Gemini, Play Services), AudD, Last.fm, Apple/iTunes, Deezer, Internet Archive, Radio Browser, MusicBrainz, LRCLIB, Podcast Index e PeerTube recebem dados conforme o recurso ativado. Retenção e canal de exclusão de cada um conferidos em `docs/TERCEIROS-PRIVACIDADE.md` |
 | Os dados são vendidos? | **Não** | Não há venda de dados nem publicidade baseada em rastreamento. |
 | Dados são usados para publicidade ou marketing? | **Não** | O aplicativo não exibe anúncios nem cria perfis publicitários. |
-| Todos os dados são criptografados em trânsito? | **Não** | O servidor público e as APIs externas usam HTTPS, mas o modo LAN/local, TVs e DLNA podem usar HTTP na rede local. |
+| Todos os dados são criptografados em trânsito? | **Parcialmente** | O servidor público e as integrações externas usam HTTPS por padrão. O texto claro só é liberado para os hosts LAN/loopback conhecidos (`192.168.100.7` e `127.0.0.1`, via `res/xml/network_security_config.xml`); outros endereços em claro são bloqueados pelo sistema. O modo LAN, TVs e DLNA ainda podem usar HTTP nesses hosts — nesses casos, dados e token trafegam sem criptografia na rede local. |
 | A pessoa pode solicitar exclusão? | **Sim** | Exclusão local pelo app/sistema e pedido de exclusão dos dados do servidor por e-mail. |
 | O app é direcionado a crianças? | **Não** | Público geral. Existe modo família opcional, mas o app não é marketed como aplicativo infantil. |
 | O app é elegível para o programa Familiares no Google Play? | **Não se aplica** | O app oferece controle parental local, mas não deve ser declarado como app infantil sem revisão específica do programa e dos requisitos de cada faixa etária. |
@@ -161,12 +161,13 @@ O SDK do Google Cast mantém um identificador de instalação próprio, usado na
 
 ## 4. Criptografia em trânsito
 
-A resposta conservadora para o Play Console é **“Não”**.
+A resposta conservadora para o Play Console continua sendo **“Não”** (ou “Parcialmente”), por causa dos caminhos HTTP na rede local.
 
-- **HTTPS:** servidor público padrão, Google, AudD, Last.fm, Apple, Podcast Index, Radio Browser e demais integrações cloud.
-- **HTTP local:** modo LAN, servidor em `127.0.0.1`, atualização a partir do servidor local, comunicação com TVs/DLNA e o servidor temporário que o app abre para entregar a mídia ao aparelho Cast.
+- **HTTPS por padrão:** servidor público padrão, Google, AudD, Last.fm, Apple, Podcast Index, Radio Browser e demais integrações cloud. O download de atualizações (`util/UpdateChecker.kt`) não aceita mais hosts em claro — apenas HTTPS.
+- **Texto claro restrito:** só é permitido para os hosts LAN/loopback conhecidos (`192.168.100.7` e `127.0.0.1`, declarados em `res/xml/network_security_config.xml`), removendo o `usesCleartextTraffic="true"` global do manifesto. Outros endereços `http://` (incluindo servidores custom digitados pelo usuário) são bloqueados pelo sistema.
+- **HTTP local restante:** modo LAN e servidor em `127.0.0.1` nos hosts acima, comunicação com TVs/DLNA e o servidor temporário que o app abre para entregar a mídia ao aparelho Cast.
 
-A política deve explicar essa diferença. Só responda “Sim” depois de remover todos os fallbacks HTTP e garantir que TV, DLNA e sincronização local usem TLS.
+A política deve explicar essa diferença. Só responda “Sim” depois de garantir que TV, DLNA e sincronização local usem TLS.
 
 ## 5. Retenção e exclusão
 
@@ -206,7 +207,7 @@ Referências:
 - [x] Garantir que `cleberleonheart@gmail.com` esteja publicado e responda aos pedidos de exclusão (confirmado pelo desenvolvedor em 08/12/2026). O endereço está no app (**Configurações → Conta → Privacidade**), na página pública de política, nas notas de release do GitHub e no menu Perfil da PWA.
 - [ ] Testar a exclusão de conta e os dados sincronizados no servidor.
 - [x] Rever se a telemetria básica pode ser marcada como opcional — **sim, desde 5.12.59 (256)**: há interruptor “Enviar diagnóstico ao servidor” em Configurações → Conta; desligado, nenhum evento de diagnóstico é enviado ao servidor (os logs locais continuam no aparelho).
-- [x] Manter “criptografia em trânsito: não” enquanto existirem os caminhos HTTP local/LAN (inclusive o servidor temporário do Cast).
+- [ ] Reavaliar “criptografia em trânsito: não”: os fallbacks HTTP fixos do `UpdateChecker` foram removidos e o `usesCleartextTraffic="true"` global saiu do manifesto (cleartext só em `192.168.100.7` e `127.0.0.1` via `network_security_config`). Ainda faltam TLS em TV/DLNA/sincronização local para marcar “Sim”.
 - [x] Conferir a política de cada terceiro relativamente a retenção, exclusão e acesso no Brasil — **auditoria feita em 09/12/2026** (tabela completa em `docs/TERCEIROS-PRIVACIDADE.md`): risco **alto** para AudD, Gemini na cota gratuita e LRCLIB; **médio** para Radio Browser, Internet Archive e Podcast Index; **baixo** para os demais. A política do app passou a declarar a retenção de cada serviço e a avisar que apagar no Pulsa não apaga nos terceiros.
 - [ ] Revalidar as respostas após alterações em Gemini, AudD, Last.fm, Podcast Index, sincronização, Cast ou DLNA.
 

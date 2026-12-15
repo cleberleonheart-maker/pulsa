@@ -582,6 +582,8 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
         Playback.setRepeatOne(false)
         onScreen = true
         Playback.start(videoSongs, index)
+        // Tela de vídeo sempre começa com a trilha de vídeo ligada.
+        Playback.setVideoTrackEnabled(true)
         render()
     }
 
@@ -596,6 +598,8 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
     private fun attachToPlaying() {
         Playback.listener = this
         playerView.player = Playback.player
+        // Tela de vídeo sempre começa com a trilha de vídeo ligada.
+        Playback.setVideoTrackEnabled(true)
         Playback.currentSong?.let { if (it.isVideo) applySubtitle(it) }
         render()
         showControls()
@@ -1657,30 +1661,40 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
             // Só no caminho "voltar para a música": fechar o PiP mantém a trava, porque
             // a activity volta a abrir em tela cheia e o vídeo continua tocando.
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            // Só o "voltar" da tela cheia devolve a fila da música. Fechar o PiP é o
-            // contrário: o usuário quer CONTINUAR no vídeo.
-            //
-            // F2b: "devolve a fila da música" só faz sentido quando HÁ uma. O vídeo é
-            // aberto pela biblioteca com `Playback.start`, que substitui a fila do motor,
-            // e a fila anterior é guardada em `resumeQueue` para voltar no fim. Quando nada
-            // estava tocando, essa fila guardada está vazia — e a ramificação de baixo caía
-            // no `Playback.stop()`, que derrubava o vídeo junto. Resultado: sair do vídeo
-            // deixava o app em silêncio, sem mini player, como se nada estivesse tocando,
-            // mesmo com o vídeo na tela.
-            //
-            // Sem fila para devolver, o certo é o comportamento do modo anexo: o vídeo
-            // continua na mini player (o áudio tocando, a miniatura no quadrado), e tocar
-            // nele reabre a tela de vídeo.
-            //
-            // Só toca se não foi uma pausa pedida: quem parou o vídeo e depois saiu quer
-            // que ele continue parado na mini player, não que o app volte a fazer barulho
-            // sozinho.
-            if (resumeQueue.isEmpty()) {
-                if (!Playback.pausedDeliberately) Playback.play()
-            } else if (resumePlaying) {
-                Playback.start(resumeQueue, resumeIndex.coerceAtLeast(0))
+            val current = Playback.currentSong
+            val videoContent = (current?.isVideo == true || current?.isStream == true)
+            if (videoContent) {
+                // Item 30x — retorno ao áudio ao fechar o vídeo: mesma sessão, mesma posição,
+                // só desliga a trilha de vídeo. Não recomeça a fila antiga nem para, para o
+                // conteúdo continuar na mini player como áudio. Tocar na mini player reabre
+                // a tela de vídeo (que reabilita a trilha de vídeo em attachToPlaying/startVideos).
+                Playback.setVideoTrackEnabled(false)
             } else {
-                Playback.stop()
+                // Só o "voltar" da tela cheia devolve a fila da música. Fechar o PiP é o
+                // contrário: o usuário quer CONTINUAR no vídeo.
+                //
+                // F2b: "devolve a fila da música" só faz sentido quando HÁ uma. O vídeo é
+                // aberto pela biblioteca com `Playback.start`, que substitui a fila do motor,
+                // e a fila anterior é guardada em `resumeQueue` para voltar no fim. Quando nada
+                // estava tocando, essa fila guardada está vazia — e a ramificação de baixo caía
+                // no `Playback.stop()`, que derrubava o vídeo junto. Resultado: sair do vídeo
+                // deixava o app em silêncio, sem mini player, como se nada estivesse tocando,
+                // mesmo com o vídeo na tela.
+                //
+                // Sem fila para devolver, o certo é o comportamento do modo anexo: o vídeo
+                // continua na mini player (o áudio tocando, a miniatura no quadrado), e tocar
+                // nele reabre a tela de vídeo.
+                //
+                // Só toca se não foi uma pausa pedida: quem parou o vídeo e depois saiu quer
+                // que ele continue parado na mini player, não que o app volte a fazer barulho
+                // sozinho.
+                if (resumeQueue.isEmpty()) {
+                    if (!Playback.pausedDeliberately) Playback.play()
+                } else if (resumePlaying) {
+                    Playback.start(resumeQueue, resumeIndex.coerceAtLeast(0))
+                } else {
+                    Playback.stop()
+                }
             }
         }
         super.onDestroy()

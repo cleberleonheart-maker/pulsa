@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+      HTTPS por padrão. O texto claro só é liberado para hosts explicitamente
+      listados aqui; tudo o mais fica bloqueado pelo SO (targetSdk 34).
+
+      - 192.168.100.7 / 127.0.0.1: servidor LAN/loopback do dono (sync, servidor local).
+      - cast4.audiostream.com.br, centova17.ciclanohost.com.br,
+        antena1.newradio.it, 54.38.43.201: estações de rádio default que só têm
+        stream em http://. Sem isso o rádio quebra.
+
+      Outros endereços em claro (servidores custom http:// digitados pelo usuário,
+      download de APK, sync) seguem bloqueados.
+    -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.100.7</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">cast4.audiostream.com.br</domain>
+        <domain includeSubdomains="false">centova17.ciclanohost.com.br</domain>
+        <domain includeSubdomains="false">antena1.newradio.it</domain>
+        <domain includeSubdomains="false">54.38.43.201</domain>
+    </domain-config>
+</network-security-config>

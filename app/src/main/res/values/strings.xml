@@ -213,6 +213,10 @@
     <string name="song_edited">Música atualizada</string>
     <string name="edit_db_only">Sem permissão para alterar o arquivo. Salvo apenas na Pulsa</string>
     <string name="edit_failed">Não foi possível salvar as alterações</string>
+    <string name="edit_undo">Desfazer última edição</string>
+    <string name="edit_undo_done">Edição desfeita</string>
+    <string name="edit_undo_db_only">Desfeito apenas na Pulsa (o arquivo não pôde ser alterado)</string>
+    <string name="edit_undo_none">Não há edição para desfazer</string>
 
     <string name="delete_song">Excluir música</string>
     <string name="delete_song_confirm">Excluir "%1$s" do aparelho? Essa ação não pode ser desfeita.</string>
