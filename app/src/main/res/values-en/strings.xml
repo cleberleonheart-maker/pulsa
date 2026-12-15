@@ -1151,9 +1151,9 @@
     <string name="server_token_hint">Paste your server token here</string>
     <string name="server_cloud_token_hint">Cloud token (optional)</string>
     <string name="server_protected_token_hint">Protected routes token (optional)</string>
-    <string name="server_protected_token_subtitle">The public server protects the session and the remote command (/session and /cmd) with another secret. Paste it here. Blank uses the token above.</string>
-    <string name="mirror_token_rejected">The server refused the token for this route. Paste the protected routes token in Settings → Server.</string>
-    <string name="server_cloud_token_subtitle">If the server protects the cloud folder (/cloud) with a different secret, paste it here. Blank uses the token above.</string>
+    <string name="server_protected_token_subtitle">Only if your server uses a different secret for /session and /cmd. Blank uses the token above.</string>
+    <string name="mirror_token_rejected">The server refused the token. Check the server token in Settings → Server.</string>
+    <string name="server_cloud_token_subtitle">Only if your server uses a different secret for /cloud. Blank uses the token above.</string>
     <string name="server_token_saved">Token saved!</string>
     <string name="server_token_missing">App default (no custom token)</string>
     <string name="dj_voice_transcribe_none">There is no transcript for this episode yet. Download it or wait.</string>

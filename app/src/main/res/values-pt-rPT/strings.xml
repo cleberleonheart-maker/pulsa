@@ -388,9 +388,9 @@
     <string name="gemini_key_saved">Chave guardada!</string>
     <string name="server_cloud_token_hint">Token da nuvem (opcional)</string>
     <string name="server_protected_token_hint">Token das rotas protegidas (opcional)</string>
-    <string name="server_protected_token_subtitle">O servidor público protege a sessão e o comando remoto (/session e /cmd) com outro segredo. Cole-o aqui. Em branco, vale o token de cima.</string>
-    <string name="mirror_token_rejected">O servidor recusou o token desta rota. Cole o token das rotas protegidas em Definições → Servidor.</string>
-    <string name="server_cloud_token_subtitle">Se o servidor proteger a pasta da nuvem (/cloud) com outro segredo, cole-o aqui. Em branco, vale o token de cima.</string>
+    <string name="server_protected_token_subtitle">Use apenas se o seu servidor usar outro segredo para /session e /cmd. Em branco, vale o token de cima.</string>
+    <string name="mirror_token_rejected">O servidor recusou o token. Confira o token do servidor em Definições → Servidor.</string>
+    <string name="server_cloud_token_subtitle">Use apenas se o seu servidor usar outro segredo para /cloud. Em branco, vale o token de cima.</string>
     <string name="server_token_saved">Token guardado!</string>
     <string name="server_http_warning">Atenção: esse endereço não é cifrado — o token e a sua biblioteca passam em claro na rede. Prefira https://</string>
     <string name="server_token_subtitle">Chave de acesso ao seu servidor. Use o mesmo token nos outros dispositivos e no servidor.</string>

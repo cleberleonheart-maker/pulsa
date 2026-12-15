@@ -57,8 +57,7 @@ object Net {
         ultimoAviso[rota] = agora
         CrashLogger.writeLog(
             ctx.applicationContext,
-            "SERVIDOR: $rota recusou o token (401) — o servidor protege essa rota com outro " +
-                "segredo; cole-o em Configurações → Servidor (token das rotas protegidas)"
+            "SERVIDOR: $rota recusou o token (401) — confira o token do servidor em Configurações → Servidor"
         )
     }
 

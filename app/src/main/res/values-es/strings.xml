@@ -1153,9 +1153,9 @@
     <string name="server_token_hint">Pega aquí el token del servidor</string>
     <string name="server_cloud_token_hint">Token de la nube (opcional)</string>
     <string name="server_protected_token_hint">Token de las rutas protegidas (opcional)</string>
-    <string name="server_protected_token_subtitle">El servidor público protege la sesión y el comando remoto (/session y /cmd) con otro secreto. Pégalo aquí. En blanco vale el token de arriba.</string>
-    <string name="mirror_token_rejected">El servidor rechazó el token de esta ruta. Pega el token de las rutas protegidas en Configuración → Servidor.</string>
-    <string name="server_cloud_token_subtitle">Si el servidor protege la carpeta de la nube (/cloud) con otro secreto, pégalo aquí. En blanco vale el token de arriba.</string>
+    <string name="server_protected_token_subtitle">Solo si tu servidor usa otro secreto para /session y /cmd. En blanco vale el token de arriba.</string>
+    <string name="mirror_token_rejected">El servidor rechazó el token. Revisa el token del servidor en Configuración → Servidor.</string>
+    <string name="server_cloud_token_subtitle">Solo si tu servidor usa otro secreto para /cloud. En blanco vale el token de arriba.</string>
     <string name="server_token_saved">¡Token guardado!</string>
     <string name="server_token_missing">Predeterminado de la app (sin token propio)</string>
     <string name="dj_voice_transcribe_none">Aún no hay transcripción de este episodio. Descárgalo o espera.</string>

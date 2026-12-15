@@ -4,6 +4,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PeerTubeTest {
@@ -39,5 +40,34 @@ class PeerTubeTest {
     fun sem_uuid_nao_e_item() {
         val obj = JSONObject().put("name", "Quebrado")
         assertNull(PeerTube.fromSearch(obj, "https://peertube.tv"))
+    }
+
+    @Test
+    fun instancia_http_remota_e_normalizada_para_https() {
+        assertEquals("https://example.org", PeerTube.normalizeInstance("http://example.org"))
+        assertEquals("https://example.org", PeerTube.normalizeInstance("example.org"))
+    }
+
+    @Test
+    fun instancia_https_remove_o_caminho_da_api() {
+        assertEquals(
+            "https://example.org",
+            PeerTube.normalizeInstance("https://example.org/api/v1")
+        )
+    }
+
+    @Test
+    fun pagina_http_da_busca_e_convertida_para_https() {
+        val obj = JSONObject()
+            .put("uuid", "abc123")
+            .put("name", "Documentário")
+            .put("url", "http://example.org/videos/watch/abc123")
+
+        val item = PeerTube.fromSearch(obj, "http://example.org")
+
+        assertNotNull(item)
+        assertEquals("https://example.org/videos/watch/abc123", item!!.pageUrl)
+        assertEquals("https://example.org", item.instanceRoot)
+        assertTrue(item.pageUrl.startsWith("https://"))
     }
 }

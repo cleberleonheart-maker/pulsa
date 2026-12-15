@@ -10,6 +10,7 @@ import com.pulsa.player.R
 import com.pulsa.player.SettingsActivity
 import com.pulsa.player.core.Account
 import com.pulsa.player.core.Helper
+import com.pulsa.player.core.RadioBrowser
 import com.pulsa.player.core.Settings
 
 /**
@@ -45,6 +46,7 @@ internal fun Activity.clearCache(valueView: TextView?) {
         .setPositiveButton(R.string.delete) { d, _ ->
             d.dismiss()
             val freed = Settings.clearCache(this)
+            RadioBrowser.clearCache(this)
             Toast.makeText(
                 this,
                 getString(R.string.cache_cleared, Helper.formatBytes(freed)),

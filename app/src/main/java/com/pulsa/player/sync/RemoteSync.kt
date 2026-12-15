@@ -337,6 +337,14 @@ object RemoteSync {
         return ok
     }
 
+    private fun cloudTokens(ctx: Context): List<String> {
+        val out = linkedSetOf<String>()
+        Settings.cloudToken(ctx).takeIf { it.isNotBlank() }?.let { out.add(it) }
+        Settings.protectedToken(ctx).takeIf { it.isNotBlank() }?.let { out.add(it) }
+        Settings.telemetryToken(ctx).takeIf { it.isNotBlank() }?.let { out.add(it) }
+        return out.toList()
+    }
+
     private fun pushCloud(ctx: Context): Boolean {
         val db = PlaylistDb.get(ctx)
         val export = runCatching { PlaylistBackup.export(ctx, db) }.getOrNull() ?: return false
@@ -381,7 +389,7 @@ object RemoteSync {
         val body = export.toString()
         val hash = body.hashCode().toString()
         if (hash == lastCloudHash) return true
-        val sent = postJsonResult(ctx, "/cloud", body, Settings.cloudToken(ctx))
+        val sent = postJsonResult(ctx, "/cloud", body, cloudTokens(ctx))
         if (sent != PostResult.OK) {
             // O 401 é o caso que importa: o servidor recusou o token. Ficar tentando de novo
             // a cada 5 min, sem falar, é a definição de defeito silencioso — e a nuvem é
@@ -431,44 +439,47 @@ object RemoteSync {
 
     private fun pullCloud(ctx: Context): Boolean {
         val device = Settings.deviceId(ctx)
+        val tokens = cloudTokens(ctx)
         var unauthorized = false
         for (base in hosts()) {
-            try {
-                val conn = URL("$base/cloud").openConnection() as HttpURLConnection
-                conn.requestMethod = "GET"
-                conn.connectTimeout = 800
-                conn.readTimeout = 1500
-                conn.setRequestProperty("X-Pulsa-Device", device)
-                conn.setRequestProperty("X-Pulsa-Token", Settings.cloudToken(ctx))
-                Net.user(ctx, conn)
-                val code = conn.responseCode
-                val text = if (code == 200) {
-                    conn.inputStream.bufferedReader().use { it.readText() }
-                } else ""
-                Net.close(conn)
-                if (code == 401 || code == 403) {
-                    // Token recusado **por este** host: os outros podem aceitar.
-                    unauthorized = true
-                    continue
-                }
-                if (code != 200) continue
-                if (text.isBlank()) return true
-                val cloud = JSONObject(text).optJSONObject("cloud")
-                if (cloud != null) {
-                    // O blob que não mudou não precisa ser aplicado de novo: a fusão é
-                    // idempotente, mas repetir o trabalho a cada 5 min seria varredura de
-                    // biblioteca sem motivo. O hash só é gravado **depois** de aplicar, para
-                    // que uma aplicação falha tente de novo na próxima vez.
-                    val hash = text.hashCode().toString()
-                    if (hash != lastCloudPullHash) {
-                        if (applyCloud(ctx, cloud) == CloudApply.APPLIED) {
-                            lastCloudPullHash = hash
+            for (token in tokens) {
+                try {
+                    val conn = URL("$base/cloud").openConnection() as HttpURLConnection
+                    conn.requestMethod = "GET"
+                    conn.connectTimeout = 800
+                    conn.readTimeout = 1500
+                    conn.setRequestProperty("X-Pulsa-Device", device)
+                    conn.setRequestProperty("X-Pulsa-Token", token)
+                    Net.user(ctx, conn)
+                    val code = conn.responseCode
+                    val text = if (code == 200) {
+                        conn.inputStream.bufferedReader().use { it.readText() }
+                    } else ""
+                    Net.close(conn)
+                    if (code == 401 || code == 403) {
+                        unauthorized = true
+                        continue
+                    }
+                    if (code != 200) break
+                    if (text.isBlank()) return true
+                    val cloud = JSONObject(text).optJSONObject("cloud")
+                    if (cloud != null) {
+                        // O blob que não mudou não precisa ser aplicado de novo: a fusão é
+                        // idempotente, mas repetir o trabalho a cada 5 min seria varredura de
+                        // biblioteca sem motivo. O hash só é gravado **depois** de aplicar, para
+                        // que uma aplicação falha tente de novo na próxima vez.
+                        val hash = text.hashCode().toString()
+                        if (hash != lastCloudPullHash) {
+                            if (applyCloud(ctx, cloud) == CloudApply.APPLIED) {
+                                lastCloudPullHash = hash
+                            }
                         }
                     }
+                    return true
+                } catch (t: Throwable) {
+                    CrashLogger.writeLog(ctx.applicationContext, "SYNC: puxar nuvem falhou -> $t")
+                    break
                 }
-                return true
-            } catch (t: Throwable) {
-                CrashLogger.writeLog(ctx.applicationContext, "SYNC: puxar nuvem falhou -> $t")
             }
         }
         if (unauthorized) {
@@ -674,42 +685,45 @@ object RemoteSync {
         body: String,
         token: String = Settings.telemetryToken(ctx)
     ): Boolean {
-        return postJsonResult(ctx, path, body, token) == PostResult.OK
+        return postJsonResult(ctx, path, body, listOf(token)) == PostResult.OK
     }
 
     private fun postJsonResult(
         ctx: Context,
         path: String,
         body: String,
-        token: String
+        tokens: List<String>
     ): PostResult {
         val device = Settings.deviceId(ctx)
         val payload = body.toByteArray()
+        val candidates = tokens.filter { it.isNotBlank() }.distinct().ifEmpty { listOf("") }
         var unauthorized = false
         for (base in hosts()) {
-            try {
-                val conn = URL("$base$path").openConnection() as HttpURLConnection
-                conn.requestMethod = "POST"
-                conn.connectTimeout = 800
-                conn.readTimeout = 1500
-                conn.doOutput = true
-                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                conn.setRequestProperty("X-Pulsa-Device", device)
-                conn.setRequestProperty("X-Pulsa-Token", token)
-                Net.user(ctx, conn)
-                conn.setFixedLengthStreamingMode(payload.size)
-                conn.outputStream.use { it.write(payload) }
-                val code = conn.responseCode
-                Net.close(conn)
-                if (code in 200..299) return PostResult.OK
-                // O token recusado é do **host** que respondeu: o outro host pode ter outro
-                // segredo. Por isso o `401` não encerra a tentativa — só o `OK` encerra.
-                if (code == 401 || code == 403) {
-                    unauthorized = true
-                    continue
+            for (token in candidates) {
+                try {
+                    val conn = URL("$base$path").openConnection() as HttpURLConnection
+                    conn.requestMethod = "POST"
+                    conn.connectTimeout = 800
+                    conn.readTimeout = 1500
+                    conn.doOutput = true
+                    conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    conn.setRequestProperty("X-Pulsa-Device", device)
+                    conn.setRequestProperty("X-Pulsa-Token", token)
+                    Net.user(ctx, conn)
+                    conn.setFixedLengthStreamingMode(payload.size)
+                    conn.outputStream.use { it.write(payload) }
+                    val code = conn.responseCode
+                    Net.close(conn)
+                    if (code in 200..299) return PostResult.OK
+                    if (code == 401 || code == 403) {
+                        unauthorized = true
+                        continue
+                    }
+                    break
+                } catch (t: Throwable) {
+                    Log.w(TAG, "post $path falhou -> $t")
+                    break
                 }
-            } catch (t: Throwable) {
-                Log.w(TAG, "post $path falhou -> $t")
             }
         }
         return if (unauthorized) PostResult.UNAUTHORIZED else PostResult.FAILED

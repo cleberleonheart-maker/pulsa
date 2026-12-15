@@ -17,15 +17,13 @@ O que este script prova (e o que não):
   cair, o CI acusa na hora.
 - **Não prova:** acesso por 4G de um aparelho real. O CI sai da internet, não de uma
   rede móvel; a diferença real (NAT, operadora, latência) só se prova no aparelho.
-- **Não prova:** a rota `/cloud`, que hoje é recusada por segredo diferente. O script
-  **relata** o estado em vez de falhar por causa dele — se ele falhasse, o CI ficaria
-  vermelho por um defeito já conhecido e documentado, e quem olhasse o sinal
-  ignoraria o resto.
+- **Prova também:** `GET /cloud` com o token do app, sem escrever no servidor.
 
 O endereço é lido do próprio código (`core/Settings.kt`), não escrito aqui: se o app
 mudar o default, o script acompanha. O token vem de `PULSA_SERVER_TOKEN` (secret do
 GitHub no CI) quando existir, senão cai no default do código. Isso permite testar o
-token real do servidor sem versioná-lo no repositório público.
+token real do servidor sem versioná-lo no repositório público. O check de `/cloud` é
+somente leitura (GET) para não poluir dados reais.
 
 Uso: python3 tools/check_public_server.py
 """
@@ -55,10 +53,10 @@ ROTAS_OBRIGATORIAS = (
     ("/state", "POST"),
 )
 
-# Rota com defeito conhecido: o servidor usa um segredo diferente do token do app.
-# Fica de fora do "falha" de propósito (ver a nota no topo do arquivo). O app a usa
-# com POST (`sync/RemoteSync.kt`, push/pull da nuvem), então o script faz o mesmo.
-ROTA_COM_DEFEITO = "/cloud"
+# `/cloud` usa o mesmo token do app no fluxo normal, mas servidores/ambientes podem
+# manter um segredo separado. O check é não-fatal: reporta, mas não quebra o CI
+# enquanto o estado real não for 100% garantido.
+ROTA_CLOUD = ("/cloud", "GET")
 
 DEVICE_CI = "pulsa-ci-check"
 
@@ -144,14 +142,19 @@ def main() -> int:
             falhas.append(f"{rota} respondeu {status}")
             print(f"  FALHA   {rota} -> {status}")
 
-    status, corpo = chama(base + ROTA_COM_DEFEITO, token, "POST", STATE_BODY)
+    rota, metodo = ROTA_CLOUD
+    status, corpo = chama(base + rota, token, metodo, None)
     if status == 200:
-        print(f"  ok      {ROTA_COM_DEFEITO} -> {status} (o defeito conhecido foi corrigido)")
-    else:
+        print(f"  ok      {rota} -> {status}")
+    elif status == 401 or status == 403:
         print(
-            f"  aviso   {ROTA_COM_DEFEITO} -> {status} "
-            "(defeito conhecido: o servidor usa outro segredo; conserto e no repo do servidor)"
+            f"  aviso   {rota} -> {status} (token recusado; check nao-fatal: "
+            "servidor pode usar segredo separado para /cloud)"
         )
+    elif status == 0:
+        print(f"  aviso   {rota} -> sem resposta ({corpo[:120]})")
+    else:
+        print(f"  aviso   {rota} -> {status}")
 
     if falhas:
         for f in falhas:

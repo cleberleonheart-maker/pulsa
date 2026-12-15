@@ -3,6 +3,7 @@ package com.pulsa.player.data
 import com.pulsa.player.core.Pool
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import java.net.URLEncoder
 
@@ -37,12 +38,37 @@ object PeerTube {
      * `https://peertube.tv/` e `https://peertube.tv/api/v1` e devolve a raiz limpa.
      */
     fun normalizeInstance(input: String): String {
-        var s = input.trim()
-        if (s.isEmpty()) return DEFAULT_INSTANCE
-        if (!s.startsWith("http://") && !s.startsWith("https://")) s = "https://$s"
-        s = s.trimEnd('/')
-        s = s.substringBefore("/api/v1").trimEnd('/')
-        return s.ifEmpty { DEFAULT_INSTANCE }
+        val raw = input.trim()
+        if (raw.isEmpty()) return DEFAULT_INSTANCE
+        val candidate = when {
+            raw.startsWith("http://", ignoreCase = true) -> "https://" + raw.substring(7)
+            raw.startsWith("https://", ignoreCase = true) -> "https://" + raw.substring(8)
+            else -> "https://$raw"
+        }
+        val uri = runCatching { URI(candidate) }.getOrNull() ?: return DEFAULT_INSTANCE
+        val host = uri.host?.lowercase()?.takeIf { it.isNotBlank() } ?: return DEFAULT_INSTANCE
+        val formattedHost = if (host.contains(':') && !host.startsWith("[")) "[$host]" else host
+        val port = if (uri.port >= 0) ":${uri.port}" else ""
+        val path = uri.rawPath.orEmpty().substringBefore("/api/v1").trimEnd('/')
+        return "https://$formattedHost$port$path"
+    }
+
+    internal fun secureRemoteUrl(value: String): String? {
+        val raw = value.trim()
+        return when {
+            raw.startsWith("https://", ignoreCase = true) -> "https://" + raw.substring(8)
+            raw.startsWith("http://", ignoreCase = true) -> "https://" + raw.substring(7)
+            raw.startsWith("//") -> "https:$raw"
+            else -> null
+        }
+    }
+
+    private fun absoluteRemoteUrl(value: String, instanceRoot: String): String? {
+        secureRemoteUrl(value)?.let { return it }
+        val raw = value.trim()
+        if (!raw.startsWith("/")) return null
+        val root = normalizeInstance(instanceRoot).trimEnd('/')
+        return root + raw
     }
 
     /**
@@ -121,7 +147,8 @@ object PeerTube {
     fun resolve(item: Item, onResult: (Item?) -> Unit) {
         Pool.postNetwork {
             val resolved = runCatching {
-                val url = "${item.pageUrl.substringBefore("/videos/watch")}/api/v1/videos/${item.uuid}"
+                val root = normalizeInstance(item.instanceRoot)
+                val url = "$root/api/v1/videos/${item.uuid}"
                 fromDetail(JSONObject(get(url)), item)
             }.getOrNull()
             Pool.onUi { onResult(resolved) }
@@ -141,7 +168,8 @@ object PeerTube {
     }.getOrDefault(false)
 
     fun get(url: String, json: Boolean = true): String {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+        val secureUrl = secureRemoteUrl(url) ?: throw IllegalArgumentException("URL remota sem HTTPS")
+        val conn = (URL(secureUrl).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = TIMEOUT_MS
             readTimeout = TIMEOUT_MS
@@ -161,15 +189,16 @@ object PeerTube {
     fun fromSearch(obj: JSONObject?, instanceRoot: String): Item? {
         if (obj == null) return null
         val uuid = obj.optString("uuid").ifBlank { return null }
-        val pageUrl = obj.optString("url").ifBlank { return null }
+        val root = normalizeInstance(instanceRoot)
+        val pageUrl = absoluteRemoteUrl(obj.optString("url"), root) ?: return null
 
         return Item(
             uuid = uuid,
             title = obj.optString("name").ifBlank { "PeerTube" },
             durationSec = obj.optInt("duration", 0),
             pageUrl = pageUrl,
-            thumbnail = thumbnailOf(obj, instanceRoot),
-            instanceRoot = instanceRoot,
+            thumbnail = thumbnailOf(obj, root),
+            instanceRoot = root,
             description = obj.optString("description")
         )
     }
@@ -187,15 +216,17 @@ object PeerTube {
         val list = obj.optJSONArray("thumbnails")
         for (i in 0 until (list?.length() ?: 0)) {
             val t = list!!.optJSONObject(i) ?: continue
-            val url = t.optString("fileUrl")
-            if (url.isNotBlank() && t.optInt("width", 0) >= 640) return url
+            val url = absoluteRemoteUrl(t.optString("fileUrl"), instanceRoot)
+            if (url != null && t.optInt("width", 0) >= 640) return url
         }
         for (i in 0 until (list?.length() ?: 0)) {
             val url = list!!.optJSONObject(i)?.optString("fileUrl").orEmpty()
-            if (url.isNotBlank()) return url
+            val secureUrl = absoluteRemoteUrl(url, instanceRoot)
+            if (secureUrl != null) return secureUrl
         }
         val path = obj.optString("thumbnailPath")
-        return if (path.isBlank()) null else instanceRoot.trimEnd('/') + path
+        val root = normalizeInstance(instanceRoot).trimEnd('/')
+        return if (path.isBlank()) null else root + path
     }
 
     /**
@@ -221,8 +252,9 @@ object PeerTube {
         var hls: String? = null
         val playlists = obj.optJSONArray("streamingPlaylists")
         for (i in 0 until (playlists?.length() ?: 0)) {
-            val candidate = playlists!!.optJSONObject(i)?.optString("playlistUrl").orEmpty()
-            if (candidate.isNotBlank() && manifestAlive(candidate)) {
+            val rawCandidate = playlists!!.optJSONObject(i)?.optString("playlistUrl").orEmpty()
+            val candidate = absoluteRemoteUrl(rawCandidate, fallback.instanceRoot)
+            if (candidate != null && manifestAlive(candidate)) {
                 hls = candidate
                 break
             }
@@ -235,12 +267,12 @@ object PeerTube {
             // Sem `?: continue` aqui: `ifBlank { continue }` e `?: continue` com lambda
             // inline disparam "break continue in inline lambdas", experimental no Kotlin 1.9.
             if (f == null) continue
-            if (f.optString("fileUrl").isBlank()) continue
+            if (absoluteRemoteUrl(f.optString("fileUrl"), fallback.instanceRoot) == null) continue
             if (f.optBoolean("hasVideo") != true) continue
             val b = best
             if (b == null || f.optInt("height", 0) > b.optInt("height", 0)) best = f
         }
-        val fileUrl = best?.optString("fileUrl").orEmpty()
+        val fileUrl = best?.let { absoluteRemoteUrl(it.optString("fileUrl"), fallback.instanceRoot) }.orEmpty()
         // Nem HLS nem MP4 utilizável: a instância devolveu algo que não sabemos tocar.
         if (hls == null && fileUrl.isEmpty()) return null
 
@@ -276,7 +308,7 @@ object PeerTube {
             // comentário lá em cima, no chooses de `files`).
             val raw = c.optString("url")
             if (raw.isBlank()) continue
-            val url = if (raw.startsWith("http")) raw else instanceRoot.trimEnd('/') + raw
+            val url = absoluteRemoteUrl(raw, instanceRoot) ?: continue
             val label = c.optString("label").ifBlank { c.optString("language") }.ifBlank { "CC" }
             out += Caption(url = url, label = label, language = c.optString("language"))
         }

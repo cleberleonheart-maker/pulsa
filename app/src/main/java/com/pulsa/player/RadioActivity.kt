@@ -291,7 +291,7 @@ class RadioActivity : AppCompatActivity() {
             val result = try {
                 RadioBrowser.search(this, query)
             } catch (e: Exception) {
-                CrashLogger.writeLog(this, "RADIO busca falhou $query -> $e")
+                CrashLogger.writeLog(this, "RADIO busca falhou (${e::class.java.simpleName})")
                 null
             }
             Pool.onUi {
@@ -332,7 +332,7 @@ class RadioActivity : AppCompatActivity() {
             val result = try {
                 RadioBrowser.byState(this, state)
             } catch (e: Exception) {
-                CrashLogger.writeLog(this, "RADIO sintonia $state falhou -> $e")
+                CrashLogger.writeLog(this, "RADIO sintonia falhou (${e::class.java.simpleName})")
                 null
             }
             Pool.onUi {

@@ -17,6 +17,21 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 
+internal data class GeminiFileRequest(
+    val url: String,
+    val headers: Map<String, String>
+)
+
+internal fun geminiFileUploadRequest(key: String): GeminiFileRequest = GeminiFileRequest(
+    url = "https://generativelanguage.googleapis.com/upload/v1beta/files",
+    headers = mapOf("x-goog-api-key" to key)
+)
+
+internal fun geminiFileStatusRequest(fileName: String, key: String): GeminiFileRequest = GeminiFileRequest(
+    url = "https://generativelanguage.googleapis.com/v1beta/$fileName",
+    headers = mapOf("x-goog-api-key" to key)
+)
+
 /**
  * Transcrição de podcast sob demanda, usando o áudio como entrada do Gemini.
  *
@@ -364,7 +379,8 @@ Regras:
     private fun uploadFile(file: File, mime: String, key: String): String {
         val size = file.length()
 
-        val start = (URL("https://generativelanguage.googleapis.com/upload/v1beta/files?key=$key")
+        val uploadRequest = geminiFileUploadRequest(key)
+        val start = (URL(uploadRequest.url)
             .openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             doOutput = true
@@ -375,6 +391,7 @@ Regras:
             setRequestProperty("X-Goog-Upload-Header-Content-Length", size.toString())
             setRequestProperty("X-Goog-Upload-Header-Content-Type", mime)
             setRequestProperty("Content-Type", "application/json")
+            uploadRequest.headers.forEach { (name, value) -> setRequestProperty(name, value) }
         }
         start.outputStream.use {
             it.write(JSONObject().put("file", JSONObject()
@@ -400,11 +417,13 @@ Regras:
         if (fileName.isBlank()) throw IllegalStateException("upload sem nome de arquivo")
 
         repeat(60) {
-            val check = (URL("https://generativelanguage.googleapis.com/v1beta/$fileName?key=$key")
+            val statusRequest = geminiFileStatusRequest(fileName, key)
+            val check = (URL(statusRequest.url)
                 .openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 20000
                 readTimeout = 30000
+                statusRequest.headers.forEach { (name, value) -> setRequestProperty(name, value) }
             }
             val obj = JSONObject(check.inputStream.bufferedReader().readText())
             check.disconnect()

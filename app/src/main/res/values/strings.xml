@@ -1369,9 +1369,9 @@
     <string name="server_token_hint">Cole aqui o token do servidor</string>
     <string name="server_cloud_token_hint">Token da nuvem (opcional)</string>
     <string name="server_protected_token_hint">Token das rotas protegidas (opcional)</string>
-    <string name="server_protected_token_subtitle">O servidor público protege a sessão e o comando remoto (/session e /cmd) com outro segredo. Cole ele aqui. Em branco, vale o token de cima.</string>
-    <string name="mirror_token_rejected">O servidor recusou o token desta rota. Cole o token das rotas protegidas em Configurações → Servidor.</string>
-    <string name="server_cloud_token_subtitle">Se o servidor proteger a pasta da nuvem (/cloud) com outro segredo, cole ele aqui. Em branco, vale o token de cima.</string>
+    <string name="server_protected_token_subtitle">Use apenas se o seu servidor usar outro segredo para /session e /cmd. Em branco, vale o token de cima.</string>
+    <string name="mirror_token_rejected">O servidor recusou o token. Confira o token do servidor em Configurações → Servidor.</string>
+    <string name="server_cloud_token_subtitle">Use apenas se o seu servidor usar outro segredo para /cloud. Em branco, vale o token de cima.</string>
     <string name="server_token_saved">Token salvo!</string>
     <string name="server_token_missing">Padrão do app (sem token próprio)</string>
     <!-- Tocar na TV (item 290 — Roku ECP + DLNA). O "porquê" de cada texto está no

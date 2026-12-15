@@ -49,7 +49,7 @@ O botão de limpeza remove o cache configurado. Limpar os dados do aplicativo ou
 | Estado do player | Reprodução, posição, volume, faixa atual, fila e miniatura da capa | `POST /state`; controle remoto e player web |
 | Biblioteca | ID, título, artista, álbum e duração das faixas | `POST /songs`; espelhar a biblioteca no servidor |
 | Aprendizado da DJ | Reproduções, pulos, tempo ouvido e avaliações por faixa | `POST /djlearn`; sincronizar a personalização da DJ |
-| Nuvem | Playlists, favoritas, caminhos de mídia, marcadores, progresso, “onde parei” e transferências | `POST /cloud`; restaurar o estado em outro aparelho |
+| Nuvem | Playlists, favoritas, caminhos de mídia, marcadores, progresso, “onde parei” e transferências | `POST /cloud`; restaurar o estado no mesmo aparelho/conta |
 | Sessões | Código e dados da sessão “ouvir juntos”, handoff ou controle remoto | endpoints de sessão e comandos; compartilhar e controlar a reprodução |
 | Segurança | Identificadores técnicos e dispositivos bloqueados | endpoint de bloqueio; proteger contas e sessões |
 

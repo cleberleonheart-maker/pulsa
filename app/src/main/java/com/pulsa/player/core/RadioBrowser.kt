@@ -6,6 +6,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.security.MessageDigest
 
 data class RadioResult(
     val stations: List<UserStation>,
@@ -26,7 +27,10 @@ data class RadioResult(
  */
 object RadioBrowser {
     private const val NS = "pulsa_radio_browser"
-    private const val PREFIX = "q:"
+    private const val CACHE_BODY_PREFIX = "rb:"
+    private const val CACHE_TIME_PREFIX = "rt:"
+    private const val LEGACY_CACHE_PREFIX = "q:"
+    private const val CACHE_TTL_MS = 48L * 60L * 60L * 1000L
     private const val USER_AGENT = "PulsaRadio/5.12.51 (Android)"
 
     private val HOSTS = listOf(
@@ -50,7 +54,11 @@ object RadioBrowser {
     private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
 
     private fun request(context: Context, params: String, limit: Int): RadioResult {
-        val key = PREFIX + params
+        val now = System.currentTimeMillis()
+        pruneExpired(context, now)
+        val hash = cacheKey(params)
+        val bodyKey = CACHE_BODY_PREFIX + hash
+        val timeKey = CACHE_TIME_PREFIX + hash
         var lastError: Exception? = null
         for (host in HOSTS) {
             var conn: HttpURLConnection? = null
@@ -64,7 +72,10 @@ object RadioBrowser {
                 }
                 val body = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                 val stations = parse(body, limit)
-                prefs(context).edit().putString(key, body).apply()
+                prefs(context).edit()
+                    .putString(bodyKey, body)
+                    .putLong(timeKey, now)
+                    .apply()
                 return RadioResult(stations, cached = false)
             } catch (e: Exception) {
                 lastError = e
@@ -72,9 +83,69 @@ object RadioBrowser {
                 conn?.disconnect()
             }
         }
-        val cached = prefs(context).getString(key, null)
-        if (!cached.isNullOrBlank()) return RadioResult(parse(cached, limit), cached = true)
+        val preferences = prefs(context)
+        val cached = preferences.getString(bodyKey, null)
+        val storedAt = preferences.getLong(timeKey, 0L)
+        if (!cached.isNullOrBlank() && isCacheFresh(storedAt, now)) {
+            return RadioResult(parse(cached, limit), cached = true)
+        }
+        if (!cached.isNullOrBlank()) {
+            preferences.edit().remove(bodyKey).remove(timeKey).apply()
+        }
         throw lastError ?: IOException("radio-browser: nenhum host respondeu")
+    }
+
+    internal fun cacheKey(params: String): String {
+        val bytes = MessageDigest.getInstance("SHA-256").digest(params.toByteArray(Charsets.UTF_8))
+        return bytes.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+    }
+
+    internal fun isCacheFresh(storedAt: Long, now: Long): Boolean =
+        storedAt > 0L && now >= storedAt && now - storedAt < CACHE_TTL_MS
+
+    fun clearCache(context: Context) {
+        val preferences = prefs(context)
+        val editor = preferences.edit()
+        preferences.getAll().keys.forEach { key ->
+            if (key.startsWith(CACHE_BODY_PREFIX) ||
+                key.startsWith(CACHE_TIME_PREFIX) ||
+                key.startsWith(LEGACY_CACHE_PREFIX)
+            ) {
+                editor.remove(key)
+            }
+        }
+        editor.apply()
+    }
+
+    internal fun purgeLegacyCache(context: Context) {
+        val preferences = prefs(context)
+        val editor = preferences.edit()
+        preferences.getAll().keys.forEach { key ->
+            if (key.startsWith(LEGACY_CACHE_PREFIX)) editor.remove(key)
+        }
+        editor.apply()
+    }
+
+    private fun pruneLegacyKeys(context: Context) {
+        val preferences = prefs(context)
+        val editor = preferences.edit()
+        var changed = false
+        preferences.getAll().keys.forEach { key ->
+            when {
+                key.startsWith(LEGACY_CACHE_PREFIX) -> {
+                    editor.remove(key)
+                    changed = true
+                }
+                key.startsWith(CACHE_TIME_PREFIX) -> {
+                    val bodyKey = CACHE_BODY_PREFIX + key.removePrefix(CACHE_TIME_PREFIX)
+                    if (!preferences.contains(bodyKey)) {
+                        editor.remove(key)
+                        changed = true
+                    }
+                }
+            }
+        }
+        if (changed) editor.apply()
     }
 
     /**

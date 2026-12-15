@@ -8,6 +8,7 @@ import android.os.Process
 import com.pulsa.player.audio.Ambient
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Migrations
+import com.pulsa.player.core.RadioBrowser
 import com.pulsa.player.sync.MirrorSync
 import com.pulsa.player.sync.RemoteSync
 import com.pulsa.player.core.Settings
@@ -28,6 +29,11 @@ class PulsaApp : Application() {
             Migrations.run(this)
         } catch (t: Throwable) {
             CrashLogger.writeLog(this, "APP: migracoes falharam -> $t")
+        }
+        try {
+            RadioBrowser.purgeLegacyCache(this)
+        } catch (t: Throwable) {
+            CrashLogger.writeLog(this, "APP: limpeza do cache legado falhou -> $t")
         }
         try {
             val lang = Settings.language(this)
