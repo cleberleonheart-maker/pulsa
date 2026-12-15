@@ -13,6 +13,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PlaylistSongEntity::class,
         FavoriteEntity::class,
         SongMetaEntity::class,
+        SongMetaBackupEntity::class,
         PodcastFeedEntity::class,
         PodcastEpisodeEntity::class,
         AutoRuleEntity::class,
@@ -20,7 +21,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PodcastBookmarkEntity::class,
         VideoBookmarkEntity::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = true
 )
 abstract class PulsaDatabase : RoomDatabase() {
@@ -29,6 +30,7 @@ abstract class PulsaDatabase : RoomDatabase() {
     abstract fun playlistSongDao(): PlaylistSongDao
     abstract fun favoriteDao(): FavoriteDao
     abstract fun songMetaDao(): SongMetaDao
+    abstract fun songMetaBackupDao(): SongMetaBackupDao
     abstract fun podcastDao(): PodcastDao
     abstract fun autoRuleDao(): AutoRuleDao
     abstract fun videoBookmarkDao(): VideoBookmarkDao
@@ -301,6 +303,30 @@ abstract class PulsaDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * 13 → 14 é o snapshot de rollback do editor de tags.
+         *
+         * Tabela nova, nenhuma linha antiga tocada. Não entra no backup do app.
+         */
+        val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `song_meta_backup` (" +
+                        "`song_id` INTEGER NOT NULL, " +
+                        "`title` TEXT, " +
+                        "`artist` TEXT, " +
+                        "`album` TEXT, " +
+                        "`year` INTEGER, " +
+                        "`track` INTEGER, " +
+                        "`genre` TEXT, " +
+                        "`composer` TEXT, " +
+                        "`had_override` INTEGER NOT NULL DEFAULT 0, " +
+                        "`saved_at` INTEGER NOT NULL DEFAULT 0, " +
+                        "PRIMARY KEY(`song_id`))"
+                )
+            }
+        }
+
         @Volatile
         private var instance: PulsaDatabase? = null
 
@@ -312,7 +338,7 @@ abstract class PulsaDatabase : RoomDatabase() {
             )
                 .addMigrations(
                     MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10,
-                    MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13
+                    MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14
                 )
                 .build()
                 .also { instance = it }

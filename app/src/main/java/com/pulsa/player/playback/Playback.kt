@@ -219,6 +219,11 @@ object Playback {
         link?.refreshDataSaver()
     }
 
+    /** Item 30x — habilita/desabilita a trilha de vídeo do item atual sem trocar mídia nem perder posição. */
+    fun setVideoTrackEnabled(enabled: Boolean) {
+        link?.setVideoTrackEnabled(enabled)
+    }
+
     /** Item 278 — pula propaganda falada: reavalia o episódio atual ao ligar/desligar a opção. */
     fun refreshAdSkip() {
         link?.refreshAdSkip()

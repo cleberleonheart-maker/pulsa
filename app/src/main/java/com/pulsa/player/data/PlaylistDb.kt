@@ -6,6 +6,7 @@ import com.pulsa.player.data.db.FavoriteEntity
 import com.pulsa.player.data.db.PlaylistEntity
 import com.pulsa.player.data.db.PlaylistSongEntity
 import com.pulsa.player.data.db.PulsaDatabase
+import com.pulsa.player.data.db.SongMetaBackupEntity
 import com.pulsa.player.data.db.SongMetaEntity
 import com.pulsa.player.data.db.SongRow
 import com.pulsa.player.dj.DjCommander
@@ -82,6 +83,7 @@ class PlaylistDb private constructor(context: Context) {
     private val songDao get() = db.playlistSongDao()
     private val favoriteDao get() = db.favoriteDao()
     private val metaDao get() = db.songMetaDao()
+    private val metaBackupDao get() = db.songMetaBackupDao()
     private val ruleDao get() = db.autoRuleDao()
 
     fun ensureSpecialPlaylists(context: Context) {
@@ -374,6 +376,41 @@ class PlaylistDb private constructor(context: Context) {
     }
 
     fun songMeta(songId: Long): SongMeta? = metaOverrides()[songId]
+
+    /** Salva (ou substitui) o snapshot pré-edição de uma música — 1 nível de desfazer. */
+    fun saveTagRollbackSnapshot(
+        songId: Long,
+        title: String?,
+        artist: String?,
+        album: String?,
+        year: Int?,
+        track: Int?,
+        genre: String?,
+        composer: String?,
+        hadOverride: Boolean
+    ) {
+        metaBackupDao.put(
+            SongMetaBackupEntity(
+                songId = songId,
+                title = title,
+                artist = artist,
+                album = album,
+                year = year,
+                track = track,
+                genre = genre,
+                composer = composer,
+                hadOverride = if (hadOverride) 1 else 0,
+                savedAt = System.currentTimeMillis()
+            )
+        )
+    }
+
+    fun readTagRollbackSnapshot(songId: Long): SongMetaBackupEntity? =
+        metaBackupDao.get(songId)
+
+    fun clearTagRollbackSnapshot(songId: Long) {
+        metaBackupDao.delete(songId)
+    }
 
     // ---- backup -----------------------------------------------------------------------
     //

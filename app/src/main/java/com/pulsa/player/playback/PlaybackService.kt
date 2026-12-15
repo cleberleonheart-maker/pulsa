@@ -330,6 +330,15 @@ class PlaybackService : MediaLibraryService() {
 
     @Volatile
     private var micDucked = false
+
+    /**
+     * Item 30x — se a trilha de vídeo do item atual está habilitada. Desligar transforma o
+     * vídeo em áudio na mesma sessão, sem perder posição nem recriar o MediaItem. Padrão:
+     * ligado (qualquer item de áudio ignora a trilha de vídeo inócua).
+     */
+    @Volatile
+    private var videoTrackEnabled = true
+
     private val mainHandler = Handler(Looper.getMainLooper())
     private val fadeHandler = Handler(Looper.getMainLooper())
     private val sleepHandler = Handler(Looper.getMainLooper())
@@ -515,6 +524,27 @@ class PlaybackService : MediaLibraryService() {
             p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
                 .setMaxVideoSize(w, h)
                 .setMaxVideoBitrate(DataSaver.maxBitrate(enabled, metered))
+                .build()
+        }
+        // O teto de dados e o modo áudio-only mexem nas mesmas trackSelectionParameters:
+        // aplicar os dois juntos, senão um sobrescreve o outro.
+        applyVideoTrackSelection()
+    }
+
+    /**
+     * Item 30x — habilita/desabilita a trilha de vídeo do item atual sem trocar mídia nem
+     * perder posição. É inócuo para itens sem trilha de vídeo (música, rádio, podcast áudio).
+     */
+    fun setVideoTrackEnabled(enabled: Boolean) {
+        videoTrackEnabled = enabled
+        applyVideoTrackSelection()
+    }
+
+    private fun applyVideoTrackSelection() {
+        val p = player ?: return
+        runCatching {
+            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !videoTrackEnabled)
                 .build()
         }
     }

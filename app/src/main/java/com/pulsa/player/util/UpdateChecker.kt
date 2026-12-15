@@ -38,9 +38,8 @@ object UpdateChecker {
     }
 
     // Servidor privado primeiro; publico (GitHub Pages / Netlify) fica de fallback.
+    // Nenhum host em claro: o download do APK só roda por HTTPS.
     private val fallbackApkHosts = listOf(
-        "http://192.168.100.7:8081/Pulsa.apk",
-        "http://127.0.0.1:8081/Pulsa.apk",
         "https://cleberleonheart-maker.github.io/pulsaweb/Pulsa.apk"
     )
 

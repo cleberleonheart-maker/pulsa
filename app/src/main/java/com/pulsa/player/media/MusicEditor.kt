@@ -19,6 +19,7 @@ import com.pulsa.player.MainActivity
 import com.pulsa.player.R
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.model.Song
+import com.pulsa.player.model.SongMeta
 import com.pulsa.player.playback.Playback
 
 object MusicEditor {
@@ -141,6 +142,37 @@ object MusicEditor {
         )
     }
 
+    /**
+     * O que o usuário via como "atual" antes da edição: override (se houver) prevalece sobre o
+     * MediaStore, que prevalece sobre os campos brutos da `Song`. Usado para o snapshot de
+     * desfazer — sem consultar o MediaStore duas vezes.
+     */
+    private fun effectiveTags(
+        metaBefore: SongMeta?,
+        storeBefore: Tags?,
+        song: Song
+    ): Tags {
+        val base = storeBefore ?: Tags(
+            title = song.title,
+            artist = song.artist,
+            album = song.album,
+            year = song.year.coerceAtLeast(0),
+            track = 0,
+            genre = "",
+            composer = ""
+        )
+        val meta = metaBefore ?: return base
+        return base.copy(
+            title = if (meta.title.isBlank()) base.title else meta.title,
+            artist = if (meta.artist.isBlank()) base.artist else meta.artist,
+            album = if (meta.album.isBlank()) base.album else meta.album,
+            year = meta.year ?: base.year,
+            track = meta.track ?: base.track,
+            genre = meta.genre ?: base.genre,
+            composer = meta.composer ?: base.composer
+        )
+    }
+
     private fun readMediaStore(context: Context, song: Song): Tags? {
         val projection = arrayOf(
             MediaStore.Audio.Media.TITLE,
@@ -252,6 +284,18 @@ object MusicEditor {
         val p = Pending(activity ?: return, song, title, artist, album, year, track, genre, composer, onChanged)
         CrashLogger.writeLog(activity, "EDIT: save iniciado song=" + song.title + " -> " + title + " sdk=" + Build.VERSION.SDK_INT)
         Pool.post {
+            // Snapshot de 1 nível: o que estava antes de tocar em qualquer coisa.
+            val metaBefore = PlaylistDb.get(context).songMeta(song.id)
+            val storeBefore = readMediaStore(context, song)
+            val effective = effectiveTags(metaBefore, storeBefore, song)
+            PlaylistDb.get(context).saveTagRollbackSnapshot(
+                song.id,
+                effective.title, effective.artist, effective.album,
+                effective.year, effective.track, effective.genre, effective.composer,
+                metaBefore != null
+            )
+            CrashLogger.writeLog(activity, "EDIT: snapshot salvo para desfazer song=" + song.title)
+
             if (apply(p)) {
                 CrashLogger.writeLog(activity, "EDIT: update OK direto (sem pedir permissao)")
                 return@post
@@ -283,34 +327,16 @@ object MusicEditor {
     }
 
     private fun apply(p: Pending): Boolean {
-        val values = ContentValues().apply {
-            put(MediaStore.Audio.Media.TITLE, p.title)
-            put(MediaStore.Audio.Media.ARTIST, p.artist)
-            put(MediaStore.Audio.Media.ALBUM, p.album)
-            if (p.track > 0) put(MediaStore.Audio.Media.TRACK, p.track)
-            else putNull(MediaStore.Audio.Media.TRACK)
-            if (p.year > 0) put(MediaStore.Audio.Media.YEAR, p.year)
-            else putNull(MediaStore.Audio.Media.YEAR)
-            if (p.genre.isNotBlank()) put(MediaStore.Audio.Media.GENRE, p.genre)
-            else putNull(MediaStore.Audio.Media.GENRE)
-            if (p.composer.isNotBlank()) put(MediaStore.Audio.Media.COMPOSER, p.composer)
-            else putNull(MediaStore.Audio.Media.COMPOSER)
-        }
-        var ok = false
-        var err: String? = null
-        try {
-            ok = p.activity.contentResolver.update(uri(p.song.id), values, null, null) > 0
-        } catch (t: Throwable) {
-            err = t.toString()
-        }
-        if (!ok) {
-            CrashLogger.writeLog(p.activity, "EDIT: update retornou ok=false err=$err songId=" + p.song.id)
+        if (!commitTags(
+                p.activity, p.song, p.title, p.artist, p.album,
+                p.track, p.year, p.genre, p.composer
+            )) {
+            CrashLogger.writeLog(p.activity, "EDIT: update retornou ok=false songId=" + p.song.id)
             return false
         }
-        runCatching {
-            PlaylistDb.get(p.activity).updateSongMeta(p.song.id, p.title, p.artist, p.album)
-            PlaylistDb.get(p.activity).clearMetaOverride(p.song.id)
-            if (!p.song.path.isNullOrEmpty()) {
+        PlaylistDb.get(p.activity).clearMetaOverride(p.song.id)
+        if (!p.song.path.isNullOrEmpty()) {
+            runCatching {
                 MediaScannerConnection.scanFile(
                     p.activity.applicationContext,
                     arrayOf(p.song.path),
@@ -322,6 +348,90 @@ object MusicEditor {
         Pool.onUi {
             Toast.makeText(p.activity, R.string.song_edited, Toast.LENGTH_SHORT).show()
             p.onChanged?.invoke()
+        }
+        return true
+    }
+
+    /**
+     * Gravam os 7 campos no MediaStore e espelham title/artist/album nas favoritas/playlists.
+     * Retorna true se o MediaStore aceitou (ainda que o espelho Room falhe, o arquivo ficou
+     * certo). Sem UI: cabe ao chamador decidir toast/onChanged.
+     */
+    private fun commitTags(
+        activity: MainActivity,
+        song: Song,
+        title: String,
+        artist: String,
+        album: String,
+        track: Int,
+        year: Int,
+        genre: String,
+        composer: String
+    ): Boolean {
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.TITLE, title)
+            put(MediaStore.Audio.Media.ARTIST, artist)
+            put(MediaStore.Audio.Media.ALBUM, album)
+            if (track > 0) put(MediaStore.Audio.Media.TRACK, track)
+            else putNull(MediaStore.Audio.Media.TRACK)
+            if (year > 0) put(MediaStore.Audio.Media.YEAR, year)
+            else putNull(MediaStore.Audio.Media.YEAR)
+            if (genre.isNotBlank()) put(MediaStore.Audio.Media.GENRE, genre)
+            else putNull(MediaStore.Audio.Media.GENRE)
+            if (composer.isNotBlank()) put(MediaStore.Audio.Media.COMPOSER, composer)
+            else putNull(MediaStore.Audio.Media.COMPOSER)
+        }
+        return try {
+            val ok = activity.contentResolver.update(uri(song.id), values, null, null) > 0
+            if (ok) {
+                PlaylistDb.get(activity).updateSongMeta(song.id, title, artist, album)
+                PlaylistDb.get(activity).clearMetaOverride(song.id)
+            }
+            ok
+        } catch (t: Throwable) {
+            CrashLogger.writeLog(activity, "EDIT: commitTags excecao songId=" + song.id + " err=" + t)
+            false
+        }
+    }
+
+    /**
+     * Item 30x — desfaz a última edição de tags de [song], restaurando o snapshot pré-edição.
+     * Retorna true se havia snapshot para desfazer.
+     */
+    fun rollback(context: Context, song: Song, onChanged: (() -> Unit)?): Boolean {
+        val snapshot = PlaylistDb.get(context).readTagRollbackSnapshot(song.id) ?: return false
+        val activity = (context as? Activity) as? MainActivity
+        if (activity == null) {
+            // Sem activity: grava só no Room (mesmo fallback do editor).
+            PlaylistDb.get(context).saveMetaOverride(
+                song.id, snapshot.title ?: "", snapshot.artist ?: "", snapshot.album ?: "",
+                snapshot.year, snapshot.track, snapshot.genre, snapshot.composer
+            )
+            PlaylistDb.get(context).clearTagRollbackSnapshot(song.id)
+            Pool.onUi { onChanged?.invoke() }
+            return true
+        }
+        Pool.post {
+            val ok = commitTags(
+                activity, song,
+                snapshot.title ?: "", snapshot.artist ?: "", snapshot.album ?: "",
+                snapshot.track ?: 0, snapshot.year ?: 0, snapshot.genre ?: "", snapshot.composer ?: ""
+            )
+            if (!ok) {
+                PlaylistDb.get(activity).saveMetaOverride(
+                    song.id, snapshot.title ?: "", snapshot.artist ?: "", snapshot.album ?: "",
+                    snapshot.year, snapshot.track, snapshot.genre, snapshot.composer
+                )
+            }
+            PlaylistDb.get(activity).clearTagRollbackSnapshot(song.id)
+            Pool.onUi {
+                if (ok) {
+                    Toast.makeText(activity, R.string.edit_undo_done, Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(activity, R.string.edit_undo_db_only, Toast.LENGTH_SHORT).show()
+                }
+                onChanged?.invoke()
+            }
         }
         return true
     }

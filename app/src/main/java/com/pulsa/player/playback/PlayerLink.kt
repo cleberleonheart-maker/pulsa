@@ -40,6 +40,9 @@ interface PlayerLink {
     /** Item 291 — reaplica o teto de resolução de vídeo (mudou o ajuste ou a rede). */
     fun refreshDataSaver()
 
+    /** Item 30x — habilita/desabilita a trilha de vídeo do item atual sem trocar mídia nem perder posição. */
+    fun setVideoTrackEnabled(enabled: Boolean)
+
     /** Item 278 — reavalia o salto de propaganda falada ao ligar/desligar a opção. */
     fun refreshAdSkip()
     fun reapplyDanceParams()
@@ -122,6 +125,7 @@ class ServicePlayerLink(val service: PlaybackService) : PlayerLink {
     override fun currentArt(): Bitmap? = service.currentArt()
     override fun refreshFx() = service.refreshFx()
     override fun refreshDataSaver() = service.refreshDataSaver()
+    override fun setVideoTrackEnabled(enabled: Boolean) = service.setVideoTrackEnabled(enabled)
     override fun refreshAdSkip() = service.refreshAdSkip()
     override fun reapplyDanceParams() = service.applyDanceParamsForRefresh()
     override fun setVideoSpeed(value: Float) = service.setVideoSpeed(value)

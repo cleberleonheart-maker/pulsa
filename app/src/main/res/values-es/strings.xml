@@ -300,6 +300,10 @@
     <string name="song_edited">Canción actualizada</string>
     <string name="edit_db_only">Sin permiso para modificar el archivo. Guardado solo en Pulsa</string>
     <string name="edit_failed">No se pudieron guardar los cambios</string>
+    <string name="edit_undo">Deshacer última edición</string>
+    <string name="edit_undo_done">Edición deshecha</string>
+    <string name="edit_undo_db_only">Deshecho solo en Pulsa (el archivo no se pudo cambiar)</string>
+    <string name="edit_undo_none">No hay edición que deshacer</string>
 
     <string name="delete_song">Eliminar canción</string>
     <string name="delete_song_confirm">¿Eliminar "%1$s" del dispositivo? Esta acción no se puede deshacer.</string>

@@ -79,6 +79,25 @@ data class SongMetaEntity(
     @ColumnInfo(name = "composer") val composer: String? = null
 )
 
+/**
+ * Snapshot de 1 nível para desfazer a última edição de tags de uma música.
+ *
+ * Não entra no backup (`PlaylistBackup`): é estado efêmero e local do aparelho.
+ */
+@Entity(tableName = "song_meta_backup", primaryKeys = ["song_id"])
+data class SongMetaBackupEntity(
+    @ColumnInfo(name = "song_id") val songId: Long,
+    @ColumnInfo(name = "title") val title: String? = null,
+    @ColumnInfo(name = "artist") val artist: String? = null,
+    @ColumnInfo(name = "album") val album: String? = null,
+    @ColumnInfo(name = "year") val year: Int? = null,
+    @ColumnInfo(name = "track") val track: Int? = null,
+    @ColumnInfo(name = "genre") val genre: String? = null,
+    @ColumnInfo(name = "composer") val composer: String? = null,
+    @ColumnInfo(name = "had_override") val hadOverride: Int = 0,
+    @ColumnInfo(name = "saved_at") val savedAt: Long = 0L
+)
+
 /** Linha de `playlists` com a contagem de músicas, que é o que a lista da biblioteca mostra. */
 data class PlaylistWithCount(
     @ColumnInfo(name = "id") val id: Long,

@@ -161,6 +161,19 @@ interface SongMetaDao {
     fun all(): List<SongMetaEntity>
 }
 
+@Dao
+interface SongMetaBackupDao {
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun put(entity: SongMetaBackupEntity)
+
+    @Query("SELECT * FROM song_meta_backup WHERE song_id = :songId")
+    fun get(songId: Long): SongMetaBackupEntity?
+
+    @Query("DELETE FROM song_meta_backup WHERE song_id = :songId")
+    fun delete(songId: Long)
+}
+
 /** As duas colunas que o filtro de playlist automática precisa ler. */
 data class AutoRow(
     @androidx.room.ColumnInfo(name = "_id") val id: Long,

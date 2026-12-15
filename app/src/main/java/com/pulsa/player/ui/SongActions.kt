@@ -69,6 +69,7 @@ fun show(
             context.getString(R.string.ringtone_notification),
             context.getString(R.string.ringtone_alarm),
             context.getString(R.string.edit_song),
+            context.getString(R.string.edit_undo),
             context.getString(R.string.delete_song)
         )
         if (extra != null) items += context.getString(extra.first)
@@ -94,7 +95,15 @@ fun show(
                     8 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_NOTIFICATION)
                     9 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_ALARM)
                     10 -> MusicEditor.edit(context, song, onDeleted)
-                    11 -> confirmDelete(context, song, onDeleted)
+                    11 -> {
+                        val undid = MusicEditor.rollback(context, song, onDeleted)
+                        if (!undid) {
+                            android.widget.Toast.makeText(
+                                context, R.string.edit_undo_none, android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                    12 -> confirmDelete(context, song, onDeleted)
                     else -> extra?.second?.invoke()
                 }
                 dialog.dismiss()
