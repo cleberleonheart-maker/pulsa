@@ -9,14 +9,14 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.63):
-→ RÁDIO E LIGAÇÕES
-• A cache da rádio ficou mais segura e continua a funcionar sem internet quando a rede falha.
-• O PeerTube passou a usar endereços HTTPS ao abrir vídeos.
-• A chave do Gemini passa a ser enviada no cabeçalho do pedido, sem aparecer no URL.
-→ NUVEM E MANUTENÇÃO
-• A sincronização com a nuvem tenta tokens compatíveis e regista menos detalhes sensíveis nos registos.
-• Limpar a cache da app também limpa a cache antiga da rádio.
+    <string name="changelog">Novidades desta versão (5.12.64):
+→ REDE E SEGURANÇA
+• A app não aceita mais ligações em claro (HTTP) fora da rede local do dono: servidor público, atualizações e ligações externas seguem só por HTTPS.
+• Vídeo ao fechar: agora o áudio continua a tocar como música, na mesma posição, sem recomeçar a fila.
+→ METADADOS
+• Edição em lote: artista, álbum, género ou compositor de várias músicas de uma vez.
+• Desfazer última edição: volta as tags da música ao que eram antes de guardar.
+• Renomear ficheiro: muda o nome do ficheiro de áudio diretamente na app.
 </string>
 
     <string name="now_playing">A tocar agora</string>

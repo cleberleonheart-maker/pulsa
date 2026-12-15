@@ -30,14 +30,14 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.63):
-→ RADIO Y CONEXIONES
-• La caché de la radio es más segura y sigue funcionando sin internet cuando falla la red.
-• PeerTube ahora usa direcciones HTTPS al abrir videos.
-• La clave de Gemini se envía en el encabezado de la solicitud, sin aparecer en la URL.
-→ NUBE Y MANTENIMIENTO
-• La sincronización con la nube prueba tokens compatibles y registra menos detalles sensibles en los registros.
-• Borrar la caché de la app también borra la caché antigua de la radio.
+    <string name="changelog">Novedades de esta versión (5.12.64):
+→ RED Y SEGURIDAD
+• La app ya no acepta conexiones sin cifrar (HTTP) fuera de la red local del propietario: servidor público, actualizaciones y conexiones externas solo por HTTPS.
+• Al cerrar un video, el audio sigue sonando como música, en la misma posición, sin reiniciar la cola.
+→ METADATOS
+• Edición en lote: artista, álbum, género o compositor de varias canciones a la vez.
+• Deshacer última edición: vuelve las etiquetas de la canción a lo que eran antes de guardar.
+• Renombrar archivo: cambia el nombre del archivo de audio directamente en la app.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
