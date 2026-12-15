@@ -30,11 +30,14 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.62):
-→ LOGIN
-• Logging in works again after leaving the screen and coming back: the verification executor was shut down and never started again.
-• Creating an account, signing in with email and password and signing in with Google no longer get stuck without showing an error.
-• When the verification cannot start, the screen shows the error instead of looking frozen.
+    <string name="changelog">What is new (5.12.63):
+→ RADIO &amp; CONNECTIONS
+• Radio cache is safer and still works offline when the network fails.
+• PeerTube now uses HTTPS addresses when opening videos.
+• The Gemini key is sent in the request header instead of appearing in the URL.
+→ CLOUD &amp; MAINTENANCE
+• Cloud sync tries compatible tokens and logs fewer sensitive details.
+• Clearing the app cache also clears the old radio cache.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>

@@ -9,11 +9,14 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.62):
-→ LOGIN
-• O login voltou a funcionar depois de sair do ecrã e voltar: o executor da verificação era encerrado e nunca nascia de novo.
-• Criar conta, entrar com e-mail e palavra-passe e entrar com o Google já não ficam parados sem mostrar erro.
-• Quando a verificação não pode começar, o ecrã mostra o erro em vez de parecer travado.
+    <string name="changelog">Novidades desta versão (5.12.63):
+→ RÁDIO E LIGAÇÕES
+• A cache da rádio ficou mais segura e continua a funcionar sem internet quando a rede falha.
+• O PeerTube passou a usar endereços HTTPS ao abrir vídeos.
+• A chave do Gemini passa a ser enviada no cabeçalho do pedido, sem aparecer no URL.
+→ NUVEM E MANUTENÇÃO
+• A sincronização com a nuvem tenta tokens compatíveis e regista menos detalhes sensíveis nos registos.
+• Limpar a cache da app também limpa a cache antiga da rádio.
 </string>
 
     <string name="now_playing">A tocar agora</string>
