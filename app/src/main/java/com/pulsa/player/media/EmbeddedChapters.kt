@@ -474,8 +474,16 @@ object Mp4Chapters {
             val atom = readAtom(source, pos) ?: return emptyList()
             if (atom.type == "moov") {
                 val moov = readAll(source, atom.payload, atom.size, MAX_MOOV_BYTES) ?: return emptyList()
-                val chpl = findChpl(moov, 0, moov.size, 0) ?: return emptyList()
-                return parseChpl(chpl)
+                val chpl = findChpl(moov, 0, moov.size, 0)
+                if (chpl != null) {
+                    val chapters = parseChpl(chpl)
+                    // O `chpl` é o índice oficial; quando ele existe, ele manda. O track
+                    // `tx3g` é o plano B (é o que o HandBrake grava) e só entra se o
+                    // `chpl` não estiver lá — ou estiver vazio.
+                    if (chapters.isNotEmpty()) return chapters
+                }
+                // Sem `chpl`: o capítulo pode estar no track de texto `tx3g`.
+                return Mp4ChapterTrack.parse(source)
             }
             if (atom.size < 0L || atom.payload + atom.size > source.size) return emptyList()
             pos = atom.payload + atom.size

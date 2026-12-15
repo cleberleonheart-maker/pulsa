@@ -30,7 +30,9 @@
     <string name="update_installed">Pulsa updated</string>
     <string name="update_installed_message">Your app was updated to version %1$s.\n\nThanks for using Pulsa!</string>
     <string name="changelog_title">What is new</string>
-    <string name="changelog">What is new (5.12.64):
+    <string name="changelog">What is new (5.12.65):
+→ FLOATING PLAYER
+• Video over other apps: small draggable window that keeps playing (video + audio) while you use another app. Asks for the “Display over other apps” permission on first use.
 → NETWORK &amp; SECURITY
 • The app no longer accepts cleartext (HTTP) connections outside the owner’s LAN: public server, updates and external connections remain HTTPS only.
 • When closing a video, the audio keeps playing as music, at the same position, without restarting the queue.

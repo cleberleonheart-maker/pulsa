@@ -30,7 +30,9 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.64):
+    <string name="changelog">Novedades de esta versión (5.12.65):
+→ REPRODUCTOR FLOTANTE
+• Vídeo sobre otras apps: ventana pequeña y arrastrable que sigue reproduciendo (vídeo + audio) mientras usas otra aplicación. Pide el permiso de “Mostrar sobre otras apps” la primera vez.
 → RED Y SEGURIDAD
 • La app ya no acepta conexiones sin cifrar (HTTP) fuera de la red local del propietario: servidor público, actualizaciones y conexiones externas solo por HTTPS.
 • Al cerrar un video, el audio sigue sonando como música, en la misma posición, sin reiniciar la cola.

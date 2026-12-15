@@ -9,7 +9,9 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.64):
+    <string name="changelog">Novidades desta versão (5.12.65):
+→ PLAYER FLUTUANTE
+• Vídeo sobre outras apps: janela pequena e arrastável que continua a tocar (vídeo + áudio) enquanto usa outra aplicação. Pede a permissão de “Exibir sobre outras apps” na primeira vez.
 → REDE E SEGURANÇA
 • A app não aceita mais ligações em claro (HTTP) fora da rede local do dono: servidor público, atualizações e ligações externas seguem só por HTTPS.
 • Vídeo ao fechar: agora o áudio continua a tocar como música, na mesma posição, sem recomeçar a fila.
