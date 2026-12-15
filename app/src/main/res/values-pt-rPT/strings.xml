@@ -490,6 +490,16 @@
     <string name="empty_favorites">Nenhuma música favorita ainda. Use o menu de cada música para marcar como favorita.</string>
 
     <string name="video_pip_unsupported">Este dispositivo não tem Picture-in-Picture</string>
+
+    <!-- Janela flutuante sobre outras apps -->
+    <string name="fvp_title">Pulsa flutuante</string>
+    <string name="fvp_play_pause">Play / pausa</string>
+    <string name="fvp_close">Fechar flutuante</string>
+    <string name="fvp_float_video">Flutuante</string>
+    <string name="fvp_float_video_unsupported">Este dispositivo não permite janelas sobre outras apps</string>
+    <string name="fvp_grant_overlay_title">Janela flutuante</string>
+    <string name="fvp_grant_overlay_msg">Para mostrar o Pulsa sobre outras apps, conceda a permissao de “Exibir sobre outras apps” nos ajustes do sistema.</string>
+    <string name="fvp_grant_overlay_action">Ir para os ajustes</string>
     <string name="downloads_channel">Transferências</string>
     <string name="downloads_active_count">%1$d transferências em curso</string>
     <string name="downloads_idle">Nenhuma transferência em curso</string>

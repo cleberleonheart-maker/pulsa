@@ -480,6 +480,16 @@
     <string name="video_player_error">No se pudo reproducir el vídeo</string>
     <string name="video_pip">Imagen sobre imagen</string>
     <string name="video_pip_unsupported">Este dispositivo no admite imagen sobre imagen</string>
+
+    <!-- Ventana flotante sobre otras apps -->
+    <string name="fvp_title">Pulsa flotante</string>
+    <string name="fvp_play_pause">Reproducir / pausa</string>
+    <string name="fvp_close">Cerrar flotante</string>
+    <string name="fvp_float_video">Flotante</string>
+    <string name="fvp_float_video_unsupported">Este dispositivo no permite ventanas sobre otras apps</string>
+    <string name="fvp_grant_overlay_title">Ventana flotante</string>
+    <string name="fvp_grant_overlay_msg">Para mostrar Pulsa sobre otras apps, concede el permiso de “Mostrar sobre otras apps” en los ajustes del sistema.</string>
+    <string name="fvp_grant_overlay_action">Ir a los ajustes</string>
     <string name="video_rewind_15">Retroceder 15 segundos</string>
     <string name="video_forward_15">Avanzar 15 segundos</string>
     <string name="video_speed">Velocidad de reproducción</string>

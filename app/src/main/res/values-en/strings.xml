@@ -480,6 +480,16 @@
     <string name="video_player_error">Could not play the video</string>
     <string name="video_pip">Picture-in-Picture</string>
     <string name="video_pip_unsupported">This device does not support Picture-in-Picture</string>
+
+    <!-- Floating player over other apps -->
+    <string name="fvp_title">Pulsa floating</string>
+    <string name="fvp_play_pause">Play / pause</string>
+    <string name="fvp_close">Close floating</string>
+    <string name="fvp_float_video">Floating</string>
+    <string name="fvp_float_video_unsupported">This device does not allow windows over other apps</string>
+    <string name="fvp_grant_overlay_title">Floating window</string>
+    <string name="fvp_grant_overlay_msg">To show Pulsa over other apps, grant the “Display over other apps” permission in system settings.</string>
+    <string name="fvp_grant_overlay_action">Go to settings</string>
     <string name="video_rewind_15">Rewind 15 seconds</string>
     <string name="video_forward_15">Forward 15 seconds</string>
     <string name="video_speed">Playback speed</string>

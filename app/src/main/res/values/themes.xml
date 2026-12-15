@@ -50,6 +50,16 @@
     <!-- Tema de fato pós-splash -->
     <style name="Theme.Pulsa.Default" parent="Theme.Pulsa" />
 
+    <!-- Tema da janela flutuante sobre outros apps: translúcido, sem ação de foco, tamanho
+         definido no código via WindowManager.LayoutParams. -->
+    <style name="Theme.Pulsa.Floating" parent="Theme.Pulsa">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <!-- Transições entre atividades: slide + fade (Aurora) -->
     <style name="WindowTransitionsPulsa">
         <item name="android:activityOpenEnterAnimation">@anim/activity_open_in</item>

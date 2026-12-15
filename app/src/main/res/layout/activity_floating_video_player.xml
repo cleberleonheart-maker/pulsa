@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/fvp_root"
+    android:layout_width="320dp"
+    android:layout_height="240dp"
+    android:background="@drawable/fvp_background">
+
+    <!-- PlayerView preenche a janela flutuante. Sem barra de controle própria: os botoes
+         ficam por cima, em um canto, para nao cobrir o vídeo. -->
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/fvp_player"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:use_controller="false"
+        app:surface_type="texture_view"
+        app:resize_mode="fit"
+        app:shutter_background_color="@android:color/transparent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <ImageButton
+            android:id="@+id/fvp_play_pause"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/fvp_button_bg"
+            android:contentDescription="@string/fvp_play_pause"
+            android:src="@drawable/ic_pause"
+            android:tint="@color/white" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/fvp_close"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/fvp_button_bg"
+            android:contentDescription="@string/fvp_close"
+            android:src="@drawable/ic_close"
+            android:tint="@color/white" />
+    </LinearLayout>
+
+</FrameLayout>

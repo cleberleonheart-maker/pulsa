@@ -30,6 +30,8 @@
     <!-- Ouvir juntos: ler o QR do código da sessão no convidado. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Player flutuante sobre outros apps: exige concessao manual em "Aparencia especial". -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Central multimídia: TV leanback. `required="false"` porque o app é primeiro
          de celular — o TV ganha o launcher extra sem afastar quem não tem TV. -->
@@ -163,6 +165,15 @@
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
             android:exported="false" />
+
+        <!-- Player flutuante sobre outros apps (item 30x: áudio sobre vídeo). Lançada com
+             FLAG_ACTIVITY_NEW_TASK a partir de VideoPlayerActivity/mini player. -->
+        <activity
+            android:name=".FloatingVideoPlayerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:theme="@style/Theme.Pulsa.Floating"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ConverterActivity"

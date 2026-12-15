@@ -325,6 +325,10 @@ class VideoPlayerActivity : AppCompatActivity(), Playback.Listener {
             }
         })
         findViewById<ImageButton>(R.id.vp_pip).setOnClickListener { togglePip() }
+        // Item 30x — abre o player flutuante sobre outros apps (pede permissao se necessario).
+        findViewById<ImageButton>(R.id.vp_float).setOnClickListener {
+            FloatingVideoPlayerActivity.start(this@VideoPlayerActivity)
+        }
         subtitleBtn = findViewById(R.id.vp_subtitle)
         subtitleBtn.setOnClickListener {
             val song = Playback.currentSong

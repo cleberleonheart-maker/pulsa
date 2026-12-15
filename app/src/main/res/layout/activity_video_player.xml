@@ -96,6 +96,16 @@
             android:tint="@color/white" />
 
         <ImageButton
+            android:id="@+id/vp_float"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/fvp_float_video"
+            android:padding="12dp"
+            android:src="@drawable/ic_float"
+            android:tint="@color/white" />
+
+        <ImageButton
             android:id="@+id/vp_rotate"
             android:layout_width="48dp"
             android:layout_height="48dp"

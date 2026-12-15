@@ -405,6 +405,16 @@
     <string name="video_player_error">Não foi possível reproduzir o vídeo</string>
     <string name="video_pip">Picture-in-Picture</string>
     <string name="video_pip_unsupported">Este aparelho não tem Picture-in-Picture</string>
+
+    <!-- Player flutuante sobre outros apps -->
+    <string name="fvp_title">Pulsa flutuante</string>
+    <string name="fvp_play_pause">Play / pausa</string>
+    <string name="fvp_close">Fechar flutuante</string>
+    <string name="fvp_float_video">Flutuante</string>
+    <string name="fvp_float_video_unsupported">Este aparelho não permite janelas sobre outros apps</string>
+    <string name="fvp_grant_overlay_title">Janela flutuante</string>
+    <string name="fvp_grant_overlay_msg">Para mostrar o Pulsa sobre outros apps, conceda a permissao de “Exibir sobre outros apps” nos ajustes do sistema.</string>
+    <string name="fvp_grant_overlay_action">Ir para os ajustes</string>
     <string name="video_rewind_15">Voltar 15 segundos</string>
     <string name="video_forward_15">Avançar 15 segundos</string>
     <string name="video_speed">Velocidade de reprodução</string>
