@@ -305,6 +305,25 @@
     <string name="edit_undo_db_only">Deshecho solo en Pulsa (el archivo no se pudo cambiar)</string>
     <string name="edit_undo_none">No hay edición que deshacer</string>
 
+    <!-- Edición en lote de un campo de texto (artista/álbum/género/compositor) -->
+    <string name="batch_edit_title">Editar en lote</string>
+    <string name="batch_edit_field">Campo</string>
+    <string name="batch_edit_field_artist">Artista</string>
+    <string name="batch_edit_field_album">Álbum</string>
+    <string name="batch_edit_field_genre">Género</string>
+    <string name="batch_edit_field_composer">Compositor</string>
+    <string name="batch_edit_value_hint">Nuevo valor</string>
+    <string name="batch_edit_done">%1$d actualizada(s), %2$d guardada(s) solo en Pulsa, %3$d fallaron</string>
+    <string name="batch_edit_action">Editar campo…</string>
+
+    <!-- Renombrar archivo (DISPLAY_NAME de MediaStore) -->
+    <string name="rename_file">Renombrar archivo</string>
+    <string name="rename_file_label">Nuevo nombre del archivo</string>
+    <string name="rename_file_hint">nombre.mp3</string>
+    <string name="rename_file_done">Archivo renombrado</string>
+    <string name="rename_file_failed">No se pudo renombrar el archivo</string>
+    <string name="rename_file_invalid">Nombre inválido</string>
+
     <string name="delete_song">Eliminar canción</string>
     <string name="delete_song_confirm">¿Eliminar "%1$s" del dispositivo? Esta acción no se puede deshacer.</string>
     <string name="song_deleted">Canción eliminada</string>

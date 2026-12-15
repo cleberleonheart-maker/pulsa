@@ -305,6 +305,25 @@
     <string name="edit_undo_db_only">Undone in Pulsa only (file could not be changed)</string>
     <string name="edit_undo_none">No edit to undo</string>
 
+    <!-- Batch edit of a single text field (artist/album/genre/composer) -->
+    <string name="batch_edit_title">Edit in batch</string>
+    <string name="batch_edit_field">Field</string>
+    <string name="batch_edit_field_artist">Artist</string>
+    <string name="batch_edit_field_album">Album</string>
+    <string name="batch_edit_field_genre">Genre</string>
+    <string name="batch_edit_field_composer">Composer</string>
+    <string name="batch_edit_value_hint">New value</string>
+    <string name="batch_edit_done">%1$d updated, %2$d saved in Pulsa only, %3$d failed</string>
+    <string name="batch_edit_action">Edit field…</string>
+
+    <!-- Rename file (MediaStore DISPLAY_NAME) -->
+    <string name="rename_file">Rename file</string>
+    <string name="rename_file_label">New file name</string>
+    <string name="rename_file_hint">name.mp3</string>
+    <string name="rename_file_done">File renamed</string>
+    <string name="rename_file_failed">Could not rename the file</string>
+    <string name="rename_file_invalid">Invalid name</string>
+
     <string name="delete_song">Delete song</string>
     <string name="delete_song_confirm">Delete "%1$s" from the device? This action cannot be undone.</string>
     <string name="song_deleted">Song deleted</string>

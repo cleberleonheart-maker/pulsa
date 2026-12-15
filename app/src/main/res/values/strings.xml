@@ -218,6 +218,25 @@
     <string name="edit_undo_db_only">Desfeito apenas na Pulsa (o arquivo não pôde ser alterado)</string>
     <string name="edit_undo_none">Não há edição para desfazer</string>
 
+    <!-- Edição em lote de um campo de texto (artista/álbum/gênero/compositor) -->
+    <string name="batch_edit_title">Editar em lote</string>
+    <string name="batch_edit_field">Campo</string>
+    <string name="batch_edit_field_artist">Artista</string>
+    <string name="batch_edit_field_album">Álbum</string>
+    <string name="batch_edit_field_genre">Gênero</string>
+    <string name="batch_edit_field_composer">Compositor</string>
+    <string name="batch_edit_value_hint">Novo valor</string>
+    <string name="batch_edit_done">%1$d atualizada(s), %2$d salva(s) apenas na Pulsa, %3$d falharam</string>
+    <string name="batch_edit_action">Editar campo…</string>
+
+    <!-- Renomear arquivo (DISPLAY_NAME do MediaStore) -->
+    <string name="rename_file">Renomear arquivo</string>
+    <string name="rename_file_label">Novo nome do arquivo</string>
+    <string name="rename_file_hint">nome.mp3</string>
+    <string name="rename_file_done">Arquivo renomeado</string>
+    <string name="rename_file_failed">Não foi possível renomear o arquivo</string>
+    <string name="rename_file_invalid">Nome inválido</string>
+
     <string name="delete_song">Excluir música</string>
     <string name="delete_song_confirm">Excluir "%1$s" do aparelho? Essa ação não pode ser desfeita.</string>
     <string name="song_deleted">Música excluída</string>

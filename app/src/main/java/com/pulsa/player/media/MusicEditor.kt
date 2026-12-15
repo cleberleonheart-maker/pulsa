@@ -12,7 +12,9 @@ import android.media.MediaScannerConnection
 import android.os.Build
 import android.provider.MediaStore
 import android.view.LayoutInflater
+import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.Toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.MainActivity
@@ -51,6 +53,10 @@ object MusicEditor {
     private var pending: Pending? = null
 
     private val pendingLock = Any()
+
+    /** Callback one-shot para o resultado do createWriteRequest do renomear arquivo. */
+    @Volatile
+    private var renameOnResult: ((Boolean) -> Unit)? = null
 
     fun edit(context: Context, song: Song, onChanged: (() -> Unit)?) {
         Pool.post {
@@ -208,6 +214,16 @@ object MusicEditor {
     }
 
     fun onWriteRequestResult(granted: Boolean) {
+        // Renomear arquivo tem seu próprio callback one-shot; tem precedência sobre o pending de edição.
+        val renameCb = synchronized(pendingLock) {
+            val cur = renameOnResult
+            renameOnResult = null
+            cur
+        }
+        if (renameCb != null) {
+            Pool.onUi { renameCb(granted) }
+            return
+        }
         val p = synchronized(pendingLock) {
             val cur = pending
             pending = null
@@ -456,5 +472,207 @@ object MusicEditor {
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
             songId
         )
+    }
+
+    /** Campo editável em lote. */
+    private data class BatchField(val label: String, val field: String)
+
+    /**
+     * Item 30x(b) — edição em lote de UM campo de texto (artista/álbum/gênero/compositor)
+     * sobre várias músicas. Tenta escrever direto no MediaStore; quando não tem permissão,
+     * grava só no Room (override). Mostra o resumo ao fim.
+     */
+    fun editBatch(
+        context: Context,
+        songs: List<Song>,
+        onResult: (ok: Int, dbOnly: Int, failed: Int) -> Unit
+    ) {
+        val fields = listOf(
+            BatchField(context.getString(R.string.batch_edit_field_artist), "artist"),
+            BatchField(context.getString(R.string.batch_edit_field_album), "album"),
+            BatchField(context.getString(R.string.batch_edit_field_genre), "genre"),
+            BatchField(context.getString(R.string.batch_edit_field_composer), "composer")
+        )
+        val input = LayoutInflater.from(context).inflate(R.layout.dialog_edit_batch, null, false)
+        val spinner = input.findViewById<Spinner>(R.id.batch_field_spinner)
+        val valueInput = input.findViewById<EditText>(R.id.batch_value_input)
+
+        val adapter = ArrayAdapter(
+            context, android.R.layout.simple_spinner_item, fields.map { it.label }
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = adapter
+
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.batch_edit_title)
+            .setView(input)
+            .setPositiveButton(R.string.save, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val field = fields[spinner.selectedItemPosition].field
+                val value = MusicTagRules.text(valueInput.text.toString())
+                if (value.isEmpty()) {
+                    valueInput.error = context.getString(R.string.rename_file_invalid)
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                Pool.post {
+                    var ok = 0
+                    var dbOnly = 0
+                    var failed = 0
+                    val activity = (context as? Activity) as? MainActivity
+                    for (song in songs) {
+                        try {
+                            val metaBefore = PlaylistDb.get(context).songMeta(song.id)
+                            val storeBefore = readMediaStore(context, song)
+                            val current = effectiveTags(metaBefore, storeBefore, song)
+                            val updated = when (field) {
+                                "artist" -> current.copy(artist = value)
+                                "album" -> current.copy(album = value)
+                                "genre" -> current.copy(genre = value)
+                                "composer" -> current.copy(composer = value)
+                                else -> current
+                            }
+                            val wrote = if (activity != null) {
+                                commitTags(
+                                    activity, song,
+                                    updated.title, updated.artist, updated.album,
+                                    updated.track, updated.year, updated.genre, updated.composer
+                                )
+                            } else false
+                            if (wrote) {
+                                PlaylistDb.get(context).updateSongMetaFull(
+                                    song.id, updated.title, updated.artist, updated.album,
+                                    updated.year, updated.track, updated.genre, updated.composer
+                                )
+                                PlaylistDb.get(context).clearMetaOverride(song.id)
+                                ok++
+                            } else {
+                                PlaylistDb.get(context).saveMetaOverride(
+                                    song.id, updated.title, updated.artist, updated.album,
+                                    updated.year, updated.track, updated.genre, updated.composer
+                                )
+                                dbOnly++
+                            }
+                            if (!song.path.isNullOrEmpty()) {
+                                runCatching {
+                                    MediaScannerConnection.scanFile(
+                                        context.applicationContext, arrayOf(song.path),
+                                        arrayOf("audio/*"), null
+                                    )
+                                }
+                            }
+                        } catch (t: Throwable) {
+                            CrashLogger.writeLog(context, "EDIT BATCH: falhou songId=${song.id} err=$t")
+                            failed++
+                        }
+                    }
+                    Pool.onUi {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.batch_edit_done, ok, dbOnly, failed),
+                            Toast.LENGTH_LONG
+                        ).show()
+                        onResult(ok, dbOnly, failed)
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    /**
+     * Item 30x(c) — renomeia o arquivo (DISPLAY_NAME do MediaStore) de uma música local.
+     * Tenta escrita direta; se não tiver permissão (Android 11+), pede createWriteRequest
+     * e devolve o resultado pelo callback one-shot.
+     */
+    fun renameFile(
+        context: Context,
+        song: Song,
+        onResult: (Boolean) -> Unit
+    ) {
+        val currentExt = song.path.substringAfterLast('.').takeIf { it.isNotEmpty() } ?: "mp3"
+        val defaultName = song.title.ifBlank { "musica" } + ".$currentExt"
+        val input = LayoutInflater.from(context).inflate(R.layout.dialog_rename_file, null, false)
+        val nameInput = input.findViewById<EditText>(R.id.rename_name_input)
+        nameInput.setText(defaultName)
+
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.rename_file)
+            .setView(input)
+            .setPositiveButton(R.string.save, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val newName = MusicTagRules.text(nameInput.text.toString())
+                if (!isValidFileName(newName)) {
+                    nameInput.error = context.getString(R.string.rename_file_invalid)
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                val activity = (context as? Activity) as? MainActivity
+                if (activity == null) {
+                    Pool.onUi {
+                        Toast.makeText(context, R.string.rename_file_failed, Toast.LENGTH_SHORT).show()
+                        onResult(false)
+                    }
+                    return@setOnClickListener
+                }
+                // Tenta escrita direta primeiro.
+                val directOk = runCatching {
+                    val values = ContentValues().apply {
+                        put(MediaStore.Audio.Media.DISPLAY_NAME, newName)
+                    }
+                    activity.contentResolver.update(uri(song.id), values, null, null) > 0
+                }.getOrDefault(false)
+                if (directOk) {
+                    Pool.onUi {
+                        Toast.makeText(context, R.string.rename_file_done, Toast.LENGTH_SHORT).show()
+                        onResult(true)
+                    }
+                    return@setOnClickListener
+                }
+                // Sem permissão direta: pede via createWriteRequest (callback one-shot).
+                synchronized(pendingLock) { renameOnResult = onResult }
+                val request = runCatching {
+                    MediaStore.createWriteRequest(
+                        activity.contentResolver, listOf(uri(song.id))
+                    )
+                }.getOrNull()
+                if (request == null) {
+                    synchronized(pendingLock) { renameOnResult = null }
+                    Pool.onUi {
+                        Toast.makeText(context, R.string.rename_file_failed, Toast.LENGTH_SHORT).show()
+                        onResult(false)
+                    }
+                    return@setOnClickListener
+                }
+                runCatching {
+                    Pool.onUi { activity.launchWriteRequest(request.intentSender) }
+                }.onFailure {
+                    synchronized(pendingLock) { renameOnResult = null }
+                    Pool.onUi {
+                        Toast.makeText(context, R.string.rename_file_failed, Toast.LENGTH_SHORT).show()
+                        onResult(false)
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun isValidFileName(name: String): Boolean {
+        if (name.isBlank()) return false
+        val invalid = setOf('/', '\\', ':', '*', '?', '"', '<', '>', '|')
+        if (name.any { it in invalid }) return false
+        val segments = name.split('.')
+        if (segments.size < 2) return false // exige extensão
+        if (segments.any { it.isBlank() }) return false
+        return true
     }
 }

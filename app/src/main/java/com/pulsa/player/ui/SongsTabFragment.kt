@@ -56,7 +56,15 @@ class SongsTabFragment : Fragment(), HighlightSync {
             reload = { load() },
             // F2b: a mesma segunda ação dos vídeos — juntar no fim da fila sem trocar o
             // que está tocando.
-            onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) })
+            onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) },
+            // Terceira ação: edição em lote de um campo de texto (artista/álbum/gênero/compositor).
+            onThirdAction = { songs ->
+                MusicEditor.editBatch(requireContext(), songs) { ok, dbOnly, failed ->
+                    CrashLogger.writeLog(
+                        requireContext(), "EDIT BATCH: ok=$ok dbOnly=$dbOnly failed=$failed"
+                    )
+                }
+            })
         list?.apply {
             layoutManager = LinearLayoutManager(this@SongsTabFragment.context)
             adapter = a

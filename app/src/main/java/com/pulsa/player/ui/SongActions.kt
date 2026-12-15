@@ -1,9 +1,11 @@
 package com.pulsa.player.ui
 
+import android.app.Activity
 import android.content.ContentUris
 import android.content.Context
 import android.media.RingtoneManager
 import android.provider.MediaStore
+import com.pulsa.player.MainActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.ConverterActivity
 import com.pulsa.player.R
@@ -69,6 +71,7 @@ fun show(
             context.getString(R.string.ringtone_notification),
             context.getString(R.string.ringtone_alarm),
             context.getString(R.string.edit_song),
+            context.getString(R.string.rename_file),
             context.getString(R.string.edit_undo),
             context.getString(R.string.delete_song)
         )
@@ -96,6 +99,22 @@ fun show(
                     9 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_ALARM)
                     10 -> MusicEditor.edit(context, song, onDeleted)
                     11 -> {
+                        val activity = (context as? Activity) as? MainActivity
+                        if (activity == null) {
+                            android.widget.Toast.makeText(
+                                context, R.string.rename_file_failed, android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            MusicEditor.renameFile(context, song) { ok ->
+                                if (!ok) {
+                                    android.widget.Toast.makeText(
+                                        context, R.string.rename_file_failed, android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
+                    }
+                    12 -> {
                         val undid = MusicEditor.rollback(context, song, onDeleted)
                         if (!undid) {
                             android.widget.Toast.makeText(
@@ -103,7 +122,7 @@ fun show(
                             ).show()
                         }
                     }
-                    12 -> confirmDelete(context, song, onDeleted)
+                    13 -> confirmDelete(context, song, onDeleted)
                     else -> extra?.second?.invoke()
                 }
                 dialog.dismiss()

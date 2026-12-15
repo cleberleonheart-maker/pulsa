@@ -105,6 +105,25 @@
     <string name="edit_undo_done">Edição desfeita</string>
     <string name="edit_undo_db_only">Desfeito apenas na Pulsa (o ficheiro não pôde ser alterado)</string>
     <string name="edit_undo_none">Não há edição para desfazer</string>
+
+    <!-- Edição em lote de um campo de texto (artista/álbum/género/compositor) -->
+    <string name="batch_edit_title">Edição em lote</string>
+    <string name="batch_edit_field">Campo</string>
+    <string name="batch_edit_field_artist">Artista</string>
+    <string name="batch_edit_field_album">Álbum</string>
+    <string name="batch_edit_field_genre">Género</string>
+    <string name="batch_edit_field_composer">Compositor</string>
+    <string name="batch_edit_value_hint">Novo valor</string>
+    <string name="batch_edit_done">%1$d atualizada(s), %2$d guardada(s) apenas na Pulsa, %3$d falharam</string>
+    <string name="batch_edit_action">Editar campo…</string>
+
+    <!-- Renomear ficheiro (DISPLAY_NAME do MediaStore) -->
+    <string name="rename_file">Renomear ficheiro</string>
+    <string name="rename_file_label">Novo nome do ficheiro</string>
+    <string name="rename_file_hint">nome.mp3</string>
+    <string name="rename_file_done">Ficheiro renomeado</string>
+    <string name="rename_file_failed">Não foi possível renomear o ficheiro</string>
+    <string name="rename_file_invalid">Nome inválido</string>
     <string name="delete_failed">Não foi possível eliminar a música (permissão negada)</string>
 
     <string name="backup_subtitle">Guarda a aprendizagem, memórias e equalizador num ficheiro</string>
