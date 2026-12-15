@@ -55,7 +55,7 @@ object RadioBrowser {
 
     private fun request(context: Context, params: String, limit: Int): RadioResult {
         val now = System.currentTimeMillis()
-        pruneExpired(context, now)
+        pruneLegacyKeys(context)
         val hash = cacheKey(params)
         val bodyKey = CACHE_BODY_PREFIX + hash
         val timeKey = CACHE_TIME_PREFIX + hash
