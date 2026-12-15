@@ -1,7 +1,9 @@
 package com.pulsa.player.playback
 
 import android.graphics.Bitmap
+import androidx.annotation.OptIn
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import com.pulsa.player.model.Song
 
 /**
@@ -104,7 +106,15 @@ interface PlayerLink {
  *
  * Tudo aqui é repasse 1:1 dos membros públicos do serviço; nenhum `private set` é violado
  * porque só são lidos.
+ *
+ * **O `@OptIn` é do `stop()`.** O `PlaybackService` é anotado `@UnstableApi` (o Media3
+ * inteiro é API instável), e os membros que **sobrescrevem** algo do Media3 (`start`,
+ * `pause`, `next`…) perdem a marcação na sobrescrita — por isso o resto desta classe
+ * compila sem opt-in. O `stop()` é um método **novo** do serviço (E5: interrompe a fila sem
+ * derrubar o serviço), então ele não sobrescreve nada e continua marcado: chamar sem opt-in
+ * é erro de lint (`UnsafeOptInUsageError`).
  */
+@OptIn(UnstableApi::class)
 class ServicePlayerLink(val service: PlaybackService) : PlayerLink {
 
     override val currentSong: Song? get() = service.currentSong
