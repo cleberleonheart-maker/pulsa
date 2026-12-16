@@ -134,7 +134,10 @@ class Mp4ChapterTrackTest {
             be32(0L) + be32(0L) + be32(chapters.size.toLong()) +
                 sizes.fold(ByteArray(0)) { acc, size -> acc + be32(size) }
         )
-        val stco = atom("stco", be32(0L) + be32(1L) + be32(mdatOffset + 8L))
+        // O `stco` aponta para o **começo do payload** do `mdat`, que é onde a primeira
+        // amostra mora. `mdatOffset` já é esse valor (o `ftyp` + o cabecalho de 8 bytes do
+        // `mdat`): somar mais 8 apontava 8 bytes depois do texto e o parser lia lixo.
+        val stco = atom("stco", be32(0L) + be32(1L) + be32(mdatOffset))
         val stbl = atom("stbl", stsd + stts + stsc + stsz + stco)
 
         val dref = atom("dref", be32(0L) + be32(1L) + atom("url ", be32(1L)))
