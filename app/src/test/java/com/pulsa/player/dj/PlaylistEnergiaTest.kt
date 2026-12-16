@@ -12,25 +12,31 @@ class PlaylistEnergiaTest {
 
     @Test
     fun curvaTemOrdemWarmUpPicoCoolDown() {
+        // BPMs escolhidos para não sobrepor janelas (warm-up 70-105, pico 120-185, cool-down 85-130):
+        // 75 -> apenas warm-up
+        // 90 -> warm-up (também estaria em cool-down, mas warm-up processa primeiro)
+        // 110 -> apenas cool-down (85-130, não em 70-105)
+        // 150, 170 -> apenas pico (120-185, não em 85-130)
         val pool = listOf(
-            song(1, "calma"),   // 80 BPM -> warm-up
-            song(2, "forte"),   // 150 BPM -> pico
-            song(3, "medio"),   // 100 BPM -> cool-down (85-130) - overlaps warm-up but 100 is in warm-up too
-            song(4, "rapido"),  // 170 BPM -> pico
-            song(5, "devagar")  // 90 BPM -> warm-up
+            song(1, "forte"),    // 150 -> pico
+            song(2, "calma"),    // 75  -> warm-up
+            song(3, "medio"),    // 110 -> cool-down
+            song(4, "rapido"),   // 170 -> pico
+            song(5, "devagar")   // 90  -> warm-up (sobreposição com cool-down, cai em warm-up)
         )
         val bpms = mapOf(
-            1L to 80f, 2L to 150f, 3L to 100f, 4L to 170f, 5L to 90f
+            1L to 150f, 2L to 75f, 3L to 110f, 4L to 170f, 5L to 90f
         )
         val resultado = PlaylistEnergia.sequencia(pool, bpms)
 
-        // warm-up primeiro: 90, 80, 100
-        assertEquals("devagar", resultado[0].title)  // 90
-        assertEquals("calma", resultado[1].title)    // 80
-        assertEquals("medio", resultado[2].title)    // 100
-        // pico: 150, 170
-        assertEquals("forte", resultado[3].title)    // 150
-        assertEquals("rapido", resultado[4].title)   // 170
+        // warm-up primeiro (ordenado por BPM): 75, 90
+        assertEquals("calma", resultado[0].title)   // 75
+        assertEquals("devagar", resultado[1].title) // 90
+        // pico depois (ordenado por BPM): 150, 170
+        assertEquals("forte", resultado[2].title)   // 150
+        assertEquals("rapido", resultado[3].title)  // 170
+        // cool-down por último: 110
+        assertEquals("medio", resultado[4].title)   // 110
     }
 
     @Test
@@ -39,7 +45,7 @@ class PlaylistEnergiaTest {
             song(1, "comBpm"),
             song(2, "semBpm")
         )
-        val bpms = mapOf(1L to 100f)  // só a 1 tem BPM
+        val bpms = mapOf(1L to 100f)  // 100 está em warm-up (70-105)
         val resultado = PlaylistEnergia.sequencia(pool, bpms)
 
         assertEquals(2, resultado.size)
@@ -60,10 +66,11 @@ class PlaylistEnergiaTest {
         val bpms = mapOf(1L to 80f, 2L to 150f, 3L to 100f)
         val classificacao = PlaylistEnergia.classificar(pool, bpms)
 
-        // warm-up: a (80), c (100)
+        // 80: warm-up (70-105), não em cool-down (85-130)
+        // 100: warm-up (70-105) e cool-down (85-130), cai em warm-up por ser processado primeiro
+        // 150: pico (120-185)
         assertEquals(PlaylistEnergia.GrupoEnergia.WARM_UP, classificacao[0].grupo)
         assertEquals(PlaylistEnergia.GrupoEnergia.WARM_UP, classificacao[1].grupo)
-        // pico: b (150)
         assertEquals(PlaylistEnergia.GrupoEnergia.PICO, classificacao[2].grupo)
     }
 
