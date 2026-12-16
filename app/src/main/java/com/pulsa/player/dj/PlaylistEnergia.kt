@@ -49,9 +49,9 @@ object PlaylistEnergia {
         val grupos = listOf(GrupoEnergia.WARM_UP, GrupoEnergia.PICO, GrupoEnergia.COOL_DOWN)
             .flatMap { g ->
                 comBpm
-                    .filter { s -> bpms[s.id]!! in janela(g) }
-                    .sortedBy { bpms[s.id]!! }
-                    .map { FaixaEnergia(s, bpms[s.id]!!, g) }
+                    .filter { it -> bpms[it.id]!! in janela(g) }
+                    .sortedBy { bpms[it.id]!! }
+                    .map { FaixaEnergia(it, bpms[it.id]!!, g) }
             }
 
         // Faixas sem BPM: não entram na curva, vão para o final na ordem original.
