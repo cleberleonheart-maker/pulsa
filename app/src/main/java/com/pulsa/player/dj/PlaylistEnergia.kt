@@ -53,8 +53,8 @@ object PlaylistEnergia {
         // pois as janelas de BPM se sobrepõem (ex.: 100 está em warm-up e cool-down).
         for (g in listOf(GrupoEnergia.WARM_UP, GrupoEnergia.PICO, GrupoEnergia.COOL_DOWN)) {
             val faixasGrupo = comBpm
-                .filter { s -> s.id !in classificados && bpms[s.id]!! in janela(g) }
-                .sortedBy { bpms[s.id]!! }
+                .filter { it -> it.id !in classificados && bpms[it.id]!! in janela(g) }
+                .sortedBy { bpms[it.id]!! }
                 .map { FaixaEnergia(it, bpms[it.id]!!, g) }
             faixasGrupo.forEach { classificados.add(it.song.id) }
             resultado.addAll(faixasGrupo)
