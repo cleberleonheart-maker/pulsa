@@ -8,7 +8,7 @@ class PlaylistEnergiaTest {
 
     private fun song(id: Long, title: String): Song =
         Song(id = id, title = title, artist = "Artista", album = "Album",
-            path = "/musica/$title.mp3", durationMs = 200_000L)
+            albumId = 0L, durationMs = 200_000L, path = "/musica/$title.mp3", year = 2026)
 
     @Test
     fun curvaTemOrdemWarmUpPicoCoolDown() {
