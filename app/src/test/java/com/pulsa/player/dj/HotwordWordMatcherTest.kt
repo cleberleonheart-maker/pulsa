@@ -28,11 +28,12 @@ class HotwordWordMatcherTest {
 
     @Test
     fun palavraCorrespondenteDetectada() {
-        val ref = HotwordWordMatcher.envelope(
-            shortArrayOf(100, 1000, 5000, 1000, 100), 44100
-        )
+        // Padrão repetido para gerar múltiplas janelas de envelope
+        val pattern = shortArrayOf(100, 1000, 5000, 1000, 100, 100, 1000, 5000, 1000, 100)
+        val ref = HotwordWordMatcher.envelope(pattern, 44100)
+        // Mesmo padrão deslocado no áudio ao vivo
         val live = HotwordWordMatcher.envelope(
-            shortArrayOf(0, 0, 100, 1000, 5000, 1000, 100, 0, 0), 44100
+            shortArrayOf(0, 0, 0, 100, 1000, 5000, 1000, 100, 100, 1000, 5000, 1000, 100, 0, 0, 0), 44100
         )
         // A referência está embutida no áudio ao vivo (deslocada)
         assertTrue(HotwordWordMatcher.matches(ref, live))
@@ -41,10 +42,10 @@ class HotwordWordMatcherTest {
     @Test
     fun palavraNaoCorrespondenteNaoDetectada() {
         val ref = HotwordWordMatcher.envelope(
-            shortArrayOf(100, 1000, 5000, 1000, 100), 44100
+            shortArrayOf(100, 1000, 5000, 1000, 100, 100, 1000, 5000, 1000, 100), 44100
         )
         val live = HotwordWordMatcher.envelope(
-            shortArrayOf(5000, 1000, 100, 1000, 5000), 44100
+            shortArrayOf(5000, 1000, 100, 1000, 5000, 5000, 1000, 100, 1000, 5000), 44100
         )
         // Padrão diferente: não deve bater
         assertTrue(!HotwordWordMatcher.matches(ref, live))
@@ -53,9 +54,9 @@ class HotwordWordMatcherTest {
     @Test
     fun liveMuitoCurtoNaoBate() {
         val ref = HotwordWordMatcher.envelope(
-            shortArrayOf(100, 1000, 5000, 1000, 100), 44100
+            shortArrayOf(100, 1000, 5000, 1000, 100, 100, 1000, 5000, 1000, 100), 44100
         )
-        val live = HotwordWordMatcher.envelope(shortArrayOf(100, 1000), 44100)
+        val live = HotwordWordMatcher.envelope(shortArrayOf(100, 1000, 5000), 44100)
         assertTrue(!HotwordWordMatcher.matches(ref, live))
     }
 }

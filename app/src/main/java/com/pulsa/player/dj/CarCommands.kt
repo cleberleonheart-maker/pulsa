@@ -44,11 +44,14 @@ object CarCommands {
     fun match(text: String): Match? {
         val t = text.lowercase()
 
-        // Só é comando de carro se mencionar carro/veículo/volante/painel,
-        // ou se for um comando de clima/volume genérico no contexto do modo carro.
-        val isCarContext = CAR_KEYWORDS.any { t.contains(it) } ||
+        // Comandos específicos de carro funcionam sozinhos (modo dia/noite, ar-condicionado,
+        // temperatura, volume do carro). Outros precisam de contexto de carro.
+        val isCarCommand = t.contains("modo dia") || t.contains("modo noite") ||
             t.contains("ar-condicionado") || t.contains("ar condicionado") ||
-            t.contains("temperatura") || t.contains("volume do carro")
+            t.contains("temperatura") || t.contains("volume do carro") ||
+            t.contains("comandos de carro")
+
+        val isCarContext = isCarCommand || CAR_KEYWORDS.any { t.contains(it) }
 
         if (!isCarContext) return null
 
