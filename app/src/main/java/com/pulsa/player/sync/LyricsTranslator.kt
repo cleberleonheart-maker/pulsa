@@ -74,7 +74,7 @@ object LyricsTranslator {
             .replace(Regex("[ç]"), "c")
             .replace(Regex("[ñ]"), "n")
 
-    /** Monta o dicionário embaralhado: palavra normalizada -> {idioma alvo: tradução}. */
+    /** Monta o dicionário embaralhado: palavra normalizada -> {idioma alvo: tradução original com acento}. */
     private fun buildDictionary(): Map<Pair<String, Lang>, Map<String, String>> {
         // Entradas: (palavra em PT, EN, ES) -> tradução em cada idioma alvo.
         val entries = listOf(
@@ -134,7 +134,6 @@ object LyricsTranslator {
             triple("estrada", "road", "camino"),
             // viagem / trip / viaje
             triple("viagem", "trip", "viaje"),
-            // tempo / time / tiempo (reforço)
             // olhar / look / mirada
             triple("olhar", "look", "mirada"),
             // ouvir / hear / oír
@@ -207,7 +206,6 @@ object LyricsTranslator {
             triple("sim", "yes", "sí"),
             // não / no / no
             triple("não", "no", "no"),
-            // talvez / perhaps / quizás
             // nada / nothing / nada
             triple("nada", "nothing", "nada"),
             // tudo / everything / todo
@@ -280,12 +278,12 @@ object LyricsTranslator {
             val normPt = normalize(pt)
             val normEn = normalize(en)
             val normEs = normalize(es)
-            // PT -> EN
-            out[Pair(normPt, Lang.PT)] = mapOf("en" to normEn, "es" to normEs)
-            // EN -> PT
-            out[Pair(normEn, Lang.EN)] = mapOf("pt" to normPt, "es" to normEs)
-            // ES -> PT
-            out[Pair(normEs, Lang.ES)] = mapOf("pt" to normPt, "en" to normEn)
+            // PT -> EN / ES (chave normalizada, valor original com acento)
+            out[Pair(normPt, Lang.PT)] = mapOf("en" to en, "es" to es)
+            // EN -> PT / ES
+            out[Pair(normEn, Lang.EN)] = mapOf("pt" to pt, "es" to es)
+            // ES -> PT / EN
+            out[Pair(normEs, Lang.ES)] = mapOf("pt" to pt, "en" to en)
         }
         return out
     }

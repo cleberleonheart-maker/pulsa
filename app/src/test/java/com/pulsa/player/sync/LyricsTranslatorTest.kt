@@ -44,8 +44,8 @@ class LyricsTranslatorTest {
     }
 
     @Test
-    fun maiusculaInicialEhPreservada() {
-        assertEquals("Amor", LyricsTranslator.translateLine("Amor", LyricsTranslator.Lang.PT, LyricsTranslator.Lang.EN))
+    fun maiusculaInicialEhPreservadaNaTraducao() {
+        assertEquals("Love", LyricsTranslator.translateLine("Amor", LyricsTranslator.Lang.PT, LyricsTranslator.Lang.EN))
     }
 
     @Test
