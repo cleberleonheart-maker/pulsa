@@ -31,7 +31,7 @@ object HotwordWordMatcher {
      */
     fun envelope(pcm: ShortArray, sampleRate: Int): FloatArray {
         if (pcm.isEmpty()) return FloatArray(0)
-        val samplesPerWindow = (sampleRate * WINDOW_MS / 1000).coerceAtLeast(1)
+        val samplesPerWindow = (sampleRate.toLong() * WINDOW_MS / 1000).coerceAtLeast(1).toInt()
         val windowCount = (pcm.size / samplesPerWindow).coerceAtLeast(1)
         val envelope = FloatArray(windowCount)
         var max = 0f
@@ -43,7 +43,8 @@ object HotwordWordMatcher {
                 val s = pcm[j].toDouble()
                 sumSq += s * s
             }
-            val rms = Math.sqrt(sumSq / (end - start)).toFloat()
+            val divisor = (end - start).toDouble()
+            val rms = Math.sqrt(sumSq / divisor).toFloat()
             envelope[i] = rms
             if (rms > max) max = rms
         }
@@ -84,7 +85,7 @@ object HotwordWordMatcher {
             varB += db * db
         }
 
-        val denom = Math.sqrt(varA * varB).toFloat()
+        val denom = Math.sqrt(varA.toDouble() * varB.toDouble()).toFloat()
         return if (denom > 0f) cov / denom else 0f
     }
 
