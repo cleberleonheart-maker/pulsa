@@ -229,13 +229,20 @@ object Mp4ChapterTrack {
     private fun findSampleEntry(moov: ByteArray, mdia: IntRange, format: String): IntRange? {
         val stbl = findStbl(moov, mdia) ?: return null
         val stsd = findChild(moov, stbl, "stsd") ?: return null
-        // O `stsd` full box é: version+flags (4 bytes), contagem de entradas (4 bytes),
-        // então as entradas. A contagem fica em `first + 12`, e as entradas começam em
-        // `first + 16`.
+        // O payload do `stsd` (que é o que [findChild] devolve) é: version+flags (4 bytes),
+        // contagem de entradas (4 bytes) e então as entradas — cada uma com tamanho (4),
+        // formato (4) e os campos do tipo. A contagem fica em `first + 4` e as entradas
+        // começam em `first + 8`.
+        //
+        // **Conferido nos bytes de um arquivo real** (MP4 com track de capítulos gerado
+        // com `ffmpeg`): o payload do `stsd` era `00 00 00 00 | 00 00 00 01 | 00 00 00 42
+        // | 74 78 33 67` — version+flags, contagem = 1, tamanho da entrada = 66, formato
+        // = `tx3g`. Ler a contagem em `first + 8` pegava o **tamanho da entrada** (66
+        // entradas!) em vez da contagem, e o parser nunca achava o `tx3g`.
         if (stsd.count() < 16) return null
-        var pos = stsd.first + 16
+        var pos = stsd.first + 8
         if (pos + 8 > stsd.last + 1) return null
-        val count = readUInt32(moov, stsd.first + 12)
+        val count = readUInt32(moov, stsd.first + 4)
         if (count > 1024L) return null
         for (i in 0 until count.toInt()) {
             if (pos + 8 > stsd.last + 1) return null
@@ -252,11 +259,12 @@ object Mp4ChapterTrack {
     /** As durações das amostras (`stts`), já expandidas para uma por amostra. */
     private fun readStts(moov: ByteArray, stbl: IntRange): LongArray? {
         val stts = findChild(moov, stbl, "stts") ?: return null
+        // Mesmo formato de full box: contagem em `first + 4`, entradas em `first + 8`.
         if (stts.count() < 12) return null
-        val count = readUInt32(moov, stts.first + 12)
+        val count = readUInt32(moov, stts.first + 4)
         if (count > MAX_CHAPTERS.toLong()) return null
         val out = ArrayList<Long>(count.toInt())
-        var pos = stts.first + 16
+        var pos = stts.first + 8
         for (i in 0 until count.toInt()) {
             if (pos + 8 > stts.last + 1) return null
             val sampleCount = readUInt32(moov, pos)
@@ -271,16 +279,20 @@ object Mp4ChapterTrack {
     /** Os tamanhos das amostras (`stsz`), um por amostra. */
     private fun readStsz(moov: ByteArray, stbl: IntRange): LongArray? {
         val stsz = findChild(moov, stbl, "stsz") ?: return null
+        // O `stsz` é: version+flags (4), sample_size (4, 0 = variável), sample_count (4) e
+        // então um tamanho por amostra. Medido no arquivo real: `00 00 00 00 | 00 00 00 00
+        // | 00 00 00 03 | 00 00 00 0c | ...` — ou seja, uniforme em `first + 4`, contagem
+        // em `first + 8`, tamanhos a partir de `first + 12`.
         if (stsz.count() < 12) return null
-        val uniform = readUInt32(moov, stsz.first + 12)
-        val count = readUInt32(moov, stsz.first + 16)
+        val uniform = readUInt32(moov, stsz.first + 4)
+        val count = readUInt32(moov, stsz.first + 8)
         if (count > MAX_CHAPTERS.toLong()) return null
         val out = LongArray(count.toInt())
         if (uniform > 0L) {
             java.util.Arrays.fill(out, uniform)
             return out
         }
-        var pos = stsz.first + 20
+        var pos = stsz.first + 12
         for (i in out.indices) {
             if (pos + 4 > stsz.last + 1) return null
             out[i] = readUInt32(moov, pos)
@@ -295,11 +307,13 @@ object Mp4ChapterTrack {
         val co64 = findChild(moov, stbl, "co64")
         val box = stco ?: co64
         if (box == null) return null
+        // Contagem em `first + 4`, offsets em `first + 8` (medido no arquivo real:
+        // `00 00 00 00 | 00 00 00 01 | 00 00 00 2c` — 1 chunk no offset 44).
         if (box.count() < 12) return null
-        val count = readUInt32(moov, box.first + 12)
+        val count = readUInt32(moov, box.first + 4)
         if (count > MAX_CHAPTERS.toLong()) return null
         val out = LongArray(count.toInt())
-        var pos = box.first + 16
+        var pos = box.first + 8
         for (i in out.indices) {
             if (co64 != null) {
                 if (pos + 8 > box.last + 1) return null
@@ -322,12 +336,14 @@ object Mp4ChapterTrack {
      */
     private fun readStsc(moov: ByteArray, stbl: IntRange): Stsc? {
         val stsc = findChild(moov, stbl, "stsc") ?: return null
+        // Contagem em `first + 4`, pares em `first + 8` (medido no arquivo real:
+        // `00 00 00 00 | 00 00 00 01 | 00 00 00 01 | 00 00 00 03 | 00 00 00 01`).
         if (stsc.count() < 12) return null
-        val count = readUInt32(moov, stsc.first + 12)
+        val count = readUInt32(moov, stsc.first + 4)
         if (count > 1024L) return null
         val firstChunk = IntArray(count.toInt())
         val samplesPer = IntArray(count.toInt())
-        var pos = stsc.first + 16
+        var pos = stsc.first + 8
         for (i in 0 until count.toInt()) {
             if (pos + 12 > stsc.last + 1) return null
             firstChunk[i] = readUInt32(moov, pos).toInt()
