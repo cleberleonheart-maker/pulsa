@@ -46,18 +46,25 @@ object PlaylistEnergia {
         val comBpm = pool.filter { s -> bpms[s.id] ?: 0f > 0f }
         val semBpm = pool.filter { s -> bpms[s.id] ?: 0f <= 0f }
 
-        val grupos = listOf(GrupoEnergia.WARM_UP, GrupoEnergia.PICO, GrupoEnergia.COOL_DOWN)
-            .flatMap { g ->
-                comBpm
-                    .filter { it -> bpms[it.id]!! in janela(g) }
-                    .sortedBy { bpms[it.id]!! }
-                    .map { FaixaEnergia(it, bpms[it.id]!!, g) }
-            }
+        val classificados = mutableSetOf<Long>()
+        val resultado = mutableListOf<FaixaEnergia>()
+
+        // Cada música entra em exatamente um grupo (o primeiro onde encaixa),
+        // pois as janelas de BPM se sobrepõem (ex.: 100 está em warm-up e cool-down).
+        for (g in listOf(GrupoEnergia.WARM_UP, GrupoEnergia.PICO, GrupoEnergia.COOL_DOWN)) {
+            val faixasGrupo = comBpm
+                .filter { s -> s.id !in classificados && bpms[s.id]!! in janela(g) }
+                .sortedBy { bpms[s.id]!! }
+                .map { FaixaEnergia(it, bpms[it.id]!!, g) }
+            faixasGrupo.forEach { classificados.add(it.song.id) }
+            resultado.addAll(faixasGrupo)
+        }
 
         // Faixas sem BPM: não entram na curva, vão para o final na ordem original.
         val semEnergia = semBpm.map { FaixaEnergia(it, 0f, GrupoEnergia.COOL_DOWN) }
+        resultado.addAll(semEnergia)
 
-        return grupos + semEnergia
+        return resultado
     }
 
     /**
