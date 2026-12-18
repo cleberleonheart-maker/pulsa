@@ -7,9 +7,11 @@ import android.graphics.drawable.AnimatedVectorDrawable
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
+import androidx.core.content.ContextCompat
 import com.pulsa.player.R
 import com.pulsa.player.audio.MusicVisualizer
 import com.pulsa.player.audio.SleepTimer
+import com.pulsa.player.core.ChristmasPeriod
 import com.pulsa.player.core.Settings
 import com.pulsa.player.playback.Playback
 import kotlin.math.cos
@@ -27,6 +29,7 @@ class DancingVirginView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private var avatar: AnimatedVectorDrawable? = null
+    private val santaHat = ContextCompat.getDrawable(context, R.drawable.ic_santa_hat)
     private var sm = 0f
     private var phase = 0f
     private var animator: ValueAnimator? = null
@@ -116,7 +119,10 @@ class DancingVirginView @JvmOverloads constructor(
         val fresh = resources.getDrawable(res, null) as AnimatedVectorDrawable
         avatar?.stop()
         avatar = fresh
-        if (width > 0 && height > 0) fresh.setBounds(0, 0, width, height)
+        if (width > 0 && height > 0) {
+            fresh.setBounds(0, 0, width, height)
+            santaHat?.setBounds(0, 0, width, height)
+        }
         if (animator?.isRunning == true) fresh.start()
         invalidate()
     }
@@ -124,6 +130,7 @@ class DancingVirginView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         avatar?.setBounds(0, 0, w, h)
+        santaHat?.setBounds(0, 0, w, h)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -148,6 +155,8 @@ class DancingVirginView @JvmOverloads constructor(
         canvas.scale(scale, scale)
         canvas.translate(-cw, -cy)
         a.draw(canvas)
+        // O chapéu acompanha a mesma dança e some no primeiro frame após a virada.
+        if (ChristmasPeriod.isActive()) santaHat?.draw(canvas)
         canvas.restore()
 
         phase += 0.06f + sm * 0.12f
