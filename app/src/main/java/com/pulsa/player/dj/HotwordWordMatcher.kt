@@ -97,7 +97,7 @@ object HotwordWordMatcher {
      */
     fun matches(reference: FloatArray, live: FloatArray): Boolean {
         if (reference.isEmpty() || live.isEmpty() || live.size < reference.size) return false
-        for (i in 0 until live.size - reference.size) {
+        for (i in 0..live.size - reference.size) {
             val window = live.copyOfRange(i, i + reference.size)
             if (similarity(reference, window) >= SIMILARITY_THRESHOLD) return true
         }

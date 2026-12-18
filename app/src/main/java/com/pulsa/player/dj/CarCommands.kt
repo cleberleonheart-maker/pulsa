@@ -61,12 +61,6 @@ object CarCommands {
         if (t.contains("desliga o ar") || t.contains("desligar o ar") || t.contains("ar desligado")) {
             return Match(Command.AC_OFF, "Ar-condicionado desligado.")
         }
-        if (TEMP_UP.any { t.contains(it) }) {
-            return Match(Command.AC_TEMP_UP, "Temperatura aumentada.")
-        }
-        if (TEMP_DOWN.any { t.contains(it) }) {
-            return Match(Command.AC_TEMP_DOWN, "Temperatura diminuída.")
-        }
         if (t.contains("volume do carro") || t.contains("volume do veículo")) {
             if (t.contains("aumente") || t.contains("mais")) {
                 return Match(Command.VOLUME_UP, "Volume do carro aumentado.")
@@ -74,6 +68,12 @@ object CarCommands {
             if (t.contains("diminua") || t.contains("menos")) {
                 return Match(Command.VOLUME_DOWN, "Volume do carro diminuído.")
             }
+        }
+        if (TEMP_UP.any { t.contains(it) }) {
+            return Match(Command.AC_TEMP_UP, "Temperatura aumentada.")
+        }
+        if (TEMP_DOWN.any { t.contains(it) }) {
+            return Match(Command.AC_TEMP_DOWN, "Temperatura diminuída.")
         }
         if (t.contains("modo dia")) {
             return Match(Command.MODE_DAY, "Modo dia ativado.")
