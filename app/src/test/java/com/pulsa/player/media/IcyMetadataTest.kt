@@ -10,8 +10,14 @@ class IcyMetadataTest {
 
     private fun block(text: String): ByteArray {
         val bytes = text.toByteArray(Charsets.ISO_8859_1)
-        val size = ((bytes.size + 159) / 160) * 160
+        val size = ((bytes.size + 15) / 16) * 16
         return bytes.copyOf(size)
+    }
+
+    @Test
+    fun `tamanho do bloco icy usa multiplos de 16 bytes`() {
+        assertEquals(48, IcyMetadata.blockLength(3))
+        assertEquals(4080, IcyMetadata.blockLength(255))
     }
 
     @Test
@@ -30,7 +36,7 @@ class IcyMetadataTest {
     @Test
     fun `le titulo utf8 com acento`() {
         val utf8 = "StreamTitle='Música Brazilian';".toByteArray(Charsets.UTF_8)
-        val padded = utf8.copyOf(((utf8.size + 159) / 160) * 160)
+        val padded = utf8.copyOf(((utf8.size + 15) / 16) * 16)
         assertEquals("Música Brazilian", IcyMetadata.title(padded))
     }
 

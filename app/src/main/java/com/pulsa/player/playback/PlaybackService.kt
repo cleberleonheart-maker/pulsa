@@ -36,6 +36,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.text.DefaultSubtitleParserFactory
@@ -1878,6 +1879,7 @@ class PlaybackService : MediaLibraryService() {
             loadLyrics(song)
             announceInBackground(song)
         } catch (e: Exception) {
+            logRadioError(e)
             onTrackError()
         }
     }
@@ -2032,10 +2034,11 @@ class PlaybackService : MediaLibraryService() {
         override fun onPlayerError(error: PlaybackException) {
             if (p !== player) return
             if (::sessionPlayer.isInitialized && sessionPlayer.isCasting) return
-            CrashLogger.writeLog(
-                applicationContext,
-                "PLAYBACK: erro em ${currentSong?.radioUrl?.let(CrashLogger::urlSemQuery) ?: "item local"} -> $error"
-            )
+            if (currentSong?.isRadio == true) {
+                logRadioError(error)
+            } else {
+                CrashLogger.writeLog(applicationContext, "PLAYBACK: erro em item local -> $error")
+            }
             onTrackError()
         }
 
@@ -2814,6 +2817,23 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
         }
+    }
+
+    private fun logRadioError(error: Throwable) {
+        val song = currentSong ?: return
+        if (!song.isRadio) return
+        val url = song.radioUrl ?: return
+        val playback = error as? PlaybackException
+        val cause = error.cause
+        val causeDetail = when (cause) {
+            is HttpDataSource.InvalidResponseCodeException -> "HTTP ${cause.responseCode}"
+            else -> cause?.javaClass?.simpleName ?: "sem causa"
+        }
+        val code = playback?.errorCodeName ?: error.javaClass.simpleName
+        CrashLogger.writeLog(
+            applicationContext,
+            "RADIO: $code code=${playback?.errorCode ?: -1} causa=$causeDetail estação=${song.title} url=${CrashLogger.urlSemQuery(url)}"
+        )
     }
 
     private fun onTrackError() {

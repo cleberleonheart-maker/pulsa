@@ -6,10 +6,14 @@ import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 
-private const val ICY_MAX_BLOCK = 255 * 16
+private const val ICY_METADATA_BLOCK_SIZE = 16
+private const val ICY_MAX_BLOCK = 255 * ICY_METADATA_BLOCK_SIZE
 
 object IcyMetadata {
     private const val MARKER = "StreamTitle="
+
+    internal fun blockLength(sizeByte: Int): Int =
+        (sizeByte and 0xff) * ICY_METADATA_BLOCK_SIZE
 
     fun title(block: ByteArray): String? {
         if (block.isEmpty() || block.size > ICY_MAX_BLOCK) return null
