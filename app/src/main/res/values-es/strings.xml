@@ -30,14 +30,18 @@
     <string name="update_installed">Pulsa actualizada</string>
     <string name="update_installed_message">Tu aplicación se actualizó a la versión %1$s.\n\n¡Gracias por usar Pulsa!</string>
     <string name="changelog_title">Novedades de esta versión</string>
-    <string name="changelog">Novedades de esta versión (5.12.63):
-→ RADIO Y CONEXIONES
-• La caché de la radio es más segura y sigue funcionando sin internet cuando falla la red.
-• PeerTube ahora usa direcciones HTTPS al abrir videos.
-• La clave de Gemini se envía en el encabezado de la solicitud, sin aparecer en la URL.
-→ NUBE Y MANTENIMIENTO
-• La sincronización con la nube prueba tokens compatibles y registra menos detalles sensibles en los registros.
-• Borrar la caché de la app también borra la caché antigua de la radio.
+    <string name="season_greeting_christmas_title">Feliz Navidad</string>
+    <string name="season_greeting_christmas_message">Pulsa se puso el traje de fiesta: gorro de Papá Noel en los avatares, copos en la pantalla y un ícono de Navidad en el launcher. La decoración navidena se retira a las 00:00 del 25 de diciembre.</string>
+    <string name="season_greeting_new_year_title">Feliz Año Nuevo</string>
+    <string name="season_greeting_new_year_message">Llegó la semana de Año Nuevo: fuegos artificiales y confeti en la pantalla, gorro de fiesta en los avatares y un ícono nuevo en el launcher. La decoración se queda hasta el final del 1 de enero.</string>
+    <string name="changelog">Novedades de esta versión (5.12.69):
+→ DECORACIÓN DE TEMPORADA
+• Pulsa ya tiene cara de Navidad: gorro en los avatares, copos en la pantalla y un ícono especial en el launcher.
+• La decoración navidena desaparece a las 00:00 del 25 de diciembre y da paso a la semana de Año Nuevo, con fuegos y confeti.
+• El saludo de temporada aparece al abrir la app y en la pantalla de novedades.
+→ RADIO
+• Los metadatos ICY vuelven a leerse en bloques de 16 bytes, así que el título de la estación aparece justo.
+• Los errores de radio ahora registran el código HTTP y la causa.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>

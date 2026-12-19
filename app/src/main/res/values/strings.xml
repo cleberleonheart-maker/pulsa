@@ -32,15 +32,19 @@
     <string name="update_installed">Pulsa atualizada</string>
     <string name="update_installed_message">Seu aplicativo foi atualizado para a versão %1$s.\n\nObrigado por usar a Pulsa!</string>
     <string name="changelog_title">O que foi feito</string>
+    <string name="season_greeting_christmas_title">Feliz Natal</string>
+    <string name="season_greeting_christmas_message">O Pulsa vestiu a roupa de festa: chapéu de Papai Noel nos avatares, flocos na tela e ícone de Natal no launcher. A decoração natalina sai às 00:00 de 25 de dezembro.</string>
+    <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
+    <string name="season_greeting_new_year_message">A semana de Ano Novo chegou: fogos de artifício e confetes na tela, chapéu de festa nos avatares e ícone novo no launcher. A decoração fica até o fim de 1º de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.12.63):
-→ RÁDIO E CONEXÕES
-• O cache do rádio ficou mais seguro e continua funcionando sem internet quando a rede falha.
-• O PeerTube passou a usar endereços HTTPS ao abrir vídeos.
-• A chave do Gemini passa a ser enviada no cabeçalho da requisição, sem aparecer na URL.
-→ NUVEM E MANUTENÇÃO
-• A sincronização com a nuvem tenta tokens compatíveis e registra menos detalhes sensíveis nos logs.
-• Limpar o cache do app também limpa o cache antigo do rádio.
+    <string name="changelog">Novidades desta versão (5.12.69):
+→ DECORAÇÃO SAZONAL
+• O Pulsa ficou com a cara de Natal: chapéu nos avatares, flocos na tela e ícone especial no launcher.
+• A decoração natalina some às 00:00 de 25 de dezembro e dá lugar à semana de Ano Novo, com fogos e confetes.
+• A saudação da estação aparece na entrada do app e na tela de novidades.
+→ RÁDIO
+• O metadado ICY volta a ser lido em blocos de 16 bytes, então o título da estação aparece certinho.
+• Erro de rádio agora registra o código HTTP e a causa no log.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>

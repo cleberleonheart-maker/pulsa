@@ -59,6 +59,7 @@ import com.pulsa.player.core.MotionControls
 import com.pulsa.player.core.Permissions
 import com.google.android.gms.cast.framework.CastContext
 import com.pulsa.player.core.Blacklist
+import com.pulsa.player.core.SeasonGreeting
 import com.pulsa.player.core.Settings
 import com.pulsa.player.sync.AccountRegister
 import com.pulsa.player.sync.Telemetry
@@ -454,8 +455,9 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
         refreshSortIcon()
         seedAutoPlaylists()
         UpdateChecker.check(this)
-        Changelog.checkUpdated(this)
-        Changelog.check(this)
+        val updated = Changelog.checkUpdated(this)
+        val changelog = Changelog.check(this)
+        SeasonGreeting.showOncePerDay(this, skip = updated || changelog)
         Pool.post {
             Blacklist.refresh(this)
             Pool.onUi {

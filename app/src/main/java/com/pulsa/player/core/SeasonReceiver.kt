@@ -4,8 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-class ChristmasReceiver : BroadcastReceiver() {
+class SeasonReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        ChristmasLauncher.sync(context)
+        SeasonLauncher.sync(context)
     }
 }

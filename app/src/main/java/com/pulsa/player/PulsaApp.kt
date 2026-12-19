@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import com.pulsa.player.audio.Ambient
-import com.pulsa.player.core.ChristmasLauncher
+import com.pulsa.player.core.SeasonLauncher
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Migrations
 import com.pulsa.player.core.RadioBrowser
@@ -27,7 +27,7 @@ class PulsaApp : Application() {
         super.onCreate()
         if (isImeProcess()) return
         try {
-            ChristmasLauncher.sync(this)
+            SeasonLauncher.sync(this)
         } catch (t: Throwable) {
             CrashLogger.writeLog(this, "APP: tema de Natal falhou -> $t")
         }

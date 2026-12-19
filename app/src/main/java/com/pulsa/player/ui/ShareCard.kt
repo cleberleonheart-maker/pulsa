@@ -17,7 +17,8 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.FileProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.R
-import com.pulsa.player.core.ChristmasPeriod
+import com.pulsa.player.core.Season
+import com.pulsa.player.core.SeasonPeriod
 import com.pulsa.player.core.Settings
 import com.pulsa.player.core.Pool
 import java.io.File
@@ -299,14 +300,21 @@ object ShareCard {
         val canvas = Canvas(bmp)
         drawable.setBounds(0, 0, AVATAR_PX, AVATAR_PX)
         drawable.draw(canvas)
-        if (ChristmasPeriod.isActive()) {
-            AppCompatResources.getDrawable(context, R.drawable.ic_santa_hat)?.also { hat ->
-                hat.setBounds(0, 0, AVATAR_PX, AVATAR_PX)
-                hat.draw(canvas)
-            }
+        when (SeasonPeriod.season()) {
+            Season.CHRISTMAS -> drawSeasonHat(context, canvas, R.drawable.ic_santa_hat)
+            Season.NEW_YEAR -> drawSeasonHat(context, canvas, R.drawable.ic_party_hat)
+            Season.NONE -> Unit
         }
         bmp
     }.getOrNull()
+
+    /** Chapéu sazonal sobre o avatar do cartão: Natal ou festa de Ano Novo. */
+    private fun drawSeasonHat(context: Context, canvas: Canvas, res: Int) {
+        AppCompatResources.getDrawable(context, res)?.also { hat ->
+            hat.setBounds(0, 0, AVATAR_PX, AVATAR_PX)
+            hat.draw(canvas)
+        }
+    }
 
     /**
      * Que recurso de avatar usar por persona. Pura de propósito: é a decisão que dá para testar

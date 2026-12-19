@@ -1,5 +1,6 @@
 package com.pulsa.player.ui
-import com.pulsa.player.core.ChristmasPeriod
+import com.pulsa.player.core.Season
+import com.pulsa.player.core.SeasonPeriod
 import com.pulsa.player.core.Settings
 
 import android.app.Activity
@@ -45,7 +46,7 @@ class StarsView(context: Context) : View(context) {
 
     private var running = false
     private var showStars = true
-    private var showChristmas = false
+    private var season = Season.NONE
     private var opacity = 0.6f
     private var drawWidth = 0
     private var drawHeight = 0
@@ -57,7 +58,7 @@ class StarsView(context: Context) : View(context) {
         override fun run() {
             if (!running) return
             // Reavalia a virada mesmo se a Activity continuar aberta à meia-noite.
-            if (ChristmasPeriod.isActive() != showChristmas) {
+            if (SeasonPeriod.season() != season) {
                 refresh()
                 if (!running) return
             }
@@ -100,6 +101,20 @@ class StarsView(context: Context) : View(context) {
     private fun generateDecorations() {
         decorations.clear()
         val density = resources.displayMetrics.density.coerceAtLeast(1f)
+        if (season == Season.NEW_YEAR) {
+            // Ano Novo: fogos que abrem no lugar, confetes caindo e brilhos fixos.
+            repeat(18) { index ->
+                decorations += Decoration().apply {
+                    x0 = 0.06f + random.nextFloat() * 0.88f
+                    y0 = 0.05f + random.nextFloat() * 0.5f
+                    size = density * (5f + random.nextFloat() * 3f)
+                    speed = 0.012f + random.nextFloat() * 0.018f
+                    phase = random.nextFloat() * PI.toFloat() * 2f
+                    kind = if (index < 5) 0 else if (index < 12) 1 else 2
+                }
+            }
+            return
+        }
         repeat(18) { index ->
             decorations += Decoration().apply {
                 x0 = random.nextFloat()
@@ -150,21 +165,149 @@ class StarsView(context: Context) : View(context) {
                 canvas.drawCircle(x * drawWidth, star.y0 * drawHeight, r, paint)
             }
         }
-        if (showChristmas) {
-            for (decoration in decorations) {
-                val y = ((decoration.y0 + seconds * decoration.speed) % 1.16f) *
-                    drawHeight - drawHeight * 0.08f
-                val x = (decoration.x0 + sin(seconds * 0.35f + decoration.phase) * 0.018f) *
-                    drawWidth
-                val shimmer = 0.55f + 0.25f * sin(seconds * 0.8f + decoration.phase)
-                val alpha = (255 * shimmer).toInt().coerceIn(0, 255)
-                when (decoration.kind) {
-                    0 -> drawSnowflake(canvas, x, y, decoration.size, alpha)
-                    1 -> drawTree(canvas, x, y, decoration.size, alpha)
-                    else -> drawOrnament(canvas, x, y, decoration.size, alpha)
-                }
+        when (season) {
+            Season.CHRISTMAS -> drawChristmasDecorations(canvas, seconds)
+            Season.NEW_YEAR -> drawNewYearDecorations(canvas, seconds)
+            Season.NONE -> Unit
+        }
+    }
+
+    private fun drawChristmasDecorations(canvas: Canvas, seconds: Float) {
+        for (decoration in decorations) {
+            val y = ((decoration.y0 + seconds * decoration.speed) % 1.16f) *
+                drawHeight - drawHeight * 0.08f
+            val x = (decoration.x0 + sin(seconds * 0.35f + decoration.phase) * 0.018f) *
+                drawWidth
+            val shimmer = 0.55f + 0.25f * sin(seconds * 0.8f + decoration.phase)
+            val alpha = (255 * shimmer).toInt().coerceIn(0, 255)
+            when (decoration.kind) {
+                0 -> drawSnowflake(canvas, x, y, decoration.size, alpha)
+                1 -> drawTree(canvas, x, y, decoration.size, alpha)
+                else -> drawOrnament(canvas, x, y, decoration.size, alpha)
             }
         }
+    }
+
+    private fun drawNewYearDecorations(canvas: Canvas, seconds: Float) {
+        for (decoration in decorations) {
+            when (decoration.kind) {
+                0 -> drawFirework(
+                    canvas,
+                    decoration.x0 * drawWidth,
+                    decoration.y0 * drawHeight,
+                    decoration.size,
+                    seconds,
+                    decoration.phase
+                )
+                1 -> {
+                    val y = ((decoration.y0 + seconds * decoration.speed) % 1.16f) *
+                        drawHeight - drawHeight * 0.08f
+                    val x = (decoration.x0 + sin(seconds * 0.35f + decoration.phase) * 0.018f) *
+                        drawWidth
+                    drawConfetti(canvas, x, y, decoration.size, seconds, decoration.phase)
+                }
+                else -> drawSparkle(
+                    canvas,
+                    decoration.x0 * drawWidth,
+                    decoration.y0 * drawHeight,
+                    decoration.size,
+                    seconds,
+                    decoration.phase
+                )
+            }
+        }
+    }
+
+    /** Fogos de artifício: abrem no lugar e apagam, como no céu da virada. */
+    private fun drawFirework(
+        canvas: Canvas,
+        x: Float,
+        y: Float,
+        size: Float,
+        seconds: Float,
+        phase: Float
+    ) {
+        val cycle = (seconds * 0.26f + phase / (PI.toFloat() * 2f)) % 1f
+        if (cycle > 0.5f) return
+        val progress = cycle / 0.5f
+        val radius = size * (0.4f + progress * 4.4f)
+        val alpha = ((1f - progress) * 210f).toInt().coerceIn(0, 255)
+        val cores = intArrayOf(0xFFFFD166.toInt(), 0xFF60A5FA.toInt(), 0xFFF472B6.toInt(), 0xFF34D399.toInt())
+        val cor = cores[((phase * 3).toInt().let { if (it < 0) 0 else it }) % cores.size]
+        paint.style = Paint.Style.STROKE
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.strokeWidth = (size * 0.13f).coerceAtLeast(0.8f)
+        paint.color = cor
+        paint.alpha = alpha
+        for (arm in 0 until 8) {
+            val angle = arm * PI.toFloat() / 4f
+            val dx = cos(angle)
+            val dy = sin(angle)
+            canvas.drawLine(
+                x + dx * radius * 0.3f,
+                y + dy * radius * 0.3f,
+                x + dx * radius,
+                y + dy * radius,
+                paint
+            )
+        }
+        paint.style = Paint.Style.FILL
+        canvas.drawCircle(x, y, size * 0.2f * (1f - progress), paint)
+        paint.strokeCap = Paint.Cap.BUTT
+    }
+
+    /** Confete: retângulo que cai girando, na cor da festa. */
+    private fun drawConfetti(
+        canvas: Canvas,
+        x: Float,
+        y: Float,
+        size: Float,
+        seconds: Float,
+        phase: Float
+    ) {
+        val cores = intArrayOf(0xFFFFD166.toInt(), 0xFF60A5FA.toInt(), 0xFFF472B6.toInt(), 0xFFFFFFFF.toInt())
+        val cor = cores[((phase * 3).toInt().let { if (it < 0) 0 else it }) % cores.size]
+        paint.style = Paint.Style.FILL
+        paint.color = cor
+        paint.alpha = 205
+        canvas.save()
+        canvas.rotate(seconds * 2.4f + phase, x, y)
+        canvas.drawRect(
+            x - size * 0.2f,
+            y - size * 0.42f,
+            x + size * 0.2f,
+            y + size * 0.42f,
+            paint
+        )
+        canvas.restore()
+    }
+
+    /** Brilho de quatro pontas, que pulsa no lugar. */
+    private fun drawSparkle(
+        canvas: Canvas,
+        x: Float,
+        y: Float,
+        size: Float,
+        seconds: Float,
+        phase: Float
+    ) {
+        val glow = 0.5f + 0.5f * sin(seconds * 1.5f + phase)
+        val alpha = ((0.35f + 0.65f * glow) * 200f).toInt().coerceIn(0, 255)
+        val r = size * (0.5f + 0.35f * glow)
+        paint.style = Paint.Style.FILL
+        paint.color = 0xFFFFE08A.toInt()
+        paint.alpha = alpha
+        path.reset()
+        path.moveTo(x, y - r)
+        path.lineTo(x + r * 0.26f, y - r * 0.26f)
+        path.lineTo(x + r, y)
+        path.lineTo(x + r * 0.26f, y + r * 0.26f)
+        path.lineTo(x, y + r)
+        path.lineTo(x - r * 0.26f, y + r * 0.26f)
+        path.lineTo(x - r, y)
+        path.lineTo(x - r * 0.26f, y - r * 0.26f)
+        path.close()
+        canvas.drawPath(path, paint)
     }
 
     private fun drawSnowflake(canvas: Canvas, x: Float, y: Float, radius: Float, alpha: Int) {
@@ -245,8 +388,12 @@ class StarsView(context: Context) : View(context) {
 
     fun refresh() {
         showStars = Settings.starsOn(context)
-        showChristmas = ChristmasPeriod.isActive()
-        val on = showStars || showChristmas
+        val current = SeasonPeriod.season()
+        if (current != season) {
+            season = current
+            generateDecorations()
+        }
+        val on = showStars || season != Season.NONE
         visibility = if (on) View.VISIBLE else View.GONE
         if (on) startTween() else stopTween()
         invalidate()

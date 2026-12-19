@@ -9,14 +9,19 @@
 
     <string name="sect_sync">Sincronização</string>
 
-    <string name="changelog">Novidades desta versão (5.12.63):
-→ RÁDIO E LIGAÇÕES
-• A cache da rádio ficou mais segura e continua a funcionar sem internet quando a rede falha.
-• O PeerTube passou a usar endereços HTTPS ao abrir vídeos.
-• A chave do Gemini passa a ser enviada no cabeçalho do pedido, sem aparecer no URL.
-→ NUVEM E MANUTENÇÃO
-• A sincronização com a nuvem tenta tokens compatíveis e regista menos detalhes sensíveis nos registos.
-• Limpar a cache da app também limpa a cache antiga da rádio.
+    <string name="season_greeting_christmas_title">Feliz Natal</string>
+    <string name="season_greeting_christmas_message">O Pulsa ficou com a roupa de festa: gorro do Pai Natal nos avatares, flocos no ecrã e ícone de Natal no launcher. A decoração natalina sai às 00:00 de 25 de dezembro.</string>
+    <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
+    <string name="season_greeting_new_year_message">Chegou a semana de Ano Novo: fogos de artifício e confetes no ecrã, gorro de festa nos avatares e ícone novo no launcher. A decoração fica até ao fim de 1 de janeiro.</string>
+
+    <string name="changelog">Novidades desta versão (5.12.69):
+→ DECORAÇÃO SAZONAL
+• O Pulsa ficou com a cara de Natal: gorro nos avatares, flocos no ecrã e ícone especial no launcher.
+• A decoração natalina some às 00:00 de 25 de dezembro e dá lugar à semana de Ano Novo, com fogos e confetes.
+• A saudação da estação aparece ao abrir a app e no ecrã de novidades.
+→ RÁDIO
+• Os metadados ICY voltam a ser lidos em blocos de 16 bytes, por isso o título da estação aparece certinho.
+• Os erros de rádio registam agora o código HTTP e a causa.
 </string>
 
     <string name="now_playing">A tocar agora</string>
