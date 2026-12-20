@@ -373,6 +373,7 @@
     <string name="dj_voice_playlist_playing">A tocar a playlist %1$s: %2$d músicas.</string>
     <string name="dj_voice_decade_done">Vamos! Montei %1$d músicas dos anos %2$s!</string>
     <string name="dj_voice_mood_wild">E aí, energia total! Preparei %1$d músicas para animar.</string>
+    <string name="dj_voice_energy_mix">Prontinho! Montei a fila pela curva de energia — warm-up, pico e cool-down — com %1$d músicas.</string>
     <string name="dj_voice_only">Só %1$s daqui para a frente! São %2$d músicas.</string>
     <string name="dj_voice_pen_search">Vou ver se tem uma pen drive ou cartão ligado e procurar as músicas dele.</string>
     <string name="dj_voice_pen_none">Não encontrei nenhuma pen drive ou cartão extra ligado.</string>
