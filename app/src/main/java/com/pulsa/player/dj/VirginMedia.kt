@@ -291,7 +291,7 @@ object VirginMedia {
                                         val view = out.duplicate().order(ByteOrder.nativeOrder())
                                         val totalFrames = view.remaining() / (1 * bytesPorAmostra)
                                         for (f in 0 until totalFrames) {
-                                            val s = if (encoding == C.ENCODING_PCM_FLOAT) {
+                                            val s = if (encoding == 3) {
                                                 view.float.toInt().toShort()
                                             } else {
                                                 view.short
