@@ -15,6 +15,7 @@ import android.provider.MediaStore
 import android.webkit.MimeTypeMap
 import androidx.documentfile.provider.DocumentFile
 import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
 import com.pulsa.player.audio.AudioFingerprint
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.PlaylistDb
@@ -223,6 +224,7 @@ object VirginMedia {
      * [AudioFingerprint.Fingerprint]. Nunca lança: arquivo estragado ou ilegível vira
      * fingerprint vazio, que nunca casa com nada.
      */
+    @OptIn(UnstableApi::class)
     private fun readPcmFingerprint(context: Context, song: Song): AudioFingerprint.Fingerprint {
         return runCatching {
             val extractor = MediaExtractor()
