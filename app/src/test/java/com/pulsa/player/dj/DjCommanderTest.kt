@@ -904,6 +904,25 @@ class DjCommanderTest {
     }
 
     @Test
+    fun energia_mix_eh_intencao_propria() {
+        assertEquals("energy_mix", DjCommander.action(DjCommander.norm("virgi, toca por energia")))
+        assertEquals("energy_mix", DjCommander.action(DjCommander.norm("playlist de energia")))
+        assertEquals("energy_mix", DjCommander.action(DjCommander.norm("curva de energia")))
+        assertEquals("energy_mix", DjCommander.action(DjCommander.norm("mix por energia")))
+        assertEquals("energy_mix", DjCommander.action(DjCommander.norm("fila de energia")))
+        assertEquals("energy_mix", DjCommander.action(DjCommander.norm("warm up")))
+        assertEquals("energy_mix", DjCommander.action(DjCommander.norm("pico e cool down")))
+        assertEquals("energy_mix", DjCommander.action(DjCommander.norm("sequencia de energia")))
+        assertEquals("energy_mix", DjCommander.action(DjCommander.norm("sequência de energia")))
+        // "modo energia" agora vira curva de energia (energy_match pega antes de mood_wild)
+        assertEquals("energy_mix", DjCommander.action(DjCommander.norm("modo energia")))
+        // "energia total" ainda é mix selvagem
+        assertEquals("mood_wild", DjCommander.action(DjCommander.norm("energia total")))
+        // so "energia" nao dispara
+        assertNull(DjCommander.action(DjCommander.norm("virgin, quero energia")))
+    }
+
+    @Test
     fun bombar_aceita_sinonimos_de_energia() {
         assertEquals("mood_wild", DjCommander.action(DjCommander.norm("bora dar um boost")))
         assertEquals("mood_wild", DjCommander.action(DjCommander.norm("modo hype")))

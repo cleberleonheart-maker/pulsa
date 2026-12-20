@@ -983,6 +983,7 @@
     <string name="dj_voice_memory_saved">Anotado! Lembro: seu %1$s é %2$s.</string>
     <string name="dj_voice_memory_ask">Ainda não guardei isso. Me conta seu %1$s que eu guardo.</string>
     <string name="dj_voice_mood_wild">E aí, energia total! Preparei %1$d músicas pra empolgar.</string>
+    <string name="dj_voice_energy_mix">Prontinho! Montei a fila pela curva de energia — warm-up, pico e cool-down — com %1$d músicas.</string>
     <string name="dj_memory_phone">número</string>
     <string name="dj_memory_whatsapp">WhatsApp</string>
     <string name="dj_memory_bluetooth">Bluetooth</string>

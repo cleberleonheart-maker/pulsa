@@ -517,6 +517,68 @@ class DjSession(
         }
     }
 
+    /**
+     * Mix organizado pela curva de energia (warm-up → pico → cool-down), ordenado por BPM.
+     *
+     * Usa o [PlaylistEnergia] para sequenciar: começa calmo, sobe para o pico e desce
+     * no cool-down. Só músicas com BPM medido entram na curva; as demais ficam no final.
+     * Se faltar BPM de poucas faixas, dispara [SceneBpm.analisarLote] em background para
+     * preencher o banco — mas a fila já toca com o que tem, sem esperar.
+     */
+    fun startEnergyMix() {
+        if (!Permissions.hasAccess(activity)) {
+            Toast.makeText(activity, R.string.dj_no_permission, Toast.LENGTH_LONG).show()
+            return
+        }
+        host.setMixBusy(true)
+        Pool.post {
+            val ctx = activity.applicationContext
+            val songs = Library.allSongs(ctx)
+            if (songs.isEmpty()) {
+                Pool.onUi {
+                    host.setMixBusy(false)
+                    if (activity.isFinishing || activity.isDestroyed) return@onUi
+                    speak(activity.getString(R.string.dj_empty))
+                }
+                return@post
+            }
+            val songIds = songs.map { it.id }.toSet()
+            val bpms = DjLearn.bpms(ctx, songIds)
+            val set = PlaylistEnergia.sequencia(songs, bpms)
+
+            // Preenche BPM em background das faixas ainda não analisadas, para a próxima
+            // sessão por energia já ter mais faixa na curva. Não bloqueia a atual.
+            val semBpm = songs.filter { s -> (bpms[s.id] ?: 0f) <= 0f &&
+                !s.isRadio && !s.isVideo && !s.isStream && s.path.startsWith("/") &&
+                s.durationMs >= 15_000L }
+            if (semBpm.isNotEmpty()) {
+                Pool.post { SceneBpm.analisarLote(ctx, semBpm.take(SceneBpm.LOTE)) }
+            }
+
+            Pool.onUi {
+                host.setMixBusy(false)
+                if (set.isEmpty()) {
+                    if (activity.isFinishing || activity.isDestroyed) return@onUi
+                    Toast.makeText(activity, R.string.dj_empty, Toast.LENGTH_LONG).show()
+                    return@onUi
+                }
+                Telemetry.log(activity, "DJ Virgin energy mix n=${set.size}")
+                Playback.setShuffle(false)
+                Playback.setRepeatAll(true)
+                Playback.setSleepMix(false)
+                djActive = true
+                DjSessionMemory.notePlayed(set.map { it.id })
+                learnId = -1L
+                lastCompleted = false
+                suppressNextLearnSkip = false
+                Playback.start(set, 0)
+                host.resetCrossfader()
+                host.render()
+                speak(activity.getString(R.string.dj_voice_energy_mix, set.size))
+            }
+        }
+    }
+
     fun startArtistOnly(query: String?) {
         val artist = VirginMedia.findArtist(activity, query)
         if (artist == null) {
@@ -1161,6 +1223,7 @@ class DjSession(
             "mood_wild" -> startWildMix()
             "relax" -> startRelaxMix()
             "sleep" -> startSleepMix()
+            "energy_mix" -> startEnergyMix()
             "repeat" -> {
                 val on = !Playback.repeatOne
                 Playback.setRepeatOne(on)

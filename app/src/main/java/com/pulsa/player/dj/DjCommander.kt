@@ -125,6 +125,18 @@ object DjCommander {
         listOf("relaxar", "relaxa", "relax", "chill", "lounge", "descontrair",
             "calma", "calmo", "acalma", "tranquila", "tranquilo").any { norm.contains(it) }
 
+    /**
+     * Pedido de mix por curva de energia (warm-up → pico → cool-down), organizado por BPM.
+     *
+     * Fica separado de [moodWildMatch] ("energia total", "bombar") que já vira mix selvagem,
+     * e de [sceneQuery] ("malhar", "estudar", "viajar", "dirigir") que filtra por cena.
+     * Aqui a ordem é pela curva de BPM, não por gênero ou intensidade.
+     */
+    private fun energyMatch(norm: String): Boolean =
+        listOf("toca por energia", "playlist de energia", "curva de energia",
+            "mix por energia", "fila de energia", "warm up", "pico e cool down",
+            "sequencia de energia", "sequência de energia").any { norm.contains(it) }
+
     private fun monthFavsMatch(norm: String): Boolean {
         val ptEsPeriod = norm.contains("do mes") || norm.contains("desse mes") ||
             norm.contains("deste mes") || norm.contains("este mes") || norm.contains("del mes")
@@ -1587,6 +1599,7 @@ object DjCommander {
         memorySave(norm) -> "memory_save"
         memoryRecall(norm) -> "memory_recall"
         moodStateMatch(norm) != null -> "mood"
+        energyMatch(norm) -> "energy_mix"
         moodWildMatch(norm) -> "mood_wild"
         relaxMatch(norm) -> "relax"
         sleepMatch(norm) -> "sleep"
