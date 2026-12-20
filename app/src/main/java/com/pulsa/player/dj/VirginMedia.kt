@@ -14,8 +14,6 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
 import androidx.documentfile.provider.DocumentFile
-import androidx.media3.common.C
-import androidx.media3.common.util.UnstableApi
 import com.pulsa.player.audio.AudioFingerprint
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.PlaylistDb
@@ -224,7 +222,6 @@ object VirginMedia {
      * [AudioFingerprint.Fingerprint]. Nunca lança: arquivo estragado ou ilegível vira
      * fingerprint vazio, que nunca casa com nada.
      */
-    @OptIn(UnstableApi::class)
     private fun readPcmFingerprint(context: Context, song: Song): AudioFingerprint.Fingerprint {
         return runCatching {
             val extractor = MediaExtractor()
@@ -254,7 +251,7 @@ object VirginMedia {
 
                     val info = MediaCodec.BufferInfo()
                     val pcm = mutableListOf<Short>()
-                    var encoding = C.ENCODING_PCM_16BIT
+                    var encoding = 2 // ENCODING_PCM_16BIT
                     var entradaFim = false
                     var pronto = false
                     val tetoMs = 30_000L
@@ -281,7 +278,7 @@ object VirginMedia {
                                 encoding = if (saida.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
                                     saida.getInteger(MediaFormat.KEY_PCM_ENCODING)
                                 } else {
-                                    C.ENCODING_PCM_16BIT
+                                    2 // ENCODING_PCM_16BIT
                                 }
                             }
                             bi >= 0 -> {
@@ -290,7 +287,7 @@ object VirginMedia {
                                     if (out != null) {
                                         out.position(info.offset)
                                         out.limit(info.offset + info.size)
-                                        val bytesPorAmostra = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
+                                        val bytesPorAmostra = if (encoding == 3) 4 else 2
                                         val view = out.duplicate().order(ByteOrder.nativeOrder())
                                         val totalFrames = view.remaining() / (1 * bytesPorAmostra)
                                         for (f in 0 until totalFrames) {
