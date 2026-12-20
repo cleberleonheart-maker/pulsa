@@ -27,6 +27,7 @@ import com.pulsa.player.audio.AudioFx
 import com.pulsa.player.core.Helper
 import com.pulsa.player.playback.QueueKey
 import com.pulsa.player.sync.Lyrics
+import com.pulsa.player.sync.LyricsTranslator
 import com.pulsa.player.dj.AvatarFavorites
 import com.pulsa.player.core.Settings
 import com.pulsa.player.audio.SleepTimer
@@ -66,6 +67,7 @@ class NowPlayingFragment : Fragment() {
     private var lastLyricsIndex = -1
     private var lyricsForSong = -1L
     private var lyricsLines: List<Lyrics.Line> = emptyList()
+    private var lyricsTranslations: List<String> = emptyList()
     private var lyricsLoading = false
     private var captionLines: List<Lyrics.Line> = emptyList()
     private var captionKey: String? = null
@@ -381,6 +383,7 @@ class NowPlayingFragment : Fragment() {
         lyricsLoading = false
         lyricsForSong = -1L
         lyricsLines = emptyList()
+        lyricsTranslations = emptyList()
         lastLyricsIndex = -1
     }
 
@@ -400,6 +403,7 @@ class NowPlayingFragment : Fragment() {
         val key = QueueKey.encode(song)
         lyricsForSong = song.id
         lyricsLines = emptyList()
+        lyricsTranslations = emptyList()
         lastLyricsIndex = -1
         lyricsPanel?.visibility = View.GONE
         if (captions) {
@@ -424,7 +428,22 @@ class NowPlayingFragment : Fragment() {
                     lyricsAdapter?.submit(emptyList())
                     lyricsPanel?.visibility = View.GONE
                 } else {
-                    lyricsAdapter?.submit(lyricsLines)
+                    // Tradução ao vivo: traduz cada linha para o idioma oposto (pt↔en/es)
+                    // para exibir embaixo do original, sincronizada pelo mesmo timeMs.
+                    val from = when (Settings.language(app)) {
+                        "pt", "pt-PT" -> LyricsTranslator.Lang.PT
+                        "es" -> LyricsTranslator.Lang.ES
+                        else -> LyricsTranslator.Lang.EN
+                    }
+                    val to = if (from == LyricsTranslator.Lang.PT) {
+                        LyricsTranslator.Lang.EN
+                    } else {
+                        LyricsTranslator.Lang.PT
+                    }
+                    lyricsTranslations = LyricsTranslator.translateLines(
+                        lyricsLines, from, to
+                    ).map { it.translation }
+                    lyricsAdapter?.submit(lyricsLines, lyricsTranslations)
                     lyricsPanel?.visibility = View.VISIBLE
                     updateLyricsKaraoke(Playback.position)
                 }
@@ -827,7 +846,20 @@ class NowPlayingFragment : Fragment() {
                 lyricsForSong = song.id
                 lyricsLines = result.lines
                 lastLyricsIndex = -1
-                lyricsAdapter?.submit(lyricsLines)
+                val from = when (Settings.language(app)) {
+                    "pt", "pt-PT" -> LyricsTranslator.Lang.PT
+                    "es" -> LyricsTranslator.Lang.ES
+                    else -> LyricsTranslator.Lang.EN
+                }
+                val to = if (from == LyricsTranslator.Lang.PT) {
+                    LyricsTranslator.Lang.EN
+                } else {
+                    LyricsTranslator.Lang.PT
+                }
+                lyricsTranslations = LyricsTranslator.translateLines(
+                    lyricsLines, from, to
+                ).map { it.translation }
+                lyricsAdapter?.submit(lyricsLines, lyricsTranslations)
                 lyricsPanel?.visibility = View.VISIBLE
                 updateLyricsKaraoke(Playback.position)
             }
