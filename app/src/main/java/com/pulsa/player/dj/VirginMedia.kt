@@ -227,6 +227,7 @@ object VirginMedia {
         return runCatching {
             val extractor = MediaExtractor()
             var codec: MediaCodec? = null
+            var result: AudioFingerprint.Fingerprint = AudioFingerprint.Fingerprint(FloatArray(0), song.durationMs)
             try {
                 extractor.setDataSource(song.path)
                 var pista = -1
@@ -240,78 +241,82 @@ object VirginMedia {
                         break
                     }
                 }
-                if (pista < 0) return@runCatching AudioFingerprint.Fingerprint(FloatArray(0), song.durationMs)
-                extractor.selectTrack(pista)
-                val decoder = MediaCodec.createDecoderByType(mime)
-                codec = decoder
-                decoder.configure(extractor.getTrackFormat(pista), null, null, 0)
-                decoder.start()
+                if (pista < 0) {
+                    result = AudioFingerprint.Fingerprint(FloatArray(0), song.durationMs)
+                } else {
+                    extractor.selectTrack(pista)
+                    val decoder = MediaCodec.createDecoderByType(mime)
+                    codec = decoder
+                    decoder.configure(extractor.getTrackFormat(pista), null, null, 0)
+                    decoder.start()
 
-                val info = MediaCodec.BufferInfo()
-                val pcm = mutableListOf<Short>()
-                var encoding = C.ENCODING_PCM_16BIT
-                var entradaFim = false
-                var pronto = false
-                val tetoMs = 30_000L
-                val prazo = System.nanoTime() + 20_000_000_000L
-                while (!pronto && System.nanoTime() < prazo) {
-                    if (!entradaFim) {
-                        val bi = decoder.dequeueInputBuffer(10_000)
-                        if (bi >= 0) {
-                            val buf = decoder.getInputBuffer(bi)
-                            val tam = if (buf == null) -1 else extractor.readSampleData(buf, 0)
-                            if (tam < 0) {
-                                decoder.queueInputBuffer(bi, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                                entradaFim = true
-                            } else {
-                                decoder.queueInputBuffer(bi, 0, tam, extractor.sampleTime, 0)
-                                extractor.advance()
-                            }
-                        }
-                    }
-                    val bi = decoder.dequeueOutputBuffer(info, 10_000)
-                    when {
-                        bi == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                            val saida = decoder.outputFormat
-                            encoding = if (saida.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
-                                saida.getInteger(MediaFormat.KEY_PCM_ENCODING)
-                            } else {
-                                C.ENCODING_PCM_16BIT
-                            }
-                        }
-                        bi >= 0 -> {
-                            if (info.size > 0) {
-                                val out = decoder.getOutputBuffer(bi)
-                                if (out != null) {
-                                    out.position(info.offset)
-                                    out.limit(info.offset + info.size)
-                                    val bytesPorAmostra = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
-                                    val view = out.duplicate().order(ByteOrder.nativeOrder())
-                                    val totalFrames = view.remaining() / (1 * bytesPorAmostra)
-                                    for (f in 0 until totalFrames) {
-                                        val s = if (encoding == C.ENCODING_PCM_FLOAT) {
-                                            view.float.toShort()
-                                        } else {
-                                            view.short
-                                        }
-                                        pcm.add(s)
-                                    }
+                    val info = MediaCodec.BufferInfo()
+                    val pcm = mutableListOf<Short>()
+                    var encoding = C.ENCODING_PCM_16BIT
+                    var entradaFim = false
+                    var pronto = false
+                    val tetoMs = 30_000L
+                    val prazo = System.nanoTime() + 20_000_000_000L
+                    while (!pronto && System.nanoTime() < prazo) {
+                        if (!entradaFim) {
+                            val bi = decoder.dequeueInputBuffer(10_000)
+                            if (bi >= 0) {
+                                val buf = decoder.getInputBuffer(bi)
+                                val tam = if (buf == null) -1 else extractor.readSampleData(buf, 0)
+                                if (tam < 0) {
+                                    decoder.queueInputBuffer(bi, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                    entradaFim = true
+                                } else {
+                                    decoder.queueInputBuffer(bi, 0, tam, extractor.sampleTime, 0)
+                                    extractor.advance()
                                 }
                             }
-                            decoder.releaseOutputBuffer(bi, false)
-                            if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) pronto = true
-                            val msSoFar = (pcm.size * 1000L / 44100L).coerceAtMost(tetoMs)
-                            if (msSoFar >= tetoMs) pronto = true
+                        }
+                        val bi = decoder.dequeueOutputBuffer(info, 10_000)
+                        when {
+                            bi == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
+                                val saida = decoder.outputFormat
+                                encoding = if (saida.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                                    saida.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                                } else {
+                                    C.ENCODING_PCM_16BIT
+                                }
+                            }
+                            bi >= 0 -> {
+                                if (info.size > 0) {
+                                    val out = decoder.getOutputBuffer(bi)
+                                    if (out != null) {
+                                        out.position(info.offset)
+                                        out.limit(info.offset + info.size)
+                                        val bytesPorAmostra = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
+                                        val view = out.duplicate().order(ByteOrder.nativeOrder())
+                                        val totalFrames = view.remaining() / (1 * bytesPorAmostra)
+                                        for (f in 0 until totalFrames) {
+                                            val s = if (encoding == C.ENCODING_PCM_FLOAT) {
+                                                view.float.toInt().toShort()
+                                            } else {
+                                                view.short
+                                            }
+                                            pcm.add(s)
+                                        }
+                                    }
+                                }
+                                decoder.releaseOutputBuffer(bi, false)
+                                if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) pronto = true
+                                val msSoFar = (pcm.size * 1000L / 44100L).coerceAtMost(tetoMs)
+                                if (msSoFar >= tetoMs) pronto = true
+                            }
                         }
                     }
+                    val pcmArray = pcm.toShortArray()
+                    result = AudioFingerprint.fingerprint(pcmArray, 44100, song.durationMs)
                 }
-                val pcmArray = pcm.toShortArray()
-                AudioFingerprint.fingerprint(pcmArray, 44100, song.durationMs)
             } finally {
                 runCatching { codec?.stop() }
                 runCatching { codec?.release() }
                 runCatching { extractor.release() }
             }
+            result
         }.getOrDefault(AudioFingerprint.Fingerprint(FloatArray(0), song.durationMs))
     }
 

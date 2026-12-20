@@ -1,5 +1,7 @@
 package com.pulsa.player.audio
 
+import com.pulsa.player.dj.HotwordWordMatcher
+
 /**
  * Fingerprint de áudio para detecção de duplicatas de música.
  *
