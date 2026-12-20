@@ -134,8 +134,8 @@ object DjCommander {
      */
     private fun energyMatch(norm: String): Boolean =
         listOf("toca por energia", "playlist de energia", "curva de energia",
-            "mix por energia", "fila de energia", "warm up", "pico e cool down",
-            "sequencia de energia", "sequência de energia").any { norm.contains(it) }
+            "mix por energia", "fila de energia", "modo energia", "warm up",
+            "pico e cool down", "sequencia de energia", "sequência de energia").any { norm.contains(it) }
 
     private fun monthFavsMatch(norm: String): Boolean {
         val ptEsPeriod = norm.contains("do mes") || norm.contains("desse mes") ||
@@ -148,7 +148,7 @@ object DjCommander {
     private fun moodWildMatch(norm: String): Boolean =
         listOf("bombar", "bombra", "anima", "animar", "acelera", "acelerar",
             "festa", "agit", "empolg", "firmeza", "pancadao",
-            "hype", "pump", "boost", "modo energia", "energia total").any { norm.contains(it) }
+            "hype", "pump", "boost", "energia total").any { norm.contains(it) }
 
     /**
      * Rádio do humor: "tô nervoso" → fila calmante; "tô pra baixo" → fila pra cima.
