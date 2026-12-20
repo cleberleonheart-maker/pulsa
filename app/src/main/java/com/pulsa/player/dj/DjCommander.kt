@@ -1559,6 +1559,10 @@ object DjCommander {
         // "malhar" ou "chuva" podem ser o nome de uma playlist salva. Quem tem a palavra
         // "playlist" na frase vence; se não existir uma com esse nome, o `MainVirgin` devolve
         // o comando para a fila dinâmica normal.
+        // "playlist de energia" é exceção: a palavra "playlist" contém "play" e casaria com
+        // [playlistPlay], mas a intenção é curva de energia, não abrir playlist. Por isso
+        // [energyMatch] vem ANTES de [playlistCreate]/[playlistPlay].
+        energyMatch(norm) -> "energy_mix"
         playlistCreate(norm) -> "playlist_new"
         playlistPlay(norm) -> "playlist_play"
         // Tom do passa-banda (item 76) antes do volume: "ambiente com tom mais grave" tem
@@ -1599,7 +1603,6 @@ object DjCommander {
         memorySave(norm) -> "memory_save"
         memoryRecall(norm) -> "memory_recall"
         moodStateMatch(norm) != null -> "mood"
-        energyMatch(norm) -> "energy_mix"
         moodWildMatch(norm) -> "mood_wild"
         relaxMatch(norm) -> "relax"
         sleepMatch(norm) -> "sleep"
