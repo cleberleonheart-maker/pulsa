@@ -3,6 +3,9 @@ package com.pulsa.player.dj
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
 import android.net.Uri
@@ -11,11 +14,15 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
 import androidx.documentfile.provider.DocumentFile
+import androidx.media3.common.C
+import com.pulsa.player.audio.AudioFingerprint
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.data.VideoLibrary
 import com.pulsa.player.model.Song
 import com.pulsa.player.model.Video
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 /**
  * Operações de MediaStore/biblioteca compartilhadas entre o assistente da tela
@@ -148,20 +155,45 @@ object VirginMedia {
 
     fun findDuplicates(context: Context): DuplicateSet {
         val all = Library.allSongs(context)
+
+        // Filtra músicas locais de arquivo com duração suficiente para fingerprint.
+        val localSongs = all.filter { s ->
+            s.path.startsWith("/") && s.durationMs >= 30_000L && !s.isRadio && !s.isVideo && !s.isStream
+        }
+
+        // Agrupa por artista+título (mesma regra de sempre).
         val groups = LinkedHashMap<String, MutableList<Song>>()
-        for (s in all) {
+        for (s in localSongs) {
             if (s.title.isBlank()) continue
             val key = "${s.artist.lowercase()}|${s.title.lowercase()}"
                 .trim().replace("\\s+".toRegex(), " ")
             groups.getOrPut(key) { mutableListOf() }.add(s)
         }
+
+        // Dentro de cada grupo de tags, só considera duplicata se o áudio também bate
+        // (fingerprint). Isso evita marcar como duplicata versões diferentes da mesma
+        // música (rádio edit vs. álbum ao vivo) que compartilham artista+título.
         val songsCopies = mutableListOf<Song>()
         var songPairs = 0
+        val fingerprints = hashMapOf<Long, AudioFingerprint.Fingerprint>()
         for (list in groups.values) {
-            if (list.size > 1) {
-                songsCopies += list.drop(1)
-                songPairs++
+            if (list.size <= 1) continue
+            val sameAudio = mutableListOf<Song>()
+            for (s in list) {
+                val fp = fingerprints.getOrPut(s.id) {
+                    readPcmFingerprint(context, s)
+                }
+                if (sameAudio.isEmpty() || sameAudio.any { o ->
+                    val ofp = fingerprints[o.id] ?: continue
+                    AudioFingerprint.isSame(fp, ofp)
+                }) {
+                    sameAudio.add(s)
+                } else {
+                    songsCopies.add(s)
+                }
             }
+            if (sameAudio.size > 1) songPairs++
+            songsCopies.addAll(sameAudio.drop(1))
         }
 
         val videos = VideoLibrary.all(context)
@@ -184,6 +216,103 @@ object VirginMedia {
             songPairs + videoPairs,
             songsCopies.size + videoCopiesList.size
         )
+    }
+
+    /**
+     * Lê os primeiros 30 s de PCM 16-bit de uma música local e devolve o
+     * [AudioFingerprint.Fingerprint]. Nunca lança: arquivo estragado ou ilegível vira
+     * fingerprint vazio, que nunca casa com nada.
+     */
+    private fun readPcmFingerprint(context: Context, song: Song): AudioFingerprint.Fingerprint {
+        return runCatching {
+            val extractor = MediaExtractor()
+            var codec: MediaCodec? = null
+            try {
+                extractor.setDataSource(song.path)
+                var pista = -1
+                var mime = ""
+                for (i in 0 until extractor.trackCount) {
+                    val formato = extractor.getTrackFormat(i)
+                    val m = formato.getString(MediaFormat.KEY_MIME) ?: continue
+                    if (m.startsWith("audio/")) {
+                        pista = i
+                        mime = m
+                        break
+                    }
+                }
+                if (pista < 0) return@runCatching AudioFingerprint.Fingerprint(FloatArray(0), song.durationMs)
+                extractor.selectTrack(pista)
+                val decoder = MediaCodec.createDecoderByType(mime)
+                codec = decoder
+                decoder.configure(extractor.getTrackFormat(pista), null, null, 0)
+                decoder.start()
+
+                val info = MediaCodec.BufferInfo()
+                val pcm = mutableListOf<Short>()
+                var encoding = C.ENCODING_PCM_16BIT
+                var entradaFim = false
+                var pronto = false
+                val tetoMs = 30_000L
+                val prazo = System.nanoTime() + 20_000_000_000L
+                while (!pronto && System.nanoTime() < prazo) {
+                    if (!entradaFim) {
+                        val bi = decoder.dequeueInputBuffer(10_000)
+                        if (bi >= 0) {
+                            val buf = decoder.getInputBuffer(bi)
+                            val tam = if (buf == null) -1 else extractor.readSampleData(buf, 0)
+                            if (tam < 0) {
+                                decoder.queueInputBuffer(bi, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                entradaFim = true
+                            } else {
+                                decoder.queueInputBuffer(bi, 0, tam, extractor.sampleTime, 0)
+                                extractor.advance()
+                            }
+                        }
+                    }
+                    val bi = decoder.dequeueOutputBuffer(info, 10_000)
+                    when {
+                        bi == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
+                            val saida = decoder.outputFormat
+                            encoding = if (saida.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                                saida.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                            } else {
+                                C.ENCODING_PCM_16BIT
+                            }
+                        }
+                        bi >= 0 -> {
+                            if (info.size > 0) {
+                                val out = decoder.getOutputBuffer(bi)
+                                if (out != null) {
+                                    out.position(info.offset)
+                                    out.limit(info.offset + info.size)
+                                    val bytesPorAmostra = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
+                                    val view = out.duplicate().order(ByteOrder.nativeOrder())
+                                    val totalFrames = view.remaining() / (1 * bytesPorAmostra)
+                                    for (f in 0 until totalFrames) {
+                                        val s = if (encoding == C.ENCODING_PCM_FLOAT) {
+                                            view.float.toShort()
+                                        } else {
+                                            view.short
+                                        }
+                                        pcm.add(s)
+                                    }
+                                }
+                            }
+                            decoder.releaseOutputBuffer(bi, false)
+                            if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) pronto = true
+                            val msSoFar = (pcm.size * 1000L / 44100L).coerceAtMost(tetoMs)
+                            if (msSoFar >= tetoMs) pronto = true
+                        }
+                    }
+                }
+                val pcmArray = pcm.toShortArray()
+                AudioFingerprint.fingerprint(pcmArray, 44100, song.durationMs)
+            } finally {
+                runCatching { codec?.stop() }
+                runCatching { codec?.release() }
+                runCatching { extractor.release() }
+            }
+        }.getOrDefault(AudioFingerprint.Fingerprint(FloatArray(0), song.durationMs))
     }
 
     fun deleteDuplicates(
