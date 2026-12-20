@@ -184,8 +184,8 @@ object VirginMedia {
                     readPcmFingerprint(context, s)
                 }
                 if (sameAudio.isEmpty() || sameAudio.any { o ->
-                    val ofp = fingerprints[o.id] ?: continue
-                    AudioFingerprint.isSame(fp, ofp)
+                    val ofp = fingerprints[o.id]
+                    ofp != null && AudioFingerprint.isSame(fp, ofp)
                 }) {
                     sameAudio.add(s)
                 } else {

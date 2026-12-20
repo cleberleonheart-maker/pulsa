@@ -1,6 +1,7 @@
 package com.pulsa.player.audio
 
 import com.pulsa.player.dj.HotwordWordMatcher
+import kotlin.math.abs
 
 /**
  * Fingerprint de áudio para detecção de duplicatas de música.
