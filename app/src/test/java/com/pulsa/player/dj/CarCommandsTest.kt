@@ -73,4 +73,21 @@ class CarCommandsTest {
         assertNull(CarCommands.match(""))
         assertNull(CarCommands.match("   "))
     }
+
+    @Test
+    fun aceitaTextoSemAcentoNosDoisSentidos() {
+        // O dispatcher entrega texto normalizado (DjCommander.norm tira o acento) e o
+        // reconhecedor devolve às vezes com acento — o fold dobra as duas formas no mesmo
+        // canal, então "veículo" e "veiculo" casam com a mesma palavra-chave.
+        assertEquals(CarCommands.Command.VOLUME_UP, CarCommands.match("aumente o volume do veiculo")?.command)
+        assertEquals(CarCommands.Command.VOLUME_DOWN, CarCommands.match("diminua o volume do veículo")?.command)
+    }
+
+    @Test
+    fun aceitaTextoNormalizadoDoDispatcher() {
+        // O caminho real da integração: texto cru → DjCommander.norm → match.
+        val cru = "Desliga o ar condicionado, por favor"
+        val m = CarCommands.match(DjCommander.norm(cru))
+        assertEquals(CarCommands.Command.AC_OFF, m?.command)
+    }
 }

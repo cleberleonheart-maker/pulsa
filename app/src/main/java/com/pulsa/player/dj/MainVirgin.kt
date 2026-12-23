@@ -123,7 +123,8 @@ class MainVirgin(
             // `download_episode` também NÃO fica bloqueado: "baixa esse episódio pra ouvir
             // no carro" é literalmente o comando para usar no carro, em voo.
 
-
+            // `car_cmd` também NÃO fica bloqueado: ar-condicionado, temperatura, volume do
+            // carro e modo dia/noite são exatamente os comandos do mãos-livres no volante.
         )
     }
 
@@ -737,6 +738,19 @@ class MainVirgin(
                 virginSpeak(say(R.string.dj_voice_dynq_done, set.size, dynqReason(query)) + avoidNoteStr)
             }
         }
+    }
+
+    /**
+     * Comando de veículo ([CarCommands]) reconhecido pelo [DjCommander.carMatch].
+     *
+     * A resposta falada já vem da camada pura, testada. O envio via `CarContext` é o passo
+     * que falta no Android Automotive real: é API de plataforma (`android.car`), não
+     * compila fora do Automotive SDK e não há carro para validar — por isso o comando é
+     * reconhecido, confirmado por voz e fica pronto para a validação futura.
+     */
+    private fun voiceCarCommand(norm: String) {
+        val m = CarCommands.match(norm) ?: return
+        virginSpeak(m.spokenResponse)
     }
 
     /**
@@ -1523,6 +1537,7 @@ class MainVirgin(
             "mood_wild" -> virgWildMix()
             "relax" -> virgRelaxMix()
             "sleep" -> virgSleepMix()
+            "car_cmd" -> voiceCarCommand(norm)
             "ambient_vol" -> {
                 val vol = DjCommander.ambientVolume(norm)
                 if (vol == null) return

@@ -923,6 +923,32 @@ class DjCommanderTest {
     }
 
     @Test
+    fun comandos_de_carro_viram_car_cmd() {
+        assertEquals("car_cmd", DjCommander.action(DjCommander.norm("ativa o ar-condicionado")))
+        assertEquals("car_cmd", DjCommander.action(DjCommander.norm("desliga o ar condicionado")))
+        assertEquals("car_cmd", DjCommander.action(DjCommander.norm("aumente a temperatura do carro")))
+        assertEquals("car_cmd", DjCommander.action(DjCommander.norm("aumente o volume do carro")))
+        assertEquals("car_cmd", DjCommander.action(DjCommander.norm("modo dia")))
+        assertEquals("car_cmd", DjCommander.action(DjCommander.norm("comandos de carro")))
+        // sem acento: o dispatcher entrega texto normalizado, e o matcher dobra as duas formas
+        assertEquals("car_cmd", DjCommander.action(DjCommander.norm("diminua o volume do veiculo")))
+    }
+
+    @Test
+    fun playlist_com_nome_de_comando_de_carro_vence_o_carro() {
+        // O nome da playlist pode ser qualquer palavra — "modo noite" não pode ser roubado
+        // pelo comando de carro: playlistPlay é checado antes no when do action().
+        assertEquals("playlist_play", DjCommander.action(DjCommander.norm("toca a playlist modo noite")))
+    }
+
+    @Test
+    fun palavra_carro_sozinha_nao_rouba_a_musica() {
+        // "carro" sem comando de carro explícito: o matcher exige contexto de carro, e a
+        // frase continua sendo música.
+        assertEquals("play", DjCommander.action(DjCommander.norm("toca uma musica no carro")))
+    }
+
+    @Test
     fun bombar_aceita_sinonimos_de_energia() {
         assertEquals("mood_wild", DjCommander.action(DjCommander.norm("bora dar um boost")))
         assertEquals("mood_wild", DjCommander.action(DjCommander.norm("modo hype")))

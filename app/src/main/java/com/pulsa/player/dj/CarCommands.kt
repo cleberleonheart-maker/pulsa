@@ -30,8 +30,12 @@ object CarCommands {
     /** Resultado do matcher: o comando reconhecido e a resposta falada. */
     data class Match(val command: Command, val spokenResponse: String)
 
-    /** Palavras que indicam que o comando é para o carro (não para a Virgínia). */
-    private val CAR_KEYWORDS = setOf("carro", "veículo", "volante", "painel")
+    /**
+     * Palavras que indicam que o comando é para o carro (não para a Virgínia).
+     * Sem acento de propósito: o texto chega dobrado em [fold], e palavra-chave com acento
+     * nunca casaria com a forma normalizada que o dispatcher entrega ("veiculo").
+     */
+    private val CAR_KEYWORDS = setOf("carro", "veiculo", "volante", "painel")
 
     /** Palavras de temperatura. */
     private val TEMP_UP = setOf("aumente", "suba", "mais quente", "esquentar")
@@ -39,10 +43,11 @@ object CarCommands {
 
     /**
      * Analisa um texto reconhecido e devolve o comando de carro correspondente, ou null se
-     * não for um comando de veículo.
+     * não for um comando de veículo. Aceita o texto cru do reconhecedor ou o normalizado do
+     * dispatcher — [fold] dobra as duas formas no mesmo canal.
      */
     fun match(text: String): Match? {
-        val t = text.lowercase()
+        val t = fold(text)
 
         // Comandos específicos de carro funcionam sozinhos (modo dia/noite, ar-condicionado,
         // temperatura, volume do carro). Outros precisam de contexto de carro.
@@ -61,7 +66,7 @@ object CarCommands {
         if (t.contains("desliga o ar") || t.contains("desligar o ar") || t.contains("ar desligado")) {
             return Match(Command.AC_OFF, "Ar-condicionado desligado.")
         }
-        if (t.contains("volume do carro") || t.contains("volume do veículo")) {
+        if (t.contains("volume do carro") || t.contains("volume do veiculo")) {
             if (t.contains("aumente") || t.contains("mais")) {
                 return Match(Command.VOLUME_UP, "Volume do carro aumentado.")
             }
@@ -87,4 +92,17 @@ object CarCommands {
 
         return null
     }
+
+    /**
+     * Minúsculas + sem acento — a mesma normalização do `DjCommander.norm`, que é o que o
+     * dispatcher entrega; o reconhecedor de voz também devolve às vezes "veículo" com
+     * acento. Dobrando entrada e palavras-chave no mesmo canal, as duas formas casam.
+     */
+    private fun fold(text: String): String = text.lowercase()
+        .replace('á', 'a').replace('à', 'a').replace('â', 'a').replace('ã', 'a').replace('ä', 'a')
+        .replace('é', 'e').replace('è', 'e').replace('ê', 'e').replace('ë', 'e')
+        .replace('í', 'i').replace('ì', 'i').replace('î', 'i').replace('ï', 'i')
+        .replace('ó', 'o').replace('ò', 'o').replace('ô', 'o').replace('õ', 'o').replace('ö', 'o')
+        .replace('ú', 'u').replace('ù', 'u').replace('û', 'u').replace('ü', 'u')
+        .replace('ç', 'c')
 }

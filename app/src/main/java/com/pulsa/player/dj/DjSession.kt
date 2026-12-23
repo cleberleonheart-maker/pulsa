@@ -871,6 +871,17 @@ class DjSession(
         }
     }
 
+    /**
+     * Comando de veículo ([CarCommands]) — espelho de [MainVirgin.voiceCarCommand]: a
+     * resposta falada vem da camada pura, testada. O envio via `CarContext` fica para o
+     * Android Automotive real (API de plataforma `android.car`, sem carro para validar
+     * aqui): o comando já é reconhecido, confirmado por voz e testado até a fronteira.
+     */
+    private fun voiceCarCommand(norm: String) {
+        val m = CarCommands.match(norm) ?: return
+        speak(m.spokenResponse)
+    }
+
     /** F4 · Limpeza por voz — espelho do [MainVirgin.virgCleanSpace]. */
     private fun voiceCleanSpace() {
         val ctx = activity.applicationContext
@@ -1224,6 +1235,7 @@ class DjSession(
             "relax" -> startRelaxMix()
             "sleep" -> startSleepMix()
             "energy_mix" -> startEnergyMix()
+            "car_cmd" -> voiceCarCommand(norm)
             "repeat" -> {
                 val on = !Playback.repeatOne
                 Playback.setRepeatOne(on)

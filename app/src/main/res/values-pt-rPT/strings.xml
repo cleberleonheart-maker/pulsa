@@ -387,6 +387,7 @@
     <string name="dj_commands_scene">\"Virgin, toca para malhar / estudar / viajar / dirigir\" — rádio por cena com fila curada</string>
     <string name="dj_commands_video_open">\"Virgin, mostra o vídeo / volta para o filme\" — abre o ecrã do vídeo que está a tocar</string>
     <string name="dj_commands_video_back">\"Virgin, volta 30 segundos do filme / pausa o filme\" — mexe no vídeo sem tocar no ecrã</string>
+    <string name="dj_commands_car">\"ativa o ar-condicionado\", \"modo dia\", \"aumente o volume do carro\" — comandos de veículo no ecrã de conduzir</string>
     <string name="dj_commands_download_episode">\"Virgin, descarrega este episódio\" — guarda o podcast para ouvir no carro</string>
     <string name="dj_commands_download_video">\"Virgin, descarrega este vídeo / descarrega o filme\" — guarda o vídeo da emissão para ver depois</string>
     <string name="dj_commands_dedicate">\"Virgin, dedica esta para [nome] / dedica a próxima para [nome]\" — dedicatória falada</string>

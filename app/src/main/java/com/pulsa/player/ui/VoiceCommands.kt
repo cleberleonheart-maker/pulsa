@@ -56,6 +56,7 @@ object VoiceCommands {
         R.string.dj_commands_video to R.drawable.ic_play_circle,
         R.string.dj_commands_video_open to R.drawable.ic_videocam,
         R.string.dj_commands_video_back to R.drawable.ic_replay_15,
+        R.string.dj_commands_car to R.drawable.ic_settings,
         R.string.dj_commands_hello to R.drawable.ic_mic
     )
 }

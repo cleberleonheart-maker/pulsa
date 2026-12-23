@@ -910,6 +910,7 @@
     <string name="dj_commands_video">"Virgin, continua o filme / retoma o filme" — volta a tocar o vídeo, com o app fechado</string>
     <string name="dj_commands_video_open">"Virgin, mostra o vídeo / volta pro filme" — abre a tela do vídeo que está tocando</string>
     <string name="dj_commands_video_back">"Virgin, volta 30 segundos do filme / pausa o filme" — mexe no vídeo sem tocar na tela</string>
+    <string name="dj_commands_car">"ativa o ar-condicionado", "modo dia", "aumente o volume do carro" — comandos de veículo na tela de dirigir</string>
 
     <string name="dj_commands_playcount">"Virgin, quantas vezes toquei essa?" — conta quantas vezes você já tocou a faixa atual</string>
     <string name="dj_commands_sleep_end">"Virgin, para depois dessa" — pausa quando a música atual terminar</string>

@@ -137,6 +137,15 @@ object DjCommander {
             "mix por energia", "fila de energia", "modo energia", "warm up",
             "pico e cool down", "sequencia de energia", "sequência de energia").any { norm.contains(it) }
 
+    /**
+     * Comando de veículo (ar-condicionado, temperatura, volume do carro, modo dia/noite).
+     * O matcher puro exige contexto de carro explícito, então frase de música não vira
+     * comando de carro — "toca uma música no carro" continua sendo play. E o nome de uma
+     * playlist vence: [playlistPlay] é checado antes no [action], porque o nome pode ser
+     * qualquer palavra (até "modo noite").
+     */
+    fun carMatch(norm: String): CarCommands.Match? = CarCommands.match(norm)
+
     private fun monthFavsMatch(norm: String): Boolean {
         val ptEsPeriod = norm.contains("do mes") || norm.contains("desse mes") ||
             norm.contains("deste mes") || norm.contains("este mes") || norm.contains("del mes")
@@ -1565,6 +1574,11 @@ object DjCommander {
         energyMatch(norm) -> "energy_mix"
         playlistCreate(norm) -> "playlist_new"
         playlistPlay(norm) -> "playlist_play"
+        // Comandos de veículo (ar/temperatura/volume do carro/modo dia-noite). Depois das
+        // playlists de propósito: "toca a playlist modo noite" tem que continuar abrindo a
+        // playlist, pois o nome dela pode ser qualquer palavra. O matcher exige contexto de
+        // carro explícito, então música nenhuma é roubada por estar aqui.
+        carMatch(norm) != null -> "car_cmd"
         // Tom do passa-banda (item 76) antes do volume: "ambiente com tom mais grave" tem
         // palavra de tom e não deve virar "abaixa o volume". As frases de tom não usam as
         // palavras de volume (alta/baixa), então não há sobreposição real.
