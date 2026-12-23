@@ -1180,6 +1180,7 @@
     <string name="dj_commands_bookmark">"Virgin, marca este momento / qué marcadores" — marca, lista y borra marcadores del podcast que suena</string>
     <string name="dj_commands_download_episode">"Virgin, descarga este episodio" — guarda el podcast en reproducción para escucharlo sin conexión</string>
     <string name="dj_commands_download_video">"Virgin, descarga este vídeo / descarga la película" — guarda el stream en reproducción para verlo sin conexión</string>
+    <string name="dj_commands_car">"enciende el aire acondicionado", "modo día", "sube el volumen del coche" — comandos del vehículo en la pantalla de conducción</string>
 
     <string name="ime_name">Teclado Pulsa</string>
     <string name="ime_paste">Pegar</string>

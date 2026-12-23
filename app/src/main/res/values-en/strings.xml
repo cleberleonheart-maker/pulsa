@@ -1177,7 +1177,8 @@
     <string name="dj_commands_transcribe">"Virgin, what did they say about bitcoin in this episode?" — ask about the playing podcast</string>
     <string name="dj_commands_bookmark">"Virgin, bookmark this moment / which bookmarks" — marks, lists and removes bookmarks on the playing podcast</string>
     <string name="dj_commands_download_episode">"Virgin, download this episode" — saves the playing podcast for offline listening</string>
-    <string name="dj_commands_download_video">"Virgin, download this video / download the movie" — saves the playing stream for offline viewing</string>
+    <string name="dj_commands_download_video">"Virgin, download this video / download the movie" - saves the playing stream for offline viewing</string>
+    <string name="dj_commands_car">"turn on the AC", "day mode", "turn up the car volume" — vehicle commands on the drive screen</string>
 
     <string name="ime_name">Pulsa Keyboard</string>
     <string name="ime_paste">Paste</string>
