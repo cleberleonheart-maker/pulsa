@@ -37,14 +37,9 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">A semana de Ano Novo chegou: fogos de artifício e confetes na tela, chapéu de festa nos avatares e ícone novo no launcher. A decoração fica até o fim de 1º de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.12.69):
-→ DECORAÇÃO SAZONAL
-• O Pulsa ficou com a cara de Natal: chapéu nos avatares, flocos na tela e ícone especial no launcher.
-• A decoração natalina some às 00:00 de 25 de dezembro e dá lugar à semana de Ano Novo, com fogos e confetes.
-• A saudação da estação aparece na entrada do app e na tela de novidades.
-→ RÁDIO
-• O metadado ICY volta a ser lido em blocos de 16 bytes, então o título da estação aparece certinho.
-• Erro de rádio agora registra o código HTTP e a causa no log.
+    <string name="changelog">Novidades desta versão (5.12.71):
+→ CORREÇÃO
+• Corrigido: o Pulsa aparecia com dois ícones no menu de aplicativos. Agora só um.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
