@@ -31,9 +31,9 @@ object SeasonLauncher {
             Season.NONE -> NORMAL_ALIAS
         }
         setEnabled(context, active, true)
-        setEnabled(context, NORMAL_ALIAS, active != NORMAL_ALIAS)
-        setEnabled(context, CHRISTMAS_ALIAS, active != CHRISTMAS_ALIAS)
-        setEnabled(context, NEW_YEAR_ALIAS, active != NEW_YEAR_ALIAS)
+        setEnabled(context, NORMAL_ALIAS, active == NORMAL_ALIAS)
+        setEnabled(context, CHRISTMAS_ALIAS, active == CHRISTMAS_ALIAS)
+        setEnabled(context, NEW_YEAR_ALIAS, active == NEW_YEAR_ALIAS)
     }
 
     private fun setEnabled(context: Context, alias: String, enabled: Boolean) {
