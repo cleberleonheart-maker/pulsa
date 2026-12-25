@@ -37,12 +37,11 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">A semana de Ano Novo chegou: fogos de artifício e confetes na tela, chapéu de festa nos avatares e ícone novo no launcher. A decoração fica até o fim de 1º de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.12.72):
-→ CORREÇÃO
-• Corrigido: o Pulsa podia fechar do nada ao usar o comando de voz em aparelhos com Android mais antigo.
-• Corrigido: o alarme da Virgin era anunciado mas podia nunca tocar em Android 14 ou mais novo. Agora ele toca perto da hora mesmo sem a permissão de alarme exato.
-→ SEGURANÇA
-• A senha do modo kids agora é guardada com criptografia forte, difícil de quebrar. A senha antiga continua valendo e vira a nova sozinha no primeiro uso.
+    <string name="changelog">Novidades desta versão (5.12.73):
+→ PALAVRA DE ATIVAÇÃO
+• Agora você pode gravar sua própria palavra para acordar o DJ sem tocar no botão Ouvir: vá em Configurações → DJ e grave 3 segundos.
+• A palavra funciona junto com o botão Ouvir ou sozinha, e o interruptor decide se ela está escutando.
+• Só fica guardada no aparelho a forma da energia da sua voz: nenhum áudio é salvo ou enviado para o servidor.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>

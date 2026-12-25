@@ -34,12 +34,11 @@
     <string name="season_greeting_christmas_message">Pulsa is dressed for the party: Santa hat on the avatars, snowflakes on the screen and a Christmas icon on the launcher. The Christmas decor goes away at 00:00 on December 25.</string>
     <string name="season_greeting_new_year_title">Happy New Year</string>
     <string name="season_greeting_new_year_message">New Year week is here: fireworks and confetti on the screen, a party hat on the avatars and a new icon on the launcher. The decor stays until the end of January 1st.</string>
-    <string name="changelog">What is new (5.12.72):
-→ FIX
-• Fixed: Pulsa could close suddenly when using the voice command on older Android devices.
-• Fixed: the Virgin alarm was announced but might never ring on Android 14 or newer. Now it rings close to the time even without the exact alarm permission.
-→ SECURITY
-• The kids mode password is now stored with strong encryption, hard to break. The old password keeps working and becomes the new one automatically on first use.
+    <string name="changelog">What is new (5.12.73):
+→ WAKE WORD
+• Record your own word to wake up the DJ without tapping the Listen button: go to Settings → DJ and record 3 seconds.
+• The word works together with the Listen button or on its own, and the switch decides when it is listening.
+• Only the shape of your voice energy is saved on your phone: no audio is stored or sent to the server.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>

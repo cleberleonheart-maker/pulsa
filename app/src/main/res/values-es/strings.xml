@@ -34,12 +34,11 @@
     <string name="season_greeting_christmas_message">Pulsa se puso el traje de fiesta: gorro de Papá Noel en los avatares, copos en la pantalla y un ícono de Navidad en el launcher. La decoración navidena se retira a las 00:00 del 25 de diciembre.</string>
     <string name="season_greeting_new_year_title">Feliz Año Nuevo</string>
     <string name="season_greeting_new_year_message">Llegó la semana de Año Nuevo: fuegos artificiales y confeti en la pantalla, gorro de fiesta en los avatares y un ícono nuevo en el launcher. La decoración se queda hasta el final del 1 de enero.</string>
-    <string name="changelog">Novedades de esta versión (5.12.72):
-→ CORRECCIÓN
-• Corregido: Pulsa podía cerrarse de repente al usar el comando de voz en aparatos con Android más viejo.
-• Corregido: la alarma de la Virgin se anunciaba pero podía no sonar nunca en Android 14 o más nuevo. Ahora suena cerca de la hora incluso sin el permiso de alarma exacta.
-→ SEGURIDAD
-• La contraseña del modo kids ahora se guarda con cifrado fuerte, difícil de romper. La contraseña anterior sigue valiendo y se actualiza sola en el primer uso.
+    <string name="changelog">Novedades de esta versión (5.12.73):
+→ PALABRA DE ACTIVACIÓN
+• Ahora puedes grabar tu propia palabra para despertar al DJ sin tocar el botón Escuchar: ve a Configuración → DJ y graba 3 segundos.
+• La palabra funciona junto al botón Escuchar o por sí sola, y el interruptor decide cuándo escucha.
+• Solo se guarda en el aparato la forma de la energía de tu voz: no se guarda ni se envía audio al servidor.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
