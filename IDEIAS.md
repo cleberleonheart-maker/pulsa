@@ -102,6 +102,7 @@
 ## Engenharia
 - [x] **Assinatura via GitHub Actions** (4.3.0): publica sem depender do PC (secrets)
 - [x] **Verificar status SMTP** (4.3.0): senha de app testada no servidor; app mostra o status na tela de login
+- [x] **Segurança e crashes de API antiga** (5.12.72, 25/12/2026): PIN do modo kids migrou de SHA-256 sem salt para PBKDF2 com salt + 600k iterações (upgrade-on-verify dos hashes legados); alarme da Virgin ganhou fallback `setWindow` de 1 min quando `canScheduleExactAlarms()` é false (Android 14+ sem permissão — antes o `SecurityException` era engolido e a voz anunciava um alarme mudo); `getOrDefault` (API 24), `hasCallbacks` (API 29) e `AudioRecord` sem checagem de permissão corrigidos.
 
 ## A fazer (propostas)
 
