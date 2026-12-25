@@ -103,7 +103,7 @@ A retenção e o canal de exclusão de cada serviço foram conferidos um a um em
 | Permissão | Necessidade real |
 |---|---|
 | `READ_MEDIA_AUDIO`, `READ_MEDIA_VIDEO`, armazenamento legado de leitura | Ler os arquivos de mídia autorizados pelo usuário |
-| `RECORD_AUDIO` | Mãos-livres, comandos de voz e identificação da música em reprodução |
+| `RECORD_AUDIO` | Mãos-livres, comandos de voz, identificação da música em reprodução e a palavra de ativação personalizada (processada só no aparelho; fica guardado apenas o desenho de energia da palavra, nunca a gravação) |
 | `CAMERA` | Ler o QR Code usado para entrar em uma sessão “ouvir juntos” |
 | `POST_NOTIFICATIONS` | Controles de reprodução, atualizações e avisos de serviço |
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Serviços online, sincronização, atualização, podcasts, rádio e mídia em streaming |

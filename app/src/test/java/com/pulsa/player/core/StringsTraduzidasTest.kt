@@ -111,6 +111,27 @@ class StringsTraduzidasTest {
     }
 
     @Test
+    fun palavraDeAtivacaoExisteEmTodasAsTraducoes() {
+        // A wake word personalizada é opt-in e mexe com microfone: se o texto que
+        // explica a gravação faltar num idioma, a pessoa lê o id do recurso justo na
+        // tela que pede a permissão mais sensível do app.
+        val novas = listOf(
+            "wake_word_row", "wake_word_desc", "wake_word_none", "wake_word_saved",
+            "wake_word_record", "wake_word_delete", "wake_word_dialog_msg",
+            "wake_word_recording", "wake_word_recorded", "wake_word_deleted",
+            "wake_word_fail", "wake_word_no_mic", "hotword_notif_word"
+        )
+        for (locale in tradicoes) {
+            val xml = leStrings(locale)
+            val faltando = novas - chaves(xml)
+            assertTrue(
+                "$locale está sem ${faltando.size} string(s) da palavra de ativação: $faltando",
+                faltando.isEmpty()
+            )
+        }
+    }
+
+    @Test
     fun interruptorDeDiagnosticoExisteEmTodasAsTraducoes() {
         // O interruptor de telemetria é a escolha de privacidade da pessoa: se o texto
         // faltar num idioma, o `getString` devolve o id e ela lê "telemetry_switch" em vez

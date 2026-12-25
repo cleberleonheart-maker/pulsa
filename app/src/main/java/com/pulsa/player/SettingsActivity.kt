@@ -34,6 +34,7 @@ import com.pulsa.player.ui.settings.buildBackup
 import com.pulsa.player.ui.settings.applyRestore
 import com.pulsa.player.ui.settings.showRestoreReport
 import com.pulsa.player.ui.settings.SettingsSectionNav
+import com.pulsa.player.ui.settings.promptWakeWord
 import com.pulsa.player.ui.settings.refreshKeyboardStatus
 import com.pulsa.player.ui.settings.refreshSoundProfileLabel
 
@@ -103,6 +104,27 @@ class SettingsActivity : AppCompatActivity() {
             if (granted) Hotword.startIfNeeded(this) else Hotword.stopIfRunning(this)
             if (!granted) {
                 Toast.makeText(this, R.string.hands_free_no_mic, Toast.LENGTH_LONG).show()
+            }
+        }
+
+    /**
+     * Se o pedido de microfone da palavra veio do interruptor (e não da linha). Só
+     * precisa viver até o resultado do launcher: é o "vim do switch" que o diálogo de
+     * gravação usa para ligar o interruptor depois de gravar.
+     */
+    internal var wakeWordFromSwitch = false
+
+    // A palavra de ativação também precisa do microfone. Concedida, abre direto o
+    // diálogo de gravação (era o toque que pediu a permissão); negada, o switch
+    // continua desligado — sem palavra gravada ele não tem o que ouvir.
+    internal val wakeWordMicLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val viaSwitch = wakeWordFromSwitch
+            wakeWordFromSwitch = false
+            if (granted) {
+                promptWakeWord(enableAfterRecord = viaSwitch)
+            } else {
+                Toast.makeText(this, R.string.wake_word_no_mic, Toast.LENGTH_LONG).show()
             }
         }
 

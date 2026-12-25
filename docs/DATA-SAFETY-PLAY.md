@@ -101,7 +101,9 @@ Evidências: `sync/Telemetry.kt:12-44`, `sync/RemoteSync.kt:194-267`, `core/Cras
 
 O reconhecimento da música envia até seis segundos de áudio ao AudD. A transcrição de podcast pode enviar o áudio ou a transcrição ao Gemini quando o usuário configura uma chave e ativa o recurso.
 
-Evidências: `dj/DjRecognizer.kt:23-166`, `dj/DjCommandListener.kt:61-63,294-312`, `podcast/PodcastTranscribe.kt:260-536`.
+**Palavra de ativação personalizada (opt-in, só no aparelho):** quando o usuário grava a própria palavra (Configurações → DJ) e liga o interruptor, o app guarda apenas o **envelope de energia** da palavra (RMS em janelas de 50 ms, normalizado 0..1) — nunca a gravação de voz — e compara o microfone ao vivo contra esse desenho **localmente**. Nada da palavra é enviado ao servidor ou a terceiros; "Apagar" remove o envelope das preferências. O microfone só fica aberto com o interruptor ligado, a palavra gravada e música tocando (o mesmo serviço das mãos-livres), e o sistema mostra o indicador de gravação enquanto isso.
+
+Evidências: `dj/DjRecognizer.kt:23-166`, `dj/DjCommandListener.kt:61-63,294-312`, `podcast/PodcastTranscribe.kt:260-536`, `dj/HotwordSample.kt`, `dj/HotwordRecorder.kt`, `dj/HotwordWordListener.kt`, `dj/HotwordService.kt`.
 
 ### Fotos e vídeos
 

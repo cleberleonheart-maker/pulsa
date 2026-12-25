@@ -64,6 +64,8 @@ Documentação organizada de todas as preferências e configurações do projeto
 | `dj_source` / `dj_intensity` | String | `djSource()`, `djIntensity()` | `all` / `balanced` | all/favorites, calm/balanced/wild |
 | `gestures_on` | Bool | `gesturesOn()` / `setGesturesOn()` | `false` | |
 | `hotword` | Bool | `hotword()` / `setHotword()` | `false` | Mãos-livres "virgi" |
+| `hotword_word` | String | `hotwordSample()` / `setHotwordSample()` | `""` | Wake word personalizada: envelope de energia da palavra gravada (não é gravação de voz; `""` = sem palavra) |
+| `hotword_word_on` | Bool | `hotwordWordOn()` / `setHotwordWordOn()` | `false` | Acordar a Virgínia com a palavra gravada (exige `hotword_word`) |
 | `gemini_on` / `gemini_key` (secret) | Bool/String | `geminiOn()`, `geminiKey()` | `false` / `""` | |
 | `podcast_summary` | Bool | `podcastSummary()` / `setPodcastSummary()` | `false` | Resumo falado ao terminar episódio |
 | `podcast_prefetch` | Bool | `podcastPrefetch()` / `setPodcastPrefetch()` | `true` | Adiantar próximo episódio |

@@ -626,6 +626,28 @@ object Settings {
     fun hotword(context: Context): Boolean =
         prefs(context).getBoolean("hotword", false)
 
+    fun setHotwordWordOn(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean("hotword_word_on", value).apply()
+    }
+
+    fun hotwordWordOn(context: Context): Boolean =
+        prefs(context).getBoolean("hotword_word_on", false)
+
+    /**
+     * A palavra de ativação gravada pelo usuário, no texto de [com.pulsa.player.dj.HotwordSample.encode]
+     * (`""` = não gravada).
+     *
+     * **Não** entra em `secretKeys`: o que se guarda é o desenho de energia da palavra
+     * (RMS de 50 ms), não áudio nem credencial — não autentica em nada e não dá para
+     * reproduzir como voz. Mora junto das outras preferências, e o backup do Google leva.
+     */
+    fun setHotwordSample(context: Context, value: String) {
+        prefs(context).edit().putString("hotword_word", value).apply()
+    }
+
+    fun hotwordSample(context: Context): String =
+        prefs(context).getString("hotword_word", "") ?: ""
+
     fun setAudioQuality(context: Context, value: String) {
         prefs(context).edit().putString("audio_quality", value).apply()
     }

@@ -36,10 +36,22 @@ object Hotword {
         return song?.isVideo == true || song?.isStream == true
     }
 
+    /**
+     * A wake word personalizada está armada: interruptor ligado **e** palavra gravada.
+     *
+     * As duas condições porque o interruptor sozinho não tem o que ouvir, e a amostra
+     * sozinha não é escolha de ninguém — quem decide acordar a Virgínia sem apertar
+     * nada é quem liga o interruptor depois de gravar. Uma definição só, lida pelo
+     * `startIfNeeded` e pelo `staying()` do serviço, pelas mesmas razões do
+     * [somethingToListen]: regra repetida em três lugares diverge na primeira correção.
+     */
+    fun wordArmed(context: Context): Boolean =
+        Settings.hotwordWordOn(context) && Settings.hotwordSample(context).isNotBlank()
+
     fun startIfNeeded(context: Context) {
         val ctx = context.applicationContext
         if (running) return
-        if (!Settings.hotword(ctx)) return
+        if (!Settings.hotword(ctx) && !wordArmed(ctx)) return
         if (!somethingToListen()) return
         val micOk = ContextCompat.checkSelfPermission(
             ctx, Manifest.permission.RECORD_AUDIO

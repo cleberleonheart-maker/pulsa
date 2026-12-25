@@ -227,6 +227,48 @@ fun SettingsActivity.bindDj() {
         }
     }
 
+    // Wake word personalizada: a linha grava/apaga a palavra, o interruptor decide se
+    // ela escuta. Ligar sem palavra gravada não vira "ligado" — pede a gravação, senão
+    // o interruptor promete uma escuta que não tem o que ouvir.
+    refreshWakeWord()
+    findViewById<View>(R.id.wake_word_row).setOnClickListener {
+        val granted = ContextCompat.checkSelfPermission(
+            this@bindDj, Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            wakeWordFromSwitch = false
+            wakeWordMicLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        } else {
+            promptWakeWord()
+        }
+    }
+    findViewById<MaterialSwitch>(R.id.wake_word_switch).apply {
+        isChecked = Settings.hotwordWordOn(this@bindDj)
+        setOnCheckedChangeListener { _, checked ->
+            if (checked && Settings.hotwordSample(this@bindDj).isBlank()) {
+                isChecked = false
+                val granted = ContextCompat.checkSelfPermission(
+                    this@bindDj, Manifest.permission.RECORD_AUDIO
+                ) == PackageManager.PERMISSION_GRANTED
+                if (granted) {
+                    promptWakeWord(enableAfterRecord = true)
+                } else {
+                    wakeWordFromSwitch = true
+                    wakeWordMicLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            } else {
+                Settings.setHotwordWordOn(this@bindDj, checked)
+                if (checked) {
+                    com.pulsa.player.dj.Hotword.startIfNeeded(this@bindDj)
+                } else if (!Settings.hotword(this@bindDj)) {
+                    // Só para o serviço quando ninguém mais o quer de pé: o botão
+                    // "Ouvir" do mãos-livres continua valendo sem a palavra.
+                    com.pulsa.player.dj.Hotword.stopIfRunning(this@bindDj)
+                }
+            }
+        }
+    }
+
     refreshRecToken()
     findViewById<View>(R.id.rec_token_row).setOnClickListener { promptRecToken() }
     findViewById<View>(R.id.gemini_row).setOnClickListener { promptGeminiKey() }

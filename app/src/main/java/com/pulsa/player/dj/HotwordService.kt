@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -31,6 +32,11 @@ class HotwordService : Service() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var listener: DjCommandListener? = null
     private var windowOpen = false
+
+    /** A escuta da wake word personalizada (null quando desarmada ou sem amostra). */
+    private var wordListener: HotwordWordListener? = null
+    private var wordStartMs = 0L
+    private var corruptSampleLogged = false
 
     private val keepAlive = Runnable { checkAlive() }
 
@@ -51,7 +57,11 @@ class HotwordService : Service() {
         // Sem microfone por padrao: a notificacao fica "esperando" e quem abre a janela de
         // escuta e o botao "Ouvir". Abrir sozinho era o laço infinito — nao existe escuta de
         // palavra com o ponto laranja apagado, e o usuario escolheu pedir para escutar.
+        // A exceção é a wake word personalizada: quem a liga pediu escuta de palavra sabendo
+        // que o indicador acende (ver HotwordWordListener).
         Playback.setMicListening(false)
+        startWordListenerIfNeeded()
+        refreshNotification()
         mainHandler.postDelayed(keepAlive, POLL_MS)
     }
 
@@ -70,15 +80,22 @@ class HotwordService : Service() {
         mainHandler.removeCallbacks(keepAlive)
         listener?.destroy()
         listener = null
+        wordListener?.stop()
+        wordListener = null
         Playback.setMicListening(false)
         super.onDestroy()
     }
 
     /**
-     * Abre a janela de escuta, chamada pelo botao "Ouvir" da notificacao. Depois de um
-     * comando, reabre ate duas vezes para encadear outra fala; silencio ou limite fecha.
+     * Abre a janela de escuta, chamada pelo botao "Ouvir" da notificacao (ou pela wake
+     * word). Depois de um comando, reabre ate duas vezes para encadear outra fala;
+     * silencio ou limite fecha.
      */
     private fun openWindow() {
+        // O reconhecedor de comando precisa do microfone: a escuta da palavra sai de
+        // cena enquanto a janela existe (dois AudioRecord do mesmo app brigam, e o
+        // segundo ficaria mudo — ou pior, mudo e "ligado").
+        wordListener?.pause()
         listener?.destroy()
         listener = DjCommandListener(
             this, MicMode.FOLLOW_UP,
@@ -103,6 +120,58 @@ class HotwordService : Service() {
         if (!Hotword.running) return
         windowOpen = false
         Playback.setMicListening(false)
+        // A escuta da palavra volta — com o buffer limpo (ver HotwordWordListener.resume):
+        // a fala que abriu a janela ainda estaria lá, e dispararia outra janela na hora.
+        wordListener?.resume()
+        refreshNotification()
+    }
+
+    /**
+     * Liga a escuta da wake word quando ela está armada, religa quando a thread
+     * morreu e desliga quando desarmada. Chamada na criação e a cada `keepAlive` —
+     * é por aí que uma palavra regravada com o serviço no ar entra em vigor (a
+     * tela de Configurações reinicia o serviço depois de gravar, para não esperar
+     * a próxima sondagem).
+     *
+     * O `wordStartMs` segura as religações: se o microfone está ocupado por outro
+     * app, o `AudioRecord` falha na hora e religar a cada sondagem de 5 s só
+     * encheria o log. Depois de [WORD_RETRY_MS] vale tentar de novo — o outro app
+     * pode ter soltado.
+     */
+    private fun startWordListenerIfNeeded() {
+        if (wordListener != null && wordListener?.isAlive() == true) return
+        if (!Hotword.wordArmed(this)) {
+            wordListener?.stop()
+            wordListener = null
+            return
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (wordListener != null && now - wordStartMs < WORD_RETRY_MS) return
+        val sample = runCatching {
+            HotwordSample.decode(Settings.hotwordSample(this))
+        }.getOrNull()
+        if (sample == null) {
+            // Amostra corrompida (backup de outra versão, mão): trata como "sem palavra",
+            // nunca como crash — e o interruptor continua dizendo a verdade na tela.
+            // O aviso sai uma vez só: o keepAlive chama isto a cada 5 s, e log por
+            // sondagem viraria ruído no mesmo arquivo que serves para depurar o resto.
+            if (!corruptSampleLogged) {
+                corruptSampleLogged = true
+                CrashLogger.writeLog(this, "WORD: amostra gravada e ilegivel, escuta desligada")
+            }
+            wordListener?.stop()
+            wordListener = null
+            return
+        }
+        if (!micGranted()) return
+        wordListener?.stop()
+        wordStartMs = now
+        wordListener = HotwordWordListener(this, sample) {
+            // O callback vem da thread da escuta: tudo que toca UI/serviço volta pra main.
+            mainHandler.post {
+                if (Hotword.running && !windowOpen) openWindow()
+            }
+        }.also { it.start() }
         refreshNotification()
     }
 
@@ -139,12 +208,13 @@ class HotwordService : Service() {
         stopSelf()
     }
 
-    // O serviço só faz sentido com o toggle ligado, microfone liberado e algo para
-    // ouvir — e "algo para ouvir" inclui vídeo pausado, que é onde se diz "continua o
+    // O serviço só faz sentido com um dos dois toggles ligados, microfone liberado e algo
+    // para ouvir — e "algo para ouvir" inclui vídeo pausado, que é onde se diz "continua o
     // filme". Antes isto era `Playback.isPlaying` puro e o serviço se matava sozinho no
     // primeiro `keepAlive` depois do pause.
     private fun staying(): Boolean =
-        Settings.hotword(this) && Hotword.somethingToListen() && micGranted()
+        (Settings.hotword(this) || Hotword.wordArmed(this)) &&
+            Hotword.somethingToListen() && micGranted()
 
     private fun checkAlive() {
         // Se algo mudou (tirou o toggle, vídeo saiu da fila) para o servico.
@@ -154,6 +224,9 @@ class HotwordService : Service() {
             stopNow()
             return
         }
+        // A escuta da palavra também passa por aqui: se a thread morreu (microfone
+        // ocupado por outro app, por exemplo), religa — com a espera de WORD_RETRY_MS.
+        startWordListenerIfNeeded()
         mainHandler.postDelayed(keepAlive, POLL_MS)
     }
 
@@ -172,13 +245,17 @@ class HotwordService : Service() {
             Intent(this, HotwordService::class.java).setAction(ACTION_LISTEN),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        // Quando a escuta da palavra está de pé, a notificação diz a verdade: o
+        // microfone está aberto esperando a palavra — não é mais só "toque em Ouvir".
+        val text = when {
+            listeningNow -> getString(R.string.hotword_notif_listening)
+            wordListener?.isAlive() == true -> getString(R.string.hotword_notif_word)
+            else -> getString(R.string.hotword_notif_text)
+        }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_mic)
             .setContentTitle(getString(R.string.hotword_notif_title))
-            .setContentText(
-                if (listeningNow) getString(R.string.hotword_notif_listening)
-                else getString(R.string.hotword_notif_text)
-            )
+            .setContentText(text)
             .setContentIntent(pi)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -207,6 +284,13 @@ class HotwordService : Service() {
 
         /** Janela unica de escuta do botao "Ouvir". */
         private const val LISTEN_WINDOW_MS = 6000L
+
+        /**
+         * Espera antes de religar a escuta da palavra depois de uma falha. O
+         * `keepAlive` sonda a cada 5 s; sem esta espera, um microfone ocupado por
+         * outro app viraria uma tentativa (e uma linha de log) a cada sondagem.
+         */
+        private const val WORD_RETRY_MS = 30000L
         const val ACTION_LISTEN = "com.pulsa.player.action.LISTEN"
     }
 }
