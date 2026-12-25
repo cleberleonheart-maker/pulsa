@@ -34,9 +34,12 @@
     <string name="season_greeting_christmas_message">Pulsa is dressed for the party: Santa hat on the avatars, snowflakes on the screen and a Christmas icon on the launcher. The Christmas decor goes away at 00:00 on December 25.</string>
     <string name="season_greeting_new_year_title">Happy New Year</string>
     <string name="season_greeting_new_year_message">New Year week is here: fireworks and confetti on the screen, a party hat on the avatars and a new icon on the launcher. The decor stays until the end of January 1st.</string>
-    <string name="changelog">What is new (5.12.71):
+    <string name="changelog">What is new (5.12.72):
 → FIX
-• Fixed: Pulsa showed two icons in the app menu. Now just one.
+• Fixed: Pulsa could close suddenly when using the voice command on older Android devices.
+• Fixed: the Virgin alarm was announced but might never ring on Android 14 or newer. Now it rings close to the time even without the exact alarm permission.
+→ SECURITY
+• The kids mode password is now stored with strong encryption, hard to break. The old password keeps working and becomes the new one automatically on first use.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>

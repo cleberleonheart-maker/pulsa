@@ -14,9 +14,12 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">Chegou a semana de Ano Novo: fogos de artifício e confetes no ecrã, gorro de festa nos avatares e ícone novo no launcher. A decoração fica até ao fim de 1 de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.12.71):
+    <string name="changelog">Novidades desta versão (5.12.72):
 → CORREÇÃO
-• Corrigido: o Pulsa aparecia com dois ícones no menu de aplicações. Agora só um.
+• Corrigido: o Pulsa podia fechar de repente ao usar o comando de voz em aparelhos com Android mais antigo.
+• Corrigido: o alarme da Virgin era anunciado mas podia nunca tocar em Android 14 ou mais recente. Agora toca perto da hora mesmo sem a permissão de alarme exato.
+→ SEGURANÇA
+• A palavra-passe do modo kids agora é guardada com encriptografia forte, difícil de quebrar. A palavra-passe antiga continua a valer e é atualizada sozinha na primeira utilização.
 </string>
 
     <string name="now_playing">A tocar agora</string>
