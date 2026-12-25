@@ -1032,7 +1032,7 @@ object Settings {
     fun kidsMode(context: Context): Boolean =
         prefs(context).getBoolean("kids_mode", false)
 
-    /** Senha do modo kids, guardada como hash SHA-256 (ver [KidsMode.hash]). */
+    /** Senha do modo kids, guardada como hash PBKDF2 com salt (ver [KidsMode.hash]). */
     fun setKidsPin(context: Context, hash: String) {
         setSecret(context, "kids_pin", hash)
     }

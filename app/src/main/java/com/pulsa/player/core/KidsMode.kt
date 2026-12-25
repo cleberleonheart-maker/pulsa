@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings as AndroidSettings
 import java.security.MessageDigest
+import java.security.SecureRandom
 import java.util.Locale
 
 /**
@@ -20,20 +21,59 @@ object KidsMode {
     /** Teto do volume de música no modo kids, em porcentagem do máximo do aparelho. */
     const val MAX_PERCENT = 70
 
-    /** SHA-256 em hexadecimal — não guardamos a senha em texto puro nas preferências. */
-    fun hash(pin: String): String {
+    private const val PIN_ITERATIONS = 600_000
+    private const val PIN_SALT_BYTES = 16
+
+    /**
+     * Hash do PIN novo: PBKDF2-HMAC-SHA256 com salt, o mesmo [AccountPasswordHash] das
+     * senhas da conta. O SHA-256 sem salt caía em força bruta em segundos — um PIN de 4 a
+     * 8 dígitos tem no máximo 10^8 possibilidades e hash é barato; o salt obriga a
+     * recalcular por candidato e as iterações tornam cada tentativa cara.
+     */
+    fun hash(pin: String): String = hash(pin, PIN_ITERATIONS)
+
+    /** Sobrecarga interna: os testes baixam as iterações para não gastar segundos por derive. */
+    internal fun hash(pin: String, iterations: Int): String {
+        val salt = ByteArray(PIN_SALT_BYTES).also { SecureRandom().nextBytes(it) }
+        return AccountPasswordHash.create(pin, salt, iterations)
+    }
+
+    /** O formato anterior ao PBKDF2 (SHA-256 em hex): existe só para verificar e atualizar hashes velhos. */
+    internal fun legacyHash(pin: String): String {
         val bytes = MessageDigest.getInstance("SHA-256")
             .digest(pin.toByteArray(Charsets.UTF_8))
         return bytes.joinToString("") { "%02x".format(Locale.ROOT, it) }
     }
 
-    fun matches(pin: String, storedHash: String): Boolean {
+    /**
+     * Verificação pura — aceita PBKDF2 e o SHA-256 legado. Devolve `null` quando o hash
+     * gravado é do formato legado **e** bateu: é o sinal para [matches] atualizar o valor
+     * guardado (upgrade-on-verify, igual ao [Account.verify]).
+     */
+    internal fun verify(pin: String, storedHash: String): Boolean? {
         val stored = storedHash.trim()
         if (stored.isEmpty()) return false
-        return MessageDigest.isEqual(
-            hash(pin).toByteArray(Charsets.UTF_8),
+        val modern = AccountPasswordHash.matches(pin, stored)
+        if (modern != null) return modern
+        val legacyMatched = MessageDigest.isEqual(
+            legacyHash(pin).toByteArray(Charsets.UTF_8),
             stored.toByteArray(Charsets.UTF_8)
         )
+        return if (legacyMatched) null else false
+    }
+
+    /**
+     * Verifica o PIN; quando o hash guardado ainda é o SHA-256 legado e bateu, o valor é
+     * atualizado para PBKDF2 sem o usuário perceber. Se a preferências cifradas falharem,
+     * o PIN atual continua valendo — a próxima troca grava no formato novo.
+     */
+    fun matches(context: Context, pin: String, storedHash: String): Boolean {
+        val result = verify(pin, storedHash)
+        if (result == null) {
+            runCatching { Settings.setKidsPin(context, hash(pin)) }
+            return true
+        }
+        return result
     }
 
     private fun audio(context: Context): AudioManager? =

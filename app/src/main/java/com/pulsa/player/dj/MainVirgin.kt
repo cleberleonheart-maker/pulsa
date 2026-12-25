@@ -99,6 +99,9 @@ class MainVirgin(
         private const val ALARM_AMBIENT_START = 0.12f
         private const val ALARM_AMBIENT_FULL = 0.7f
 
+        /** Fallback sem permissão de alarme exato: janela em que o alarme deve tocar. */
+        private const val ALARM_WINDOW_MS = 60_000L
+
         /** F2 · Vídeo por voz: o quanto "volta o filme" recua quando não há 30s na frase. */
         private const val VIDEO_BACK_MS = 30_000L
 
@@ -2305,9 +2308,23 @@ class MainVirgin(
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        runCatching {
-            (activity.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
-                .setAlarmClock(AlarmManager.AlarmClockInfo(next, show), op)
+        val alarm = activity.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val exacto = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarm.canScheduleExactAlarms()
+        val agendado = runCatching {
+            if (exacto) {
+                alarm.setAlarmClock(AlarmManager.AlarmClockInfo(next, show), op)
+            } else {
+                alarm.setWindow(AlarmManager.RTC_WAKEUP, next, next + ALARM_WINDOW_MS, op)
+            }
+        }
+        if (agendado.isFailure) {
+            // Android 14+ reserva alarme exato para app de despertador/reloço: sem a
+            // permissão o setAlarmClock lança SecurityException e nada é agendado — mas
+            // a voz já prometeu o alarme. A janela inexacta entrega perto da hora sem
+            // permissão nenhuma; atrasar é melhor do que um alarme mudo.
+            runCatching {
+                alarm.setWindow(AlarmManager.RTC_WAKEUP, next, next + ALARM_WINDOW_MS, op)
+            }
         }
         Settings.setAlarm(activity.applicationContext, spec.hour, spec.minute, spec.ambient)
         spec.gentle?.let { Settings.setAlarmGentle(activity.applicationContext, it) }

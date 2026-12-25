@@ -73,12 +73,13 @@ class KidsFilterTest {
     }
 
     @Test
-    fun hashDoPinEDeterministicoENaoAceitaSenhaVazia() {
-        val hash = KidsMode.hash("1234")
-        assertTrue(hash.matches(Regex("^[0-9a-f]{64}$")))
-        assertTrue(KidsMode.matches("1234", hash))
-        assertFalse(KidsMode.matches("1234", ""))
-        assertFalse(KidsMode.matches("9999", hash))
+    fun hashDoPinCasaSoComOPinCorretoEBarrarVazioEErro() {
+        // Iterações baixas de propósito: o round-trip com os 600k de produção é coberto
+        // em KidsModeTest, e aqui o que importa é a corrente verify com o hash novo.
+        val hash = KidsMode.hash("1234", 1_000)
+        assertTrue(KidsMode.verify("1234", hash) == true)
+        assertFalse(KidsMode.verify("1234", "") == true)
+        assertFalse(KidsMode.verify("9999", hash) == true)
     }
 
     @Test

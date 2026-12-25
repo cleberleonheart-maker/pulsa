@@ -145,7 +145,7 @@ internal fun SettingsActivity.setupKidsMode() {
                 Settings.setKidsMode(self, false)
             } else {
                 promptPin(R.string.kids_pin_ask_off) { pin ->
-                    if (pin != null && KidsMode.matches(pin, stored)) {
+                    if (pin != null && KidsMode.matches(self, pin, stored)) {
                         Settings.setKidsMode(self, false)
                     } else {
                         if (pin != null) {
@@ -164,7 +164,7 @@ internal fun SettingsActivity.setupKidsMode() {
     pinButton.setOnClickListener {
         val stored = Settings.kidsPin(self)
         promptPin(R.string.kids_pin_ask_change) { pin ->
-            if (pin != null && KidsMode.matches(pin, stored)) {
+            if (pin != null && KidsMode.matches(self, pin, stored)) {
                 promptNewPin(titleRes = R.string.kids_pin_change_new, onOk = { hash ->
                     Settings.setKidsPin(self, hash)
                     Toast.makeText(
