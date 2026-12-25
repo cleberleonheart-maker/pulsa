@@ -122,7 +122,7 @@ object ContentTree {
         val used = HashMap<String, Int>()
 
         fun addItem(entry: Entry, parentId: String) {
-            val n = used.getOrDefault(entry.fileId, 0)
+            val n = used[entry.fileId] ?: 0
             used[entry.fileId] = n + 1
             val nodeId = if (n == 0) entry.fileId else "${entry.fileId}#$n"
             nodes[nodeId] = Node.Item(nodeId, parentId, entry.title, entry)

@@ -2,6 +2,7 @@ package com.pulsa.player.dj
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -139,7 +140,16 @@ class DjCommandListener(
                         // depois da resposta da Virgin; retenta dentro do tempo da janela com
                         // backoff ate o reconhecedor sossegar. O fim da janela (windowRunnable)
                         // e quem realmente fecha.
-                        if (windowed && mainHandler.hasCallbacks(windowRunnable)) {
+                        // hasCallbacks só existe a partir do API 29; no minSdk 23 isto
+                        // derrubaria o processo com NoSuchMethodError. Abaixo do Q
+                        // assumimos a janela aberta: ela ainda fecha no tempo pelo
+                        // windowRunnable, então o pior caso é retentar um pouco mais.
+                        val windowOpen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            mainHandler.hasCallbacks(windowRunnable)
+                        } else {
+                            true
+                        }
+                        if (windowed && windowOpen) {
                             mainHandler.removeCallbacks(retryRunnable)
                             mainHandler.postDelayed(retryRunnable, windowRetryMs)
                             windowRetryMs = (windowRetryMs * 2).coerceAtMost(MAX_WINDOW_RETRY_MS)

@@ -4,10 +4,13 @@ import com.pulsa.player.core.Settings
 import com.pulsa.player.sync.Telemetry
 import com.pulsa.player.core.Pool
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import androidx.core.content.ContextCompat
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
@@ -30,7 +33,7 @@ object DjRecognizer {
         }
         Pool.postNetwork {
             try {
-                val wav = captureWav()
+                val wav = captureWav(context)
                 if (wav == null) {
                     Pool.onUi { onResult(null, "mic_failed") }
                     return@postNetwork
@@ -108,7 +111,11 @@ object DjRecognizer {
         }
     }
 
-    private fun captureWav(): ByteArray? {
+    private fun captureWav(context: Context): ByteArray? {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED) {
+            return null
+        }
         val bufferSize = AudioRecord.getMinBufferSize(
             SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
         )
