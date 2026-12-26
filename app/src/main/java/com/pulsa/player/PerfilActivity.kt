@@ -6,11 +6,11 @@ import android.graphics.BitmapFactory
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.Manifest
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,10 +23,10 @@ import com.pulsa.player.data.Library
 import com.pulsa.player.ui.AnimatedBackground
 import com.pulsa.player.ui.VoiceDiagnostics
 import com.pulsa.player.core.Changelog
-import com.pulsa.player.dj.HotwordRecorder
-import com.pulsa.player.dj.WakeWordDiag
-import com.pulsa.player.core.Pool
+import com.pulsa.player.dj.DjLearn
+import com.pulsa.player.core.Profile
 import com.pulsa.player.core.Settings
+import com.pulsa.player.core.ThreadPool
 import com.pulsa.player.ui.settings.clearCache
 import com.pulsa.player.ui.settings.updateCacheLabel
 
@@ -71,12 +71,6 @@ class PerfilActivity : AppCompatActivity() {
             if (!hasFocus) saveNick(nick)
         }
 
-        val status = findViewById<EditText>(R.id.profile_status)
-        status.setText(Profile.status(this))
-        status.setOnFocusChangeListener { _, hasFocus ->
-            if (!hasFocus) saveStatus(status)
-        }
-
         findViewById<MaterialSwitch>(R.id.dj_radio_switch).apply {
             isChecked = Settings.djRadio(this@PerfilActivity)
             setOnCheckedChangeListener { _, checked ->
@@ -118,8 +112,9 @@ class PerfilActivity : AppCompatActivity() {
         setupAccentSwatches()
         findAccentValue().text = getString(Settings.accentLabelRes(Settings.accent(this)))
 
-        val scroll = findViewById<ScrollView>(R.id.perfil_scroll)
-        scroll.post { scroll.scrollY = savedInstanceState?.getInt(KEY_SCROLL, 0) ?: 0 }
+        findViewById<ScrollView>(R.id.perfil_scroll).post {
+            scrollY = savedInstanceState?.getInt(KEY_SCROLL, 0) ?: 0
+        }
 
         com.pulsa.player.util.TvFocus.applyTo(findViewById(android.R.id.content))
     }
@@ -136,7 +131,6 @@ class PerfilActivity : AppCompatActivity() {
 
     override fun onPause() {
         saveNick(findViewById(R.id.profile_nick))
-        saveStatus(findViewById(R.id.profile_status))
         super.onPause()
     }
 
@@ -147,10 +141,6 @@ class PerfilActivity : AppCompatActivity() {
 
     private fun saveNick(input: EditText) {
         Profile.setNick(this, input.text.toString())
-    }
-
-    private fun saveStatus(input: EditText) {
-        Profile.setStatus(this, input.text.toString())
     }
 
     private fun renderPhoto(target: ShapeableImageView?) {
@@ -249,7 +239,7 @@ class PerfilActivity : AppCompatActivity() {
         (value * resources.displayMetrics.density).toInt()
 
     private fun showStats() {
-        Pool.post {
+        ThreadPool.post {
             val now = System.currentTimeMillis() / 1000L
             val summary = DjLearn.rangeSummary(this, now - 30L * 24 * 60 * 60, now, 10)
             val songsById = Library.allSongs(this).associateBy { it.id }
@@ -261,7 +251,7 @@ class PerfilActivity : AppCompatActivity() {
                     getString(R.string.stats_item, "${song.title} · ${song.artist}", count)
                 }
             }
-            Pool.onUi {
+            ThreadPool.onUi {
                 if (isFinishing || isDestroyed) return@onUi
                 MaterialAlertDialogBuilder(this)
                     .setTitle(
@@ -276,72 +266,50 @@ class PerfilActivity : AppCompatActivity() {
     }
 
     private fun showVoiceDiagnostics() {
-        val hu = Runnable {
-            if (isFinishing || isDestroyed) return@run
-            val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-                == PackageManager.PERMISSION_GRANTED
-            if (!granted) {
-                Toast.makeText(this, R.string.microphone_permission_denied, Toast.LENGTH_LONG).show()
-                wakeWordHint = WakeWordDiag.HINT_MISSING
-                showVoiceDialog()
-                return@run
+        VoiceDiagnostics.inspect(
+            this,
+            Settings.languageTag(Settings.language(this))
+        ) { report ->
+            if (isFinishing || isDestroyed) return@inspect
+            val yes = getString(R.string.voice_diag_yes)
+            val no = getString(R.string.voice_diag_no)
+            val onDevice = when {
+                report.androidTooOld -> getString(R.string.voice_diag_android_old)
+                report.onDeviceAvailable -> yes
+                else -> no
             }
-            Pool.post {
-                val pcm = try { HotwordRecorder.probe(this, 1000L) } catch (_: Exception) { null }
-                val vd = pcm?.let { WakeWordDiag.verdict(HotwordRecorder.rms(pcm), null, true) }
-                val hint = vd?.hint ?: WakeWordDiag.HINT_OFF
-                wakeWordHint = hint
-                showVoiceDialog()
-            }
-        }
-        runOnUiThread(hu)
-    }
-
-    private var wakeWordHint: String = WakeWordDiag.HINT_OFF
-    private fun showVoiceDialog() {
-        val yes = getString(R.string.voice_diag_yes)
-        val no = getString(R.string.voice_diag_no)
-        val lv = wakeWordHint.coerceIn(0, 8)
-        val wakeSection = when (lv) {
-            0 -> getString(R.string.voice_diag_denied)
-            1 -> getString(R.string.voice_diag_wake_missing)
-            2 -> getString(R.string.voice_diag_wake_short)
-            3 -> getString(R.string.voice_diag_wake_flat)
-            4 -> getString(R.string.voice_diag_wake_invalid)
-            5 -> getString(R.string.voice_diag_wake_music)
-            6 -> getString(R.string.voice_diag_wake_quiet)
-            7 -> getString(R.string.voice_diag_wake_level)
-            8 -> getString(R.string.voice_diag_wake_ok)
-            else -> ""
-        }
-        val baseMessage = buildString {
-            appendLine(
-                getString(
-                    R.string.voice_diag_recognition,
-                    if (VoiceDiagnostics.inspect(this, Settings.languageTag(Settings.language(this)))?.recognitionAvailable
-                        else false
-                ) ? yes : no
-                // TODO: substituir pela variável abaixo quando a inspection retornar
-                // a flag. Por enquanto usamos valor fixo para não quebrar o fluxo.
-            )
-            appendLine(getString(R.string.voice_diag_on_device,
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
-            ))
-            appendLine(
-                getString(
-                    R.string.voice_diag_language,
-                    true
+            val message = buildString {
+                appendLine(
+                    getString(
+                        R.string.voice_diag_recognition,
+                        if (report.recognitionAvailable) yes else no
+                    )
                 )
-            )
-            appendLine(getString(R.string.voice_diag_voices, "Português", 1, 0))
-            appendLine(wakeSection)
+                appendLine(getString(R.string.voice_diag_on_device, onDevice))
+                appendLine(
+                    getString(
+                        R.string.voice_diag_language,
+                        if (report.languageAvailable) yes else no
+                    )
+                )
+                appendLine(
+                    getString(
+                        R.string.voice_diag_voices,
+                        report.languageLabel,
+                        report.localVoices,
+                        report.networkVoices
+                    )
+                )
+                append(getString(R.string.voice_diag_hint))
+            }
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.voice_diag_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.voice_diag_open_tts) { _, _ -> openTtsSettings() }
+                .setNeutralButton(R.string.voice_diag_open_google) { _, _ -> openGoogleApp() }
+                .setNegativeButton(R.string.close, null)
+                .show()
         }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.voice_diag_title)
-            .setMessage(baseMessage)
-            .setPositiveButton(R.string.close) { _, _ -> }
-            .show()
     }
 
     private fun openTtsSettings() {
