@@ -112,8 +112,8 @@ class PerfilActivity : AppCompatActivity() {
         setupAccentSwatches()
         findAccentValue().text = getString(Settings.accentLabelRes(Settings.accent(this)))
 
-        findViewById<ScrollView>(R.id.perfil_scroll).post {
-            this.scrollTo(0, savedInstanceState?.getInt(KEY_SCROLL, 0) ?: 0)
+        findViewById<ScrollView>(R.id.perfil_scroll).let {
+            it.scrollTo(0, savedInstanceState?.getInt(KEY_SCROLL, 0) ?: 0)
         }
 
         com.pulsa.player.util.TvFocus.applyTo(findViewById(android.R.id.content))

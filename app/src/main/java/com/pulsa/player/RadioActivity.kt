@@ -187,7 +187,7 @@ class RadioActivity : AppCompatActivity() {
 
     private fun showClipsDialog(clips: List<java.io.File>) {
         AlertDialog.Builder(this, Settings.accentStyle(this))
-            .setTitle(R.string.radio_clips_title, clips.size)
+            .setTitle(getString(R.string.radio_clips_title, clips.size))
             .setItems(clips.map { it.name }.toTypedArray()) { d, which ->
                 val file = clips.getOrNull(which) ?: return@setItems
                 val uri = runCatching {
