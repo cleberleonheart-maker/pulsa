@@ -3,6 +3,7 @@ package com.pulsa.player.media
 import com.pulsa.player.core.CrashLogger
 import com.pulsa.player.core.Pool
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
@@ -484,7 +485,15 @@ object MusicEditor {
         }
     }
 
-    /** No lote, campo vazio = não mexe: só o que foi digitado entra no ContentValues. */
+    /**
+     * No lote, campo vazio = não mexe: só o que foi digitado entra no ContentValues.
+     * O `GENRE` cai no `InlinedApi` do lint: é constante string, embutida em tempo de
+     * compilação, sem referência em runtime nos Android antigos. O baseline cobre as
+     * outras ocorrências deste arquivo pela linha de código; esta é nova, e a
+     * supressão mora aqui — como já faz o `Ambient`/`PulsaImeService` — em vez de
+     * crescer o baseline à mão.
+     */
+    @SuppressLint("InlinedApi")
     private fun batchValues(c: BatchChanges): ContentValues = ContentValues().apply {
         c.artist?.let { put(MediaStore.Audio.Media.ARTIST, it) }
         c.album?.let { put(MediaStore.Audio.Media.ALBUM, it) }
@@ -496,6 +505,15 @@ object MusicEditor {
         val chunk = p.queue.removeFirstOrNull()
         if (chunk == null) {
             finishBatch(p)
+            return
+        }
+        // A confirmação do sistema só existe do Android 11 pra cá. A checagem mora AQUI,
+        // no método da chamada, porque o lint não reconhece a guarda do `saveBatch`
+        // atravessando funções — e o baseline cobre a chamada antiga pela linha de código,
+        // não esta. Sem guard, `NewApi` barra o CI (min is 23).
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            p.failed += chunk
+            nextBatchConsent(p)
             return
         }
         p.current = chunk
