@@ -5,6 +5,7 @@
     telas com lista, mesmo as que não usam seleção.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/selection_bar"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -90,7 +91,7 @@
         android:contentDescription="@string/edit_selected"
         android:padding="8dp"
         android:src="@drawable/ic_edit"
-        android:tint="@color/primary"
+        app:tint="@color/primary"
         android:visibility="gone" />
 
     <ImageView
