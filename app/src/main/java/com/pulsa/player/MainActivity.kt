@@ -60,6 +60,7 @@ import com.pulsa.player.core.Permissions
 import com.google.android.gms.cast.framework.CastContext
 import com.pulsa.player.core.Blacklist
 import com.pulsa.player.core.SeasonGreeting
+import com.pulsa.player.core.SeasonLauncher
 import com.pulsa.player.core.Settings
 import com.pulsa.player.sync.AccountRegister
 import com.pulsa.player.sync.Telemetry
@@ -513,6 +514,9 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
         Playback.listener = this
         syncMiniPlayer()
         syncToolbar()
+        // Reavalia a estação sempre que o app volta ao foreground: se a meia-noite passou
+        // enquanto o app estava aberto, o gorro de Papai Noel / enfeites somem imediatamente.
+        SeasonLauncher.sync(this)
         MotionControls.attachIfEnabled(
             this,
             onShake = {
