@@ -778,7 +778,11 @@ def main() -> int:
     # essa alteração antes de comparar. Nenhuma migração 7->12 toca `song_meta`, então a
     # tabela aqui já está no estado de v12 e os ALTERs provam o caminho de atualização.
     print("\n== Migracao 12->13 (metadados extras da musica) ==")
-    stmts_12_13 = migration_statements_named(kotlin, "MIGRATION_12_13", None)
+    # `proximo` deixou de ser None quando a 13->14 nasceu: sem ele o recorte ia até o
+    # `@Volatile` e engolia o CREATE da migração seguinte — a checagem contava 5
+    # statements (e aplicava a tabela nova cedo demais, fazendo a 13->14 reprovar depois
+    # por "tabela que já existia"). Toda migração que não é a última precisa do vizinho.
+    stmts_12_13 = migration_statements_named(kotlin, "MIGRATION_12_13", "MIGRATION_13_14")
     if len(stmts_12_13) != 4:
         failed = True
         print(f"  FALHA esperava 4 ALTER TABLE, extrai {len(stmts_12_13)}")
