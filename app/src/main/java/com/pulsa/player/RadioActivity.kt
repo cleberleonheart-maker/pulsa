@@ -1,6 +1,7 @@
 package com.pulsa.player
 import com.pulsa.player.core.UserStation
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,6 +15,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.pulsa.player.model.RemoteSongs
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
@@ -23,6 +25,7 @@ import com.pulsa.player.core.RadioBrowser
 import com.pulsa.player.core.RadioStations
 import com.pulsa.player.core.Settings
 import com.pulsa.player.core.Pool
+import com.pulsa.player.audio.RadioClipRecorder
 
 class RadioActivity : AppCompatActivity() {
 
@@ -161,8 +164,67 @@ class RadioActivity : AppCompatActivity() {
             listContainer.addView(row)
             rowByIndex.add(row)
         }
+        val clips = clipFiles()
+        if (clips.isNotEmpty()) {
+            val clipsRow = LayoutInflater.from(this).inflate(R.layout.item_radio, listContainer, false)
+            clipsRow.findViewById<TextView>(R.id.radio_row_name).text =
+                getString(R.string.radio_clips_title, clips.size)
+            clipsRow.findViewById<TextView>(R.id.radio_row_genre).text =
+                getString(R.string.radio_clips_desc)
+            clipsRow.findViewById<ImageButton>(R.id.radio_row_btn).setImageResource(R.drawable.ic_radio)
+            clipsRow.setOnClickListener { showClipsDialog(clips) }
+            listContainer.addView(clipsRow)
+        }
         // A lista é reconstruída a cada mudança; o foco precisa ser reaplicado junto.
         com.pulsa.player.util.TvFocus.applyTo(listContainer)
+    }
+
+    private fun clipFiles(): List<java.io.File> =
+        java.io.File(filesDir, "radio_clips").listFiles()
+            ?.filter { it.isFile }
+            ?.sortedByDescending { it.lastModified() }
+            ?: emptyList()
+
+    private fun showClipsDialog(clips: List<java.io.File>) {
+        AlertDialog.Builder(this, Settings.accentStyle(this))
+            .setTitle(R.string.radio_clips_title, clips.size)
+            .setItems(clips.map { it.name }.toTypedArray()) { d, which ->
+                val file = clips.getOrNull(which) ?: return@setItems
+                val uri = runCatching {
+                    FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+                }.getOrNull()
+                if (uri != null) {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "audio/*"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    runCatching { startActivity(Intent.createChooser(send, getString(R.string.radio_clips_share))) }
+                }
+                d.dismiss()
+            }
+            .setNeutralButton(R.string.radio_clips_clear) { _, _ ->
+                clips.forEach { runCatching { it.delete() } }
+                rebuildList()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun captureMoment(station: Station) {
+        Toast.makeText(this, R.string.radio_capture_wait, Toast.LENGTH_SHORT).show()
+        Pool.post {
+            val file = RadioClipRecorder.capture(applicationContext, station.name)
+            Pool.onUi {
+                if (isFinishing || isDestroyed) return@onUi
+                if (file == null) {
+                    Toast.makeText(this, R.string.radio_capture_empty, Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this, R.string.radio_capture_saved, Toast.LENGTH_SHORT).show()
+                    rebuildList()
+                }
+            }
+        }
     }
 
     /**
@@ -240,18 +302,27 @@ class RadioActivity : AppCompatActivity() {
             getString(R.string.radio_play),
             getString(R.string.add_to_queue)
         )
-        if (saved) labels += getString(R.string.delete)
+        val actions = mutableListOf<() -> Unit>(
+            {
+                val idx = stations.indexOf(station)
+                if (idx >= 0) toggleStation(idx)
+            },
+            { enqueueStation(station) }
+        )
+        val isActive = activeStation?.url?.let { RadioStations.normUrl(it) } ==
+            RadioStations.normUrl(station.url)
+        if (isActive) {
+            labels += getString(R.string.radio_capture)
+            actions += { captureMoment(station) }
+        }
+        if (saved) {
+            labels += getString(R.string.delete)
+            actions += { confirmRemove(station) }
+        }
         AlertDialog.Builder(this, Settings.accentStyle(this))
             .setTitle(station.name)
             .setItems(labels.toTypedArray()) { d, which ->
-                when (which) {
-                    0 -> {
-                        val idx = stations.indexOf(station)
-                        if (idx >= 0) toggleStation(idx)
-                    }
-                    1 -> enqueueStation(station)
-                    else -> confirmRemove(station)
-                }
+                actions.getOrNull(which)?.invoke()
                 d.dismiss()
             }
             .show()

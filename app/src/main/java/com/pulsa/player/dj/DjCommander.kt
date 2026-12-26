@@ -1547,7 +1547,10 @@ object DjCommander {
         return null
     }
 
-    fun action(norm: String): String? = when {
+    fun macroMatch(norm: String, macros: List<VoiceMacro> = emptyList()): VoiceMacro? =
+        VoiceMacroCodec.match(norm, macros)
+
+    fun action(norm: String, macros: List<VoiceMacro> = emptyList()): String? = when {
 
         // Salvar a fila vem antes das playlists: "salva a fila como playlist X" contém a
         // palavra "playlist" (e o "play" dentro dela faz o [playlistPlay] casar), então sem
@@ -1562,6 +1565,8 @@ object DjCommander {
         // sessão de 40 minutos pra dormir" tem "dormir" (sleep) e "monta" (dynq), mas a
         // palavra "sessão" com duração é o comando específico.
         sessionQuery(norm) != null -> "session"
+
+        macroMatch(norm, macros) != null -> "macro"
 
 
         // Playlists ficam no topo porque o nome da playlist pode ser qualquer palavra — até

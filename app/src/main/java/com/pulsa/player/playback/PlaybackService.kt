@@ -34,6 +34,8 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
@@ -46,6 +48,8 @@ import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
 import androidx.media3.cast.CastPlayer
 import com.google.android.gms.cast.framework.CastContext
+import com.pulsa.player.audio.MixPlanner
+import com.pulsa.player.audio.RadioClipRecorder
 import com.pulsa.player.cast.CastBridge
 import com.pulsa.player.cast.SwitchablePlayer
 import com.pulsa.player.media.IcyMetadata
@@ -1965,12 +1969,28 @@ class PlaybackService : MediaLibraryService() {
      * renderização com os processadores de áudio). Existe como função porque o crossfade
      * duplo (item 130) precisa de uma **segunda** instância idêntica à principal.
      */
+    private class ClipTapDataSource(private val base: HttpDataSource) : DataSource by base {
+        private var uri = ""
+
+        override fun open(dataSpec: DataSpec): Long {
+            uri = dataSpec.uri.toString()
+            return base.open(dataSpec)
+        }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            val n = base.read(buffer, offset, length)
+            if (n > 0 && uri.isNotEmpty()) RadioClipRecorder.feed(uri, buffer, offset, n)
+            return n
+        }
+    }
+
     private fun buildPlayer(): ExoPlayer {
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(USER_AGENT)
             .setConnectTimeoutMs(10000)
             .setReadTimeoutMs(10000)
             .setAllowCrossProtocolRedirects(true)
+        val tapping = DataSource.Factory { ClipTapDataSource(http.createDataSource()) }
         val p = ExoPlayer.Builder(this, SpatialRenderersFactory(this))
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -1981,7 +2001,7 @@ class PlaybackService : MediaLibraryService() {
             )
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .setMediaSourceFactory(
-                DefaultMediaSourceFactory(DefaultDataSource.Factory(this, http))
+                DefaultMediaSourceFactory(DefaultDataSource.Factory(this, tapping))
                     .setSubtitleParserFactory(DefaultSubtitleParserFactory())
             )
             .build()
@@ -2020,6 +2040,9 @@ class PlaybackService : MediaLibraryService() {
             // por conta própria. Os chamadores internos passam por play()/pause(), e o set é
             // idempotente, então o dobro de execução não muda nada.
             syncExternalPlaybackState(isPlaying)
+            if (isPlaying) {
+                RadioClipRecorder.setActive(currentSong?.radioUrl ?: currentSong?.streamUrl)
+            }
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -2909,14 +2932,20 @@ class PlaybackService : MediaLibraryService() {
             val rest = dur - pos
             val ms = crossfadeMs().toLong()
             if (rest in 1..ms) {
-                // Fase 2 — se dá pra saber a batida, começa o fade NA batida seguinte em vez de
-                // agora: a faixa nova entra no compasso. Sem BPM (ou batida longe demais para
-                // caber), cai no imediato da fase 1.
-                val beatDelay = BpmTap.msToNextBeat()
-                val alignable = beatDelay != null &&
-                    beatDelay >= CROSSFADE_MIN_BEAT_DELAY_MS &&
-                    rest - beatDelay.toLong() >= CROSSFADE_MIN_FADE_MS
-                if (alignable) {
+                // Duração alinhada às batidas das duas faixas (quando há BPM), começando cedo
+                // o bastante para o fade terminar junto com a faixa que sai — sem silêncio.
+                val nextId = queue.getOrNull(nextIndexForCrossfade())?.id
+                val bpms = DjLearn.bpms(this, listOfNotNull(currentSong?.id, nextId))
+                val plan = MixPlanner.plan(
+                    outBpm = currentSong?.id?.let { bpms[it] } ?: 0f,
+                    inBpm = nextId?.let { bpms[it] } ?: 0f,
+                    baseFadeMs = ms,
+                    restMs = rest,
+                    minFadeMs = CROSSFADE_MIN_FADE_MS
+                )
+                val fadeMs = plan.fadeMs.coerceIn(1L, rest)
+                val delay = (rest - fadeMs).coerceAtLeast(0L)
+                if (delay >= CROSSFADE_MIN_FADE_MS) {
                     crossfadeScheduled = true
                     val start = object : Runnable {
                         override fun run() {
@@ -2928,14 +2957,14 @@ class PlaybackService : MediaLibraryService() {
                             // guarda, `left` sairia negativo e o fade viraria um piscar de 100 ms.
                             val d = pl.duration
                             val left = if (d > 0L) d - pl.currentPosition else 0L
-                            beginCrossfade(if (left > 0L) left else 0L)
+                            beginCrossfade(if (left > 0L) left.coerceAtMost(fadeMs) else 0L)
                         }
                     }
                     crossfadeStartRunnable = start
-                    fadeHandler.postDelayed(start, beatDelay!!.toLong())
+                    fadeHandler.postDelayed(start, delay)
                     return
                 }
-                beginCrossfade(rest)
+                beginCrossfade(fadeMs)
                 return
             }
         }

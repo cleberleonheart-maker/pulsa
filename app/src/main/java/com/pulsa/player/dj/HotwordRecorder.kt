@@ -42,6 +42,24 @@ object HotwordRecorder {
      * Nunca lança: chamador (o diálogo nas Configurações) só traduz `null` em aviso.
      */
     fun record(context: Context): HotwordSample.Sample? {
+        val pcm = capture(context, RECORD_MS) ?: return null
+        var peak = 0
+        for (s in pcm) {
+            val a = Math.abs(s.toInt())
+            if (a > peak) peak = a
+        }
+        if (peak < MIN_PEAK) return null
+
+        val envelope = HotwordWordMatcher.envelope(pcm, SAMPLE_RATE)
+        if (envelope.isEmpty()) return null
+        return HotwordSample.Sample(SAMPLE_RATE, envelope)
+    }
+
+    /** Captura sem limiar de pico, para o diagnóstico medir ruído até em sala silenciosa. */
+    fun probe(context: Context, durationMs: Long = 1000L): ShortArray? =
+        capture(context, durationMs.coerceIn(200L, RECORD_MS))
+
+    private fun capture(context: Context, durationMs: Long): ShortArray? {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
             != PackageManager.PERMISSION_GRANTED) {
             return null
@@ -63,7 +81,7 @@ object HotwordRecorder {
             runCatching { record.release() }
             return null
         }
-        val total = (SAMPLE_RATE.toLong() * RECORD_MS / 1000).toInt()
+        val total = (SAMPLE_RATE.toLong() * durationMs / 1000).toInt()
         val pcm = ShortArray(total)
         val buf = ShortArray(minBuf / 2)
         try {
@@ -83,16 +101,6 @@ object HotwordRecorder {
         }
         runCatching { record.stop() }
         runCatching { record.release() }
-
-        var peak = 0
-        for (s in pcm) {
-            val a = Math.abs(s.toInt())
-            if (a > peak) peak = a
-        }
-        if (peak < MIN_PEAK) return null
-
-        val envelope = HotwordWordMatcher.envelope(pcm, SAMPLE_RATE)
-        if (envelope.isEmpty()) return null
-        return HotwordSample.Sample(SAMPLE_RATE, envelope)
+        return pcm
     }
 }

@@ -9,6 +9,9 @@ import com.pulsa.player.data.PlaylistBackup
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.dj.DjLearn
 import com.pulsa.player.dj.DjMemory
+import com.pulsa.player.dj.Hotword
+import com.pulsa.player.dj.HotwordBackup
+import com.pulsa.player.dj.VoiceMacroCodec
 import org.json.JSONObject
 
 /**
@@ -42,10 +45,14 @@ internal fun SettingsActivity.buildBackup(): String {
     }
     return JSONObject().apply {
         put("app", "pulsa")
-        // 6 = acrescenta perfis por saída; 5 = acrescenta `status` ao bloco `profile`;
-        // 4 já tinha apelido/foto e 3, marcadores. Backups antigos continuam restaurando:
-        // o `applyRestore` lê cada bloco com `optJSONObject` e ignora o que não existe.
-        put("backupVersion", 6)
+        // 7 = acrescenta macros de voz e o envelope da palavra de ativação (nunca áudio);
+        // 6 = perfis por saída; 5 = `status` ao bloco `profile`; 4 já tinha apelido/foto e 3,
+        // marcadores. Backups antigos continuam restaurando sem estes blocos.
+        put("backupVersion", 7)
+        put("voiceMacros", VoiceMacroCodec.encode(VoiceMacroCodec.decode(Settings.voiceMacros(applicationContext))))
+        HotwordBackup.attach(
+            this, Settings.hotwordSample(applicationContext), Settings.hotwordWordOn(applicationContext)
+        )
         put(
             "profile",
             Profile.exportBackup(
@@ -73,7 +80,8 @@ internal fun SettingsActivity.buildBackup(): String {
 internal data class RestoreOutcome(
     val settingsChanged: Boolean,
     val report: PlaylistBackup.Report,
-    val profileChanged: Boolean = false
+    val profileChanged: Boolean = false,
+    val hotwordRestored: Boolean = false
 )
 
 internal fun SettingsActivity.applyRestore(text: String): RestoreOutcome {
@@ -125,6 +133,19 @@ internal fun SettingsActivity.applyRestore(text: String): RestoreOutcome {
     // Por último, e separado do `changed` de propósito: as preferências de som acima dizem
     // se é preciso reaplicar o audio na hora, e playlist/favorita não tem audio nenhum
     // para reaplicar. Envolver isto no `changed` faria o `refreshFx()` disparar à toa.
+    if (root.has("voiceMacros")) {
+        Settings.setVoiceMacros(
+            applicationContext,
+            VoiceMacroCodec.encode(VoiceMacroCodec.decode(root.optString("voiceMacros", "")))
+        )
+    }
+    val hotword = HotwordBackup.read(root)
+    if (hotword != null) {
+        Settings.setHotwordSample(applicationContext, hotword.sample)
+        Settings.setHotwordWordOn(applicationContext, hotword.enabled)
+        Hotword.stopIfRunning(applicationContext)
+        if (hotword.enabled) Hotword.startIfNeeded(applicationContext)
+    }
     val report = PlaylistBackup.import(
         applicationContext,
         PlaylistDb.get(applicationContext),
@@ -133,7 +154,8 @@ internal fun SettingsActivity.applyRestore(text: String): RestoreOutcome {
     return RestoreOutcome(
         settingsChanged = changed,
         report = report,
-        profileChanged = profileChanged
+        profileChanged = profileChanged,
+        hotwordRestored = hotword != null
     )
 }
 
@@ -148,7 +170,8 @@ internal fun SettingsActivity.applyRestore(text: String): RestoreOutcome {
  */
 internal fun SettingsActivity.showRestoreReport(
     report: PlaylistBackup.Report,
-    profileChanged: Boolean = false
+    profileChanged: Boolean = false,
+    hotwordRestored: Boolean = false
 ) {
     val title: Int
     val body: String
@@ -158,13 +181,16 @@ internal fun SettingsActivity.showRestoreReport(
         // mesmo com a biblioteca bloqueada, e o diálogo precisa dizer isso.
         body = getString(R.string.restore_needs_permission_body) +
             restoreBookmarksSummary(report).let { if (it.isEmpty()) "" else "\n\n" + it } +
-            restoreProfileSummary(profileChanged).let { if (it.isEmpty()) "" else "\n\n" + it }
-    } else if (!report.changed && report.missing == 0 && !profileChanged) {
+            restoreProfileSummary(profileChanged, hotwordRestored)
+                .let { if (it.isEmpty()) "" else "\n\n" + it }
+    } else if (!report.changed && report.missing == 0 && !profileChanged && !hotwordRestored) {
         title = R.string.restore_done
         body = getString(R.string.restore_empty)
     } else {
-        title = if (report.changed || profileChanged) R.string.restore_done else R.string.restore_failed
-        body = restoreSummary(report, profileChanged)
+        title = if (report.changed || profileChanged || hotwordRestored) {
+            R.string.restore_done
+        } else R.string.restore_failed
+        body = restoreSummary(report, profileChanged, hotwordRestored)
     }
 
     MaterialAlertDialogBuilder(this)
@@ -176,14 +202,15 @@ internal fun SettingsActivity.showRestoreReport(
 
 internal fun SettingsActivity.restoreSummary(
     r: PlaylistBackup.Report,
-    profileChanged: Boolean = false
+    profileChanged: Boolean = false,
+    hotwordRestored: Boolean = false
 ): String {
     val sb = StringBuilder()
     if (r.playlists > 0) sb.append("• ").append(getString(R.string.restore_n_playlists, r.playlists)).append('\n')
     if (r.songs > 0) sb.append("• ").append(getString(R.string.restore_n_songs, r.songs)).append('\n')
     if (r.favorites > 0) sb.append("• ").append(getString(R.string.restore_n_favorites, r.favorites)).append('\n')
     if (r.metaOverrides > 0) sb.append("• ").append(getString(R.string.restore_n_meta, r.metaOverrides)).append('\n')
-    restoreProfileSummary(profileChanged).let { if (it.isNotEmpty()) sb.append(it).append('\n') }
+    restoreProfileSummary(profileChanged, hotwordRestored).let { if (it.isNotEmpty()) sb.append(it).append('\n') }
     val bookmarks = restoreBookmarksSummary(r)
     if (bookmarks.isNotEmpty()) sb.append(bookmarks).append('\n')
     if (r.missing > 0) {
@@ -194,8 +221,13 @@ internal fun SettingsActivity.restoreSummary(
     return sb.toString().trim()
 }
 
-internal fun SettingsActivity.restoreProfileSummary(profileChanged: Boolean): String =
-    if (profileChanged) "• ${getString(R.string.restore_n_profile)}" else ""
+internal fun SettingsActivity.restoreProfileSummary(
+    profileChanged: Boolean,
+    hotwordRestored: Boolean = false
+): String = buildString {
+    if (profileChanged) append("• ").append(getString(R.string.restore_n_profile)).append('\n')
+    if (hotwordRestored) append("• ").append(getString(R.string.restore_n_hotword))
+}.trimEnd('\n')
 
 /**
  * As linhas dos marcadores de podcast, e só delas.

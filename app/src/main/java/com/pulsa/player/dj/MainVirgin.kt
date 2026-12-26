@@ -540,7 +540,9 @@ class MainVirgin(
             val set = DjEngine.build(
                 songs, favIds, DjEngine.Source.ALL, DjEngine.Intensity.CALM, learn,
                 maxSize = 8,
-                exclude = DjSessionMemory.recentIds()
+                exclude = DjSessionMemory.recentIds(),
+                lastPlayed = DjLearn.lastPlayedMap(activity.applicationContext),
+                minGapMs = DjMixAntiRepeat.GAP_MS
             )
             Pool.onUi {
                 if (set.isEmpty()) {
@@ -588,7 +590,8 @@ class MainVirgin(
                 else -> DjEngine.Intensity.BALANCED
             }
             val ordered = DjEngine.build(
-                pool, favIds, DjEngine.Source.ALL, intensity, learn, exclude = recent
+                pool, favIds, DjEngine.Source.ALL, intensity, learn, exclude = recent,
+                lastPlayed = DjLearn.lastPlayedMap(ctx), minGapMs = DjMixAntiRepeat.GAP_MS
             )
 
             val podCount = plan.podcasts ?: 0
@@ -642,7 +645,8 @@ class MainVirgin(
             val learn = DjLearn.learn(ctx)
             val set = DjEngine.build(
                 pool, favIds, DjEngine.Source.FAVORITES, DjEngine.Intensity.BALANCED, learn,
-                exclude = DjSessionMemory.recentIds()
+                exclude = DjSessionMemory.recentIds(),
+                lastPlayed = DjLearn.lastPlayedMap(ctx), minGapMs = DjMixAntiRepeat.GAP_MS
             )
             Pool.onUi {
                 if (set.isEmpty()) {
@@ -1499,6 +1503,17 @@ class MainVirgin(
         dispatchVirginCommand(text)
     }
 
+    private fun virgRunMacro(macro: VoiceMacro) {
+        virginSpeak(say(R.string.dj_voice_macro_running, macro.name))
+        macro.commands.forEachIndexed { idx, cmd ->
+            chainHandler.postDelayed({
+                if (!activity.isFinishing && !activity.isDestroyed) {
+                    dispatchVirginCommand(DjCommander.norm(cmd))
+                }
+            }, (idx + 1) * VoiceMacroCodec.STEP_DELAY_MS)
+        }
+    }
+
     private fun dispatchVirginCommand(text: String) {
         if (activity.isFinishing || activity.isDestroyed) return
         virginLang = DjCommander.languageOf(text)
@@ -1512,7 +1527,8 @@ class MainVirgin(
             return
         }
         val hasWake = DjCommander.hasWake(norm)
-        val action = DjCommander.action(norm)
+        val macros = VoiceMacroCodec.decode(Settings.voiceMacros(activity))
+        val action = DjCommander.action(norm, macros)
         if (action == null) {
             if (hasWake) virginSpeak(say(R.string.dj_voice_unknown))
             return
@@ -1533,6 +1549,7 @@ class MainVirgin(
         when (action) {
             "request" -> virgRequestSong(DjCommander.requestQuery(norm))
             "session" -> virgSession(DjCommander.sessionQuery(norm))
+            "macro" -> virgRunMacro(DjCommander.macroMatch(norm, macros) ?: return)
             "mix" -> virginSpeak(say(R.string.dj_voice_mix_main))
             "month_favs" -> virgMonthMix()
             "memory_save" -> virgMemorySave(norm)

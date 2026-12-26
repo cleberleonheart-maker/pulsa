@@ -648,6 +648,13 @@ object Settings {
     fun hotwordSample(context: Context): String =
         prefs(context).getString("hotword_word", "") ?: ""
 
+    fun setVoiceMacros(context: Context, value: String) {
+        prefs(context).edit().putString("voice_macros", value).apply()
+    }
+
+    fun voiceMacros(context: Context): String =
+        prefs(context).getString("voice_macros", "") ?: ""
+
     fun setAudioQuality(context: Context, value: String) {
         prefs(context).edit().putString("audio_quality", value).apply()
     }

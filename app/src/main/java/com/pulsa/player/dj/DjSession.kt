@@ -358,7 +358,9 @@ class DjSession(
                     else -> DjEngine.Intensity.BALANCED
 },
                     learn,
-                    exclude = DjSessionMemory.recentIds()
+                    exclude = DjSessionMemory.recentIds(),
+                    lastPlayed = DjLearn.lastPlayedMap(activity.applicationContext),
+                    minGapMs = DjMixAntiRepeat.GAP_MS
                 )
             Pool.onUi {
                 host.setMixBusy(false)

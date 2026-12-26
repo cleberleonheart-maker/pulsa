@@ -90,7 +90,7 @@ class SettingsActivity : AppCompatActivity() {
                 }.getOrNull() ?: return@post
                 Pool.onUi {
                     if (applied.settingsChanged) Playback.refreshFx()
-                    showRestoreReport(applied.report, applied.profileChanged)
+                    showRestoreReport(applied.report, applied.profileChanged, applied.hotwordRestored)
                 }
             }
         }

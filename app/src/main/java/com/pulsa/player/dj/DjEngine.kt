@@ -29,7 +29,10 @@ object DjEngine {
         learn: Learn = Learn(),
         maxSize: Int = Int.MAX_VALUE,
         includeArtist: String? = null,
-        exclude: Collection<Long> = emptyList()
+        exclude: Collection<Long> = emptyList(),
+        lastPlayed: Map<Long, Long> = emptyMap(),
+        minGapMs: Long = 0L,
+        nowMs: Long = System.currentTimeMillis()
     ): List<Song> {
         val baseSource = when (source) {
             Source.FAVORITES -> pool.filter { it.id in favoriteIds }
@@ -38,9 +41,13 @@ object DjEngine {
         if (baseSource.isEmpty()) return emptyList()
         if (baseSource.size == 1) return baseSource
 
-        // Evita repetir na sessão, mas garante candidatos em bibliotecas pequenas.
+        // Evita repetir na sessão e no histórico recente, mas garante candidatos em bibliotecas pequenas.
         val filtered = baseSource.filter { it.id !in exclude }
-        val base = if (filtered.size >= 4) filtered else baseSource
+        val fresh = filtered.filter { s ->
+            val ts = lastPlayed[s.id] ?: return@filter true
+            minGapMs <= 0L || nowMs - ts >= minGapMs
+        }
+        val base = if (fresh.size >= 4) fresh else if (filtered.size >= 4) filtered else baseSource
         if (base.isEmpty()) return emptyList()
         if (base.size == 1) return base
 
@@ -49,6 +56,7 @@ object DjEngine {
         val remaining = candidatesPool.shuffled().toMutableList()
         val used = linkedSetOf<Song>()
         val recentArtists = ArrayDeque<String>()
+        val artistUses = HashMap<String, Int>()
         var lastDurBin = -1
 
         fun learnScore(s: Song): Double {
@@ -81,6 +89,8 @@ object DjEngine {
             val candidates = remaining.take(12)
             for (s in candidates) {
                 var score = Random.nextDouble(0.0, 1.0) * (intensity.jitter + 0.35) + learnScore(s)
+                val uses = artistUses[s.artist] ?: 0
+                if (uses > 0) score -= 1.5 * uses.coerceAtMost(4)
                 if (!artistRecent(s.artist)) score += 2.2
                 if (s.album != if (used.isEmpty()) "" else used.last().album) score += 1.0
                 if (s.id in favoriteIds) score += 0.9
@@ -93,6 +103,7 @@ object DjEngine {
             val pick = best ?: candidates.first()
             remaining.remove(pick)
             used.add(pick)
+            artistUses[pick.artist] = (artistUses[pick.artist] ?: 0) + 1
             recentArtists.addLast(pick.artist)
             while (recentArtists.size > intensity.artistSpread) recentArtists.removeFirst()
             lastDurBin = durBin(pick)
