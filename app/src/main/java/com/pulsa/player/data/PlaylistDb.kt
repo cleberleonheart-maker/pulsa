@@ -7,6 +7,7 @@ import com.pulsa.player.data.db.PlaylistEntity
 import com.pulsa.player.data.db.PlaylistSongEntity
 import com.pulsa.player.data.db.PulsaDatabase
 import com.pulsa.player.data.db.SongMetaEntity
+import com.pulsa.player.data.db.SongMetaHistoryEntity
 import com.pulsa.player.data.db.SongRow
 import com.pulsa.player.dj.DjCommander
 import com.pulsa.player.model.Playlist
@@ -82,6 +83,7 @@ class PlaylistDb private constructor(context: Context) {
     private val songDao get() = db.playlistSongDao()
     private val favoriteDao get() = db.favoriteDao()
     private val metaDao get() = db.songMetaDao()
+    private val metaHistoryDao get() = db.songMetaHistoryDao()
     private val ruleDao get() = db.autoRuleDao()
 
     fun ensureSpecialPlaylists(context: Context) {
@@ -374,6 +376,32 @@ class PlaylistDb private constructor(context: Context) {
     }
 
     fun songMeta(songId: Long): SongMeta? = metaOverrides()[songId]
+
+    // ---- histórico de edições de metadados (rollback) -----------------------------------
+    //
+    // Camada fina de propósito: a decisão do que manter e do que podar é de
+    // `MetaHistoryRules` (media), e quem grava/consome é o `MusicEditor`. Esta classe
+    // continua sendo só a porta do banco para os outros arquivos.
+
+    fun insertMetaHistory(entity: SongMetaHistoryEntity) {
+        metaHistoryDao.insert(entity)
+    }
+
+    fun latestMetaHistory(songId: Long): SongMetaHistoryEntity? = metaHistoryDao.latest(songId)
+
+    fun metaHistoryCount(): Int = metaHistoryDao.count()
+
+    fun metaHistoryIdsForSong(songId: Long): List<Long> = metaHistoryDao.idsForSong(songId)
+
+    fun metaHistoryOldestIds(n: Int): List<Long> = metaHistoryDao.oldestIds(n)
+
+    fun deleteMetaHistoryIds(ids: List<Long>) {
+        if (ids.isNotEmpty()) metaHistoryDao.deleteIds(ids)
+    }
+
+    fun deleteMetaHistory(id: Long) {
+        metaHistoryDao.delete(id)
+    }
 
     // ---- backup -----------------------------------------------------------------------
     //

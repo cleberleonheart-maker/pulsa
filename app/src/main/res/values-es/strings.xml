@@ -326,6 +326,8 @@
     <string name="edit_batch_done">%1$d de %2$d canciones actualizadas</string>
     <string name="edit_batch_partial">%1$d canciones actualizadas; %2$d solo en Pulsa</string>
     <string name="edit_batch_failed">No se pudieron actualizar %1$d de %2$d canciones</string>
+    <string name="edit_undo_confirm_msg">La canción vuelve a: %1$s.</string>
+    <string name="edit_undo_revert">Revertir</string>
 
     <string name="delete_song">Eliminar canción</string>
     <string name="delete_song_confirm">¿Eliminar "%1$s" del dispositivo? Esta acción no se puede deshacer.</string>

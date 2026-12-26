@@ -79,6 +79,33 @@ data class SongMetaEntity(
     @ColumnInfo(name = "composer") val composer: String? = null
 )
 
+/**
+ * O estado dos metadados de uma faixa **antes** de cada edição — o combustível do
+ * "desfazer última edição".
+ *
+ * Só os valores antigos (os sete campos que o editor mexe) e se a faixa tinha override
+ * local na hora. O `_id` é por edição (auto-incremento): duas edições da mesma faixa são
+ * duas linhas, e a mais recente é a que o undo consome. A poda mora em
+ * `MetaHistoryRules` (últimas 5 por faixa + teto global de 200) — isto aqui é desfazer,
+ * não arquivo morto. A ordem dos campos é a mesma do `CREATE` da migração 13→14: o Room
+ * compara coluna a coluna na abertura.
+ */
+@Entity(tableName = "song_meta_history")
+data class SongMetaHistoryEntity(
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "_id") val id: Long = 0L,
+    @ColumnInfo(name = "song_id") val songId: Long,
+    @ColumnInfo(name = "edited_at") val editedAt: Long,
+    @ColumnInfo(name = "old_title") val oldTitle: String,
+    @ColumnInfo(name = "old_artist") val oldArtist: String,
+    @ColumnInfo(name = "old_album") val oldAlbum: String,
+    @ColumnInfo(name = "old_year") val oldYear: Int,
+    @ColumnInfo(name = "old_track") val oldTrack: Int,
+    @ColumnInfo(name = "old_genre") val oldGenre: String,
+    @ColumnInfo(name = "old_composer") val oldComposer: String,
+    @ColumnInfo(name = "had_override") val hadOverride: Boolean
+)
+
 /** Linha de `playlists` com a contagem de músicas, que é o que a lista da biblioteca mostra. */
 data class PlaylistWithCount(
     @ColumnInfo(name = "id") val id: Long,

@@ -114,6 +114,8 @@
     <string name="edit_batch_done">%1$d de %2$d músicas atualizadas</string>
     <string name="edit_batch_partial">%1$d músicas atualizadas; %2$d só na Pulsa</string>
     <string name="edit_batch_failed">Não foi possível atualizar %1$d de %2$d músicas</string>
+    <string name="edit_undo_confirm_msg">A música volta para: %1$s.</string>
+    <string name="edit_undo_revert">Reverter</string>
     <string name="delete_failed">Não foi possível eliminar a música (permissão negada)</string>
 
     <string name="backup_subtitle">Guarda a aprendizagem, memórias e equalizador num ficheiro</string>

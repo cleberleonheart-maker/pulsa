@@ -1,5 +1,5 @@
 """
-Verificação das migrações 6 -> 7 até 12 -> 13 sem aparelho.
+Verificação das migrações 6 -> 7 até 13 -> 14 sem aparelho.
 
 Por que um script e não um teste de instrumentation: o que precisa ser provado é que o SQL
 embutido em `MIGRATION_6_7`, `MIGRATION_7_8` e `MIGRATION_8_9`, aplicado sobre um banco
@@ -43,10 +43,12 @@ PODCAST_TABLES = ["podcast_feeds", "podcast_episodes"]
 # playlist_auto_rules no banco legado nem no v7.
 RULES_TABLE = "playlist_auto_rules"
 
-# 9->10, 10->11 e 11->12: as tabelas novas (transcrição do podcast, marcador do podcast,
-# marcador do vídeo). Todas de criação pura — nenhuma coluna antiga é tocada — e por isso
-# cabem na mesma prova: a tabela nasce, o CREATE bate com o do Room, os índices batem, e
-# nada das tabelas anteriores se move.
+# 9->10, 10->11, 11->12 e 13->14: as tabelas novas (transcrição do podcast, marcador do
+# podcast, marcador do vídeo e o histórico das edições de metadados). Todas de criação
+# pura — nenhuma coluna antiga é tocada — e por isso cabem na mesma prova: a tabela nasce,
+# o CREATE bate com o do Room, os índices batem, e nada das tabelas anteriores se move.
+# A 12->13 fica fora daqui de propósito: ela ALTERA `song_meta` (uma das tabelas da 6->7)
+# e tem prova própria no `main`, com a contagem de linhas antes e depois.
 NEW_TABLE_MIGRATIONS = [
     # (rótulo, nome da migração, nome da tabela, próxima migração, linha de insert de teste)
     ("9->10 (transcricao do podcast)", "MIGRATION_9_10", "podcast_transcripts", "MIGRATION_10_11",
@@ -59,6 +61,12 @@ NEW_TABLE_MIGRATIONS = [
     ("11->12 (marcador do video)", "MIGRATION_11_12", "video_bookmarks", "MIGRATION_12_13",
      "INSERT INTO video_bookmarks (video_key, position_ms, title, created_at)"
      " VALUES ('abc', 500, 'parte', 0)"),
+    # A 13->14 roda por último do `main` — ela parte do banco que já passou por todas as
+    # anteriores (incluindo os ALTERs da 12->13), como num aparelho real.
+    ("13->14 (historico de edicoes)", "MIGRATION_13_14", "song_meta_history", None,
+     "INSERT INTO song_meta_history (song_id, edited_at, old_title, old_artist, old_album,"
+     " old_year, old_track, old_genre, old_composer, had_override)"
+     " VALUES (11, 1000, 'a', 'b', 'c', 2001, 3, 'Rock', 'Autor', 0)"),
 ]
 
 
@@ -884,8 +892,8 @@ def main() -> int:
         print("\nMIGRACAO NAO CONFERE")
         return 1
     print(
-        "\nMigracoes 6->7, 7->8, 8->9, 9->10, 10->11, 11->12 e 12->13 conferem com o esquema"
-        " do Room e preservam os dados."
+        "\nMigracoes 6->7, 7->8, 8->9, 9->10, 10->11, 11->12, 12->13 e 13->14 conferem com"
+        " o esquema do Room e preservam os dados."
     )
     return 0
 

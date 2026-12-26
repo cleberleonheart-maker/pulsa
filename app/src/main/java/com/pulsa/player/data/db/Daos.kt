@@ -161,6 +161,47 @@ interface SongMetaDao {
     fun all(): List<SongMetaEntity>
 }
 
+/**
+ * O histórico de edições de metadados (rollback).
+ *
+ * `latest` devolve a edição mais recente da faixa — é ela que o "desfazer" consome; o
+ * desempate por `_id` existe porque duas edições no mesmo milissegundo dariam empate no
+ * `edited_at`, e o `ORDER BY` sozinho escolheria qualquer uma das duas. Os `ids*`/`count`
+ * alimentam a poda pura de `MetaHistoryRules`, que decide o que sai sem o Room saber disso.
+ */
+@Dao
+interface SongMetaHistoryDao {
+
+    @Insert
+    fun insert(entity: SongMetaHistoryEntity): Long
+
+    @Query(
+        "SELECT * FROM song_meta_history WHERE song_id = :songId " +
+            "ORDER BY edited_at DESC, _id DESC LIMIT 1"
+    )
+    fun latest(songId: Long): SongMetaHistoryEntity?
+
+    @Query("SELECT COUNT(*) FROM song_meta_history")
+    fun count(): Int
+
+    /** Ids da faixa, mais recente primeiro — a poda corta de trás pra frente. */
+    @Query(
+        "SELECT _id FROM song_meta_history WHERE song_id = :songId " +
+            "ORDER BY edited_at DESC, _id DESC"
+    )
+    fun idsForSong(songId: Long): List<Long>
+
+    /** Ids mais antigos primeiro, no máximo `n` — o teto global aparava pela frente. */
+    @Query("SELECT _id FROM song_meta_history ORDER BY edited_at ASC, _id ASC LIMIT :n")
+    fun oldestIds(n: Int): List<Long>
+
+    @Query("DELETE FROM song_meta_history WHERE _id IN (:ids)")
+    fun deleteIds(ids: List<Long>)
+
+    @Query("DELETE FROM song_meta_history WHERE _id = :id")
+    fun delete(id: Long)
+}
+
 /** As duas colunas que o filtro de playlist automática precisa ler. */
 data class AutoRow(
     @androidx.room.ColumnInfo(name = "_id") val id: Long,

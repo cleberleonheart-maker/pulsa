@@ -13,6 +13,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PlaylistSongEntity::class,
         FavoriteEntity::class,
         SongMetaEntity::class,
+        SongMetaHistoryEntity::class,
         PodcastFeedEntity::class,
         PodcastEpisodeEntity::class,
         AutoRuleEntity::class,
@@ -20,7 +21,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PodcastBookmarkEntity::class,
         VideoBookmarkEntity::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = true
 )
 abstract class PulsaDatabase : RoomDatabase() {
@@ -29,6 +30,7 @@ abstract class PulsaDatabase : RoomDatabase() {
     abstract fun playlistSongDao(): PlaylistSongDao
     abstract fun favoriteDao(): FavoriteDao
     abstract fun songMetaDao(): SongMetaDao
+    abstract fun songMetaHistoryDao(): SongMetaHistoryDao
     abstract fun podcastDao(): PodcastDao
     abstract fun autoRuleDao(): AutoRuleDao
     abstract fun videoBookmarkDao(): VideoBookmarkDao
@@ -301,6 +303,38 @@ abstract class PulsaDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * 13 → 14 é o histórico de edições de metadados (o rollback de tags).
+         *
+         * Tabela nova de criação pura — a mesma prova da 8→9: nenhuma coluna existente é
+         * tocada, nenhuma linha migra. Os `NOT NULL` espelham a entidade porque o Room
+         * compara coluna a coluna quando o banco abre depois de migrar, e não há `DEFAULT`
+         * porque a entidade não declara nenhum (a 12→13 segue a mesma regra). A ordem das
+         * colunas é a da entidade.
+         *
+         * Sem índice de propósito: o teto global de 200 linhas (poda em `MetaHistoryRules`)
+         * faz de varredura completa algo instantâneo, e índice criado à mão com nome que o
+         * Room não espera é erro de esquema na abertura.
+         */
+        val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `song_meta_history` (" +
+                        "`_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`song_id` INTEGER NOT NULL, " +
+                        "`edited_at` INTEGER NOT NULL, " +
+                        "`old_title` TEXT NOT NULL, " +
+                        "`old_artist` TEXT NOT NULL, " +
+                        "`old_album` TEXT NOT NULL, " +
+                        "`old_year` INTEGER NOT NULL, " +
+                        "`old_track` INTEGER NOT NULL, " +
+                        "`old_genre` TEXT NOT NULL, " +
+                        "`old_composer` TEXT NOT NULL, " +
+                        "`had_override` INTEGER NOT NULL)"
+                )
+            }
+        }
+
         @Volatile
         private var instance: PulsaDatabase? = null
 
@@ -312,7 +346,7 @@ abstract class PulsaDatabase : RoomDatabase() {
             )
                 .addMigrations(
                     MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10,
-                    MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13
+                    MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14
                 )
                 .build()
                 .also { instance = it }

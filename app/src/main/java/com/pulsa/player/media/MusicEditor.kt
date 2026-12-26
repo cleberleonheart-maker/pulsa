@@ -19,6 +19,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.MainActivity
 import com.pulsa.player.R
 import com.pulsa.player.data.PlaylistDb
+import com.pulsa.player.data.db.SongMetaHistoryEntity
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
 
@@ -42,6 +43,9 @@ object MusicEditor {
 
     @Volatile
     private var pendingBatch: BatchPending? = null
+
+    @Volatile
+    private var pendingUndo: UndoPending? = null
 
     private val pendingLock = Any()
 
@@ -188,6 +192,15 @@ object MusicEditor {
             onBatchWriteResult(pb, granted)
             return
         }
+        val pu = synchronized(pendingLock) {
+            val cur = pendingUndo
+            pendingUndo = null
+            cur
+        }
+        if (pu != null) {
+            onUndoWriteResult(pu, granted)
+            return
+        }
         val p = synchronized(pendingLock) {
             val cur = pending
             pending = null
@@ -264,6 +277,9 @@ object MusicEditor {
         val p = Pending(activity ?: return, song, title, artist, album, year, track, genre, composer, onChanged)
         CrashLogger.writeLog(activity, "EDIT: save iniciado song=" + song.title + " -> " + title + " sdk=" + Build.VERSION.SDK_INT)
         Pool.post {
+            // O rollback grava o estado da faixa antes desta edição — e se a gravação
+            // falhar a edição segue: desfazer é reforço, não portaria.
+            runCatching { recordHistoryRow(p.activity, p.song, load(p.activity, p.song)) }
             if (apply(p)) {
                 CrashLogger.writeLog(activity, "EDIT: update OK direto (sem pedir permissao)")
                 return@post
@@ -430,7 +446,7 @@ object MusicEditor {
         Pool.post {
             var updated = 0
             val failed = ArrayList<Song>(songs.size)
-            applyBatch(app, songs, changes) { song, ok ->
+            applyBatch(app, songs, changes, recordHistory = true) { song, ok ->
                 if (ok) updated++ else failed += song
             }
             CrashLogger.writeLog(app, "EDIT-BATCH: direto updated=$updated failed=${failed.size}")
@@ -454,21 +470,59 @@ object MusicEditor {
     /**
      * Tenta o `update` do MediaStore para cada música. Uma falha não derruba o resto do
      * lote: a pessoa marcou 50 músicas e não pode perder 49 por causa de uma.
+     *
+     * [recordHistory] é `true` só na primeira passada do lote: o histórico guarda o
+     * estado ANTES desta edição, e a segunda passada (depois do consentimento) mexeria
+     * de novo no que já foi gravado.
      */
     private fun applyBatch(
         app: Context,
         songs: List<Song>,
         changes: BatchChanges,
+        recordHistory: Boolean,
         onEach: (Song, Boolean) -> Unit
     ) {
         val values = batchValues(changes)
         for (s in songs) {
+            if (recordHistory) {
+                val old = runCatching { load(app, s) }.getOrNull()
+                if (old != null) recordHistoryRow(app, s, old)
+            }
             val ok = runCatching {
                 app.contentResolver.update(uri(s.id), values, null, null) > 0
             }.getOrDefault(false)
             if (ok) syncRoomAfterFile(app, s)
             onEach(s, ok)
         }
+    }
+
+    /**
+     * Grava o estado atual da faixa no histórico e poda o que passou do teto
+     * ([MetaHistoryRules]): as últimas [MetaHistoryRules.PER_SONG] edições dela e o
+     * teto global da tabela. Roda em background (quem chama já está no `Pool`) e o
+     * `runCatching` de quem chama faz a gravação ser best-effort: histórico é
+     * reforço do desfazer, não portaria da edição.
+     */
+    private fun recordHistoryRow(app: Context, song: Song, old: TagSnapshot) {
+        val db = PlaylistDb.get(app)
+        db.insertMetaHistory(
+            SongMetaHistoryEntity(
+                songId = song.id,
+                editedAt = System.currentTimeMillis(),
+                oldTitle = old.title,
+                oldArtist = old.artist,
+                oldAlbum = old.album,
+                oldYear = old.year,
+                oldTrack = old.track,
+                oldGenre = old.genre,
+                oldComposer = old.composer,
+                hadOverride = db.songMeta(song.id) != null
+            )
+        )
+        MetaHistoryRules.idsOverPerSongCap(db.metaHistoryIdsForSong(song.id))
+            .let { if (it.isNotEmpty()) db.deleteMetaHistoryIds(it) }
+        val over = MetaHistoryRules.globalCapDeletes(db.metaHistoryCount())
+        if (over > 0) db.deleteMetaHistoryIds(db.metaHistoryOldestIds(over))
     }
 
     /**
@@ -546,7 +600,9 @@ object MusicEditor {
             if (granted) {
                 var okCount = 0
                 val still = ArrayList<Song>()
-                applyBatch(p.app, p.current, p.changes) { song, ok ->
+                // `recordHistory = false`: a primeira passada já gravou o estado antigo
+                // de cada uma; gravar de novo aqui capturaria o meio do caminho.
+                applyBatch(p.app, p.current, p.changes, recordHistory = false) { song, ok ->
                     if (ok) okCount++ else still += song
                 }
                 p.updated += okCount
@@ -596,6 +652,139 @@ object MusicEditor {
             Toast.makeText(p.app, res, Toast.LENGTH_SHORT).show()
             if (p.updated + dbOnly > 0) p.onChanged?.invoke()
         }
+    }
+
+    // ---- Desfazer última edição (rollback de tags) ------------------------------------
+    //
+    // A escada é a mesma da edição, ao contrário: o valor a escrever é o que o histórico
+    // guardou. E o `had_override` decide o que acontece com o override depois — não dá
+    // para limpar no impulso: se a faixa já tinha correção local antes da edição, o
+    // estado efetivo de antes depende dela, e limpá-la trocaria o retorno.
+
+    /** Como terminou o "desfazer última edição" — honesto, como o salvamento. */
+    enum class UndoOutcome { RESTORED, RESTORED_DB_ONLY, NONE }
+
+    private class UndoPending(
+        val app: Context,
+        val song: Song,
+        val row: SongMetaHistoryEntity,
+        val onDone: (UndoOutcome) -> Unit
+    )
+
+    fun undoLastEdit(context: Context, song: Song, onDone: (UndoOutcome) -> Unit) {
+        val app = context.applicationContext
+        val activity = (context as? Activity) as? MainActivity
+        Pool.post {
+            val row = runCatching { PlaylistDb.get(app).latestMetaHistory(song.id) }.getOrNull()
+            if (row == null) {
+                Pool.onUi { onDone(UndoOutcome.NONE) }
+                return@post
+            }
+            CrashLogger.writeLog(app, "EDIT-UNDO: song=${song.id} volta para '${row.oldTitle}'")
+            val ok = runCatching {
+                app.contentResolver.update(uri(song.id), undoValues(row), null, null) > 0
+            }.getOrDefault(false)
+            if (ok) {
+                restoreRoomAfterUndo(app, song, row, fileRestored = true)
+                // A edição está desfeita em todo lugar: a linha não significa mais nada.
+                runCatching { PlaylistDb.get(app).deleteMetaHistory(row.id) }
+                Pool.onUi { onDone(UndoOutcome.RESTORED) }
+                return@post
+            }
+            // A checagem de SDK mora AQUI, no método da chamada: o lint não a propaga
+            // entre funções (a mesma lição do lote). Sem Android 11 não há consentimento
+            // de sistema — o desfazer vira só-na-Pulsa, com a linha preservada.
+            if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                restoreRoomAfterUndo(app, song, row, fileRestored = false)
+                Pool.onUi { onDone(UndoOutcome.RESTORED_DB_ONLY) }
+                return@post
+            }
+            val consent = runCatching {
+                MediaStore.createWriteRequest(app.contentResolver, listOf(uri(song.id)))
+            }.getOrNull()
+            if (consent == null) {
+                restoreRoomAfterUndo(app, song, row, fileRestored = false)
+                Pool.onUi { onDone(UndoOutcome.RESTORED_DB_ONLY) }
+                return@post
+            }
+            synchronized(pendingLock) { pendingUndo = UndoPending(app, song, row, onDone) }
+            runCatching {
+                Pool.onUi { activity.launchWriteRequest(consent.intentSender) }
+            }.onFailure {
+                synchronized(pendingLock) { pendingUndo = null }
+                restoreRoomAfterUndo(app, song, row, fileRestored = false)
+                Pool.onUi { onDone(UndoOutcome.RESTORED_DB_ONLY) }
+            }
+        }
+    }
+
+    /** O resultado do consentimento do sistema para o desfazer. */
+    private fun onUndoWriteResult(p: UndoPending, granted: Boolean) {
+        CrashLogger.writeLog(p.app, "EDIT-UNDO: consent granted=$granted song=${p.song.id}")
+        Pool.post {
+            if (granted) {
+                val ok = runCatching {
+                    p.app.contentResolver.update(uri(p.song.id), undoValues(p.row), null, null) > 0
+                }.getOrDefault(false)
+                if (ok) {
+                    restoreRoomAfterUndo(p.app, p.song, p.row, fileRestored = true)
+                    runCatching { PlaylistDb.get(p.app).deleteMetaHistory(p.row.id) }
+                    Pool.onUi { p.onDone(UndoOutcome.RESTORED) }
+                    return@post
+                }
+            }
+            // Recusa ou update que ainda não passa: desfazer só na Pulsa. A linha fica —
+            // é o que permite tentar de novo quando houver permissão para o arquivo.
+            restoreRoomAfterUndo(p.app, p.song, p.row, fileRestored = false)
+            Pool.onUi { p.onDone(UndoOutcome.RESTORED_DB_ONLY) }
+        }
+    }
+
+    /**
+     * Os valores antigos de volta ao MediaStore — os sete campos, com a mesma regra do
+     * `apply()` da edição: 0/vazio vira NULL, porque "não existe" não é o mesmo que
+     * "zero". O `GENRE` cai no `InlinedApi` (constante string embutida em compilação);
+     * a supressão segue a do `batchValues`.
+     */
+    @SuppressLint("InlinedApi")
+    private fun undoValues(row: SongMetaHistoryEntity): ContentValues = ContentValues().apply {
+        put(MediaStore.Audio.Media.TITLE, row.oldTitle)
+        put(MediaStore.Audio.Media.ARTIST, row.oldArtist)
+        put(MediaStore.Audio.Media.ALBUM, row.oldAlbum)
+        if (row.oldYear > 0) put(MediaStore.Audio.Media.YEAR, row.oldYear)
+        else putNull(MediaStore.Audio.Media.YEAR)
+        if (row.oldTrack > 0) put(MediaStore.Audio.Media.TRACK, row.oldTrack)
+        else putNull(MediaStore.Audio.Media.TRACK)
+        if (row.oldGenre.isNotBlank()) put(MediaStore.Audio.Media.GENRE, row.oldGenre)
+        else putNull(MediaStore.Audio.Media.GENRE)
+        if (row.oldComposer.isNotBlank()) put(MediaStore.Audio.Media.COMPOSER, row.oldComposer)
+        else putNull(MediaStore.Audio.Media.COMPOSER)
+    }
+
+    /**
+     * Playlist/favorita (e o override) voltam aos valores antigos — o mesmo movimento
+     * `updateSongMetaFull` + `clearMetaOverride` fazem numa edição. O override só sai
+     * quando o arquivo voltou E a faixa não tinha correção local antes: senão é ele (ou
+     * o arquivo) que carrega o estado antigo para as listas.
+     */
+    private fun restoreRoomAfterUndo(
+        app: Context,
+        song: Song,
+        row: SongMetaHistoryEntity,
+        fileRestored: Boolean
+    ) {
+        runCatching {
+            val db = PlaylistDb.get(app)
+            db.updateSongMetaFull(
+                song.id, row.oldTitle, row.oldArtist, row.oldAlbum,
+                row.oldYear.takeIf { it > 0 }, row.oldTrack.takeIf { it > 0 },
+                row.oldGenre, row.oldComposer
+            )
+            if (fileRestored && !row.hadOverride) db.clearMetaOverride(song.id)
+        }
+        // A faixa que está tocando também precisa ver o nome antigo: `refreshCurrentMeta`
+        // lê o Room e aplica na main por conta própria — pode vir de qualquer thread.
+        Playback.refreshCurrentMeta()
     }
 
     private fun uri(songId: Long): android.net.Uri {

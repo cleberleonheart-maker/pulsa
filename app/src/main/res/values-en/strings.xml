@@ -326,6 +326,8 @@
     <string name="edit_batch_done">%1$d of %2$d songs updated</string>
     <string name="edit_batch_partial">%1$d songs updated; %2$d only in Pulsa</string>
     <string name="edit_batch_failed">Couldn\'t update %1$d of %2$d songs</string>
+    <string name="edit_undo_confirm_msg">The song goes back to: %1$s.</string>
+    <string name="edit_undo_revert">Undo</string>
 
     <string name="delete_song">Delete song</string>
     <string name="delete_song_confirm">Delete "%1$s" from the device? This action cannot be undone.</string>

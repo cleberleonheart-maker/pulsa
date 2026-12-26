@@ -69,6 +69,10 @@ fun show(
             context.getString(R.string.ringtone_notification),
             context.getString(R.string.ringtone_alarm),
             context.getString(R.string.edit_song),
+            // O rollback aparece sempre que o menu aparece: o item esconder-se por uma
+            // checagem que envelhece é pior do que um toque que diz "não há edição para
+            // desfazer". Quem lê o histórico de verdade é o `confirmUndo`, já na pool.
+            context.getString(R.string.edit_undo),
             context.getString(R.string.delete_song)
         )
         if (extra != null) items += context.getString(extra.first)
@@ -94,7 +98,8 @@ fun show(
                     8 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_NOTIFICATION)
                     9 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_ALARM)
                     10 -> MusicEditor.edit(context, song, onDeleted)
-                    11 -> confirmDelete(context, song, onDeleted)
+                    11 -> confirmUndo(context, song, onDeleted)
+                    12 -> confirmDelete(context, song, onDeleted)
                     else -> extra?.second?.invoke()
                 }
                 dialog.dismiss()
@@ -184,6 +189,50 @@ fun show(
             if (video) "video/*" else "audio/*",
             context.getString(if (video) R.string.share_video_file else R.string.share_audio_file)
         )
+    }
+
+    /**
+     * "Desfazer última edição": mostra para o que a faixa volta e só então pergunta.
+     *
+     * A linha é lida na pool (Room na main thread derruba o app), e se ela já tiver
+     * sumido quando o diálogo fosse abrir, o aviso diz isso em vez de reverter nada.
+     */
+    private fun confirmUndo(context: Context, song: Song, onDeleted: (() -> Unit)?) {
+        val app = context.applicationContext
+        Pool.post {
+            val row = runCatching { PlaylistDb.get(app).latestMetaHistory(song.id) }.getOrNull()
+            Pool.onUi {
+                if (row == null) {
+                    android.widget.Toast.makeText(
+                        context, R.string.edit_undo_none, android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                    return@onUi
+                }
+                val target = listOf(row.oldTitle, row.oldArtist, row.oldAlbum)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" — ")
+                MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.edit_undo)
+                    .setMessage(context.getString(R.string.edit_undo_confirm_msg, target))
+                    .setPositiveButton(R.string.edit_undo_revert) { d, _ ->
+                        d.dismiss()
+                        MusicEditor.undoLastEdit(context, song) { outcome ->
+                            val res = when (outcome) {
+                                MusicEditor.UndoOutcome.RESTORED -> R.string.edit_undo_done
+                                MusicEditor.UndoOutcome.RESTORED_DB_ONLY -> R.string.edit_undo_db_only
+                                MusicEditor.UndoOutcome.NONE -> R.string.edit_undo_none
+                            }
+                            android.widget.Toast.makeText(
+                                context, res, android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                            // Só recarrega quando houve desfazer — o NONE não mudou nada.
+                            if (outcome != MusicEditor.UndoOutcome.NONE) onDeleted?.invoke()
+                        }
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        }
     }
 
     private fun confirmDelete(context: Context, song: Song, onDeleted: (() -> Unit)?) {
