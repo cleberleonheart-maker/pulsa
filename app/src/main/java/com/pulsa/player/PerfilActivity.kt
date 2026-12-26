@@ -278,8 +278,7 @@ class PerfilActivity : AppCompatActivity() {
     private fun showVoiceDiagnostics() {
         val hu = Runnable {
             if (isFinishing || isDestroyed) return@run
-            val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-                == PackageManager.PERMISSION_GRANTED
+            val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
             if (!granted) {
                 Toast.makeText(this, R.string.microphone_permission_denied, Toast.LENGTH_LONG).show()
                 wakeWordHint = WakeWordDiag.HINT_MISSING
@@ -294,7 +293,7 @@ class PerfilActivity : AppCompatActivity() {
                 showVoiceDialog()
             }
         }
-        runOnUiThread(hu)
+        android.os.Handler(Looper.getMainLooper()).post(hu)
     }
 
     private var wakeWordHint: String = WakeWordDiag.HINT_OFF
@@ -314,27 +313,23 @@ class PerfilActivity : AppCompatActivity() {
             8 -> getString(R.string.voice_diag_wake_ok)
             else -> ""
         }
+        val recognition = VoiceDiagnostics.inspect(this, Settings.languageTag(Settings.language(this))).recognitionAvailable
         val baseMessage = buildString {
-            appendLine(
-                getString(
-                    R.string.voice_diag_recognition,
-                    if (VoiceDiagnostics.inspect(this, Settings.languageTag(Settings.language(this)))?.recognitionAvailable
-                        else false
-                ) ? yes : no
-                // TODO: substituir pela variável abaixo quando a inspection retornar
-                // a flag. Por enquanto usamos valor fixo para não quebrar o fluxo.
-            )
+            appendLine(getString(R.string.voice_diag_recognition, if (recognition) yes else no))
             appendLine(getString(R.string.voice_diag_on_device,
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                     SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
             ))
-            appendLine(
-                getString(
-                    R.string.voice_diag_language,
-                    true
-                )
-            )
+            appendLine(getString(R.string.voice_diag_language, true))
             appendLine(getString(R.string.voice_diag_voices, "Português", 1, 0))
+            appendLine(wakeSection)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.voice_diag_title)
+            .setMessage(baseMessage)
+            .setPositiveButton(R.string.close) { _, _ -> }
+            .show()
+    }
             appendLine(wakeSection)
         }
         MaterialAlertDialogBuilder(this)
