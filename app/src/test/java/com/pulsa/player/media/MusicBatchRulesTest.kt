@@ -25,6 +25,14 @@ class MusicBatchRulesTest {
         assertNull(c.album)
         assertNull(c.genre)
         assertNull(c.year)
+        // Ainda tem artista: o lote NÃO está vazio — `isEmpty` só é verdadeiro com os
+        // quatro campos sem conteúdo.
+        assertFalse(MusicBatchRules.isEmpty(c))
+    }
+
+    @Test
+    fun tudoVazioNaoMexeEmNada() {
+        val c = MusicBatchRules.changes("", "   ", "", null)
         assertTrue(MusicBatchRules.isEmpty(c))
     }
 
