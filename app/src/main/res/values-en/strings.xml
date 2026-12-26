@@ -686,6 +686,25 @@
     <string name="voice_diag_language">Installed voice language: %1$s</string>
     <string name="voice_diag_voices">Local voices in %1$s: %2$d\nVoices that require internet: %3$d</string>
     <string name="voice_diag_hint">In the Google app, download the offline recognition pack. In voice settings, install a local Portuguese voice. The definitive test is speaking in airplane mode.</string>
+
+    <!-- Rádio: clipes "Pegar esse momento" -->
+    <string name="radio_clips_title">Saved clips (%1$d)</string>
+    <string name="radio_clips_desc">Tap to share or delete</string>
+    <string name="radio_clips_share">Share</string>
+    <string name="radio_clips_clear">Clear all</string>
+    <string name="radio_capture_wait">Capturing moment…</string>
+    <string name="radio_capture_empty">Not enough audio to capture</string>
+    <string name="radio_capture_saved">Moment saved!</string>
+    <string name="radio_capture">Capture moment</string>
+
+    <!-- Macros de voz -->
+    <string name="dj_voice_macro_running">Running macro %1$s</string>
+
+    <!-- Backup: palavra de ativação restaurada -->
+    <string name="restore_n_hotword">• Wake word restored</string>
+
+    <!-- Permissão de microfone -->
+    <string name="microphone_permission_denied">Microphone permission denied</string>
     <string name="voice_diag_yes">yes</string>
     <string name="voice_diag_no">no</string>
     <string name="voice_diag_android_old">unavailable on this Android</string>

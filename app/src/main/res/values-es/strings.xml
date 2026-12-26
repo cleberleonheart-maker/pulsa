@@ -688,6 +688,25 @@
     <string name="voice_diag_language">Idioma de voz instalado: %1$s</string>
     <string name="voice_diag_voices">Voces locales en %1$s: %2$d\nVoces que requieren internet: %3$d</string>
     <string name="voice_diag_hint">En la app Google, descarga el paquete de reconocimiento sin conexión. En los ajustes de voz, instala una voz local en portugués. La prueba definitiva es hablar en modo avión.</string>
+
+    <!-- Rádio: clipes "Pegar esse momento" -->
+    <string name="radio_clips_title">Clips guardados (%1$d)</string>
+    <string name="radio_clips_desc">Toca para compartir o borrar</string>
+    <string name="radio_clips_share">Compartir</string>
+    <string name="radio_clips_clear">Borrar todo</string>
+    <string name="radio_capture_wait">Capturando momento…</string>
+    <string name="radio_capture_empty">No hay suficiente audio para capturar</string>
+    <string name="radio_capture_saved">¡Momento guardado!</string>
+    <string name="radio_capture">Capturar momento</string>
+
+    <!-- Macros de voz -->
+    <string name="dj_voice_macro_running">Ejecutando macro %1$s</string>
+
+    <!-- Backup: palabra de activación restaurada -->
+    <string name="restore_n_hotword">• Palabra de activación restaurada</string>
+
+    <!-- Permiso de micrófono -->
+    <string name="microphone_permission_denied">Permiso de micrófono denegado</string>
     <string name="voice_diag_yes">sí</string>
     <string name="voice_diag_no">no</string>
     <string name="voice_diag_android_old">no disponible en este Android</string>

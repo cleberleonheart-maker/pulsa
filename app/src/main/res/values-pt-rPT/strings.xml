@@ -147,6 +147,25 @@
     <string name="voice_diag_language">Idioma da voz instalado: %1$s</string>
     <string name="voice_diag_voices">Vozes locais em %1$s: %2$d\nVozes que exigem internet: %3$d</string>
     <string name="voice_diag_hint">Na app Google, transfira o pacote de reconhecimento offline. Nos ajustes de voz, instale uma voz local em português. O teste definitivo é falar em modo avião.</string>
+
+    <!-- Rádio: clipes "Pegar esse momento" -->
+    <string name="radio_clips_title">Clipes guardados (%1$d)</string>
+    <string name="radio_clips_desc">Toque para partilhar ou apagar</string>
+    <string name="radio_clips_share">Partilhar</string>
+    <string name="radio_clips_clear">Apagar todos</string>
+    <string name="radio_capture_wait">A capturar momento…</string>
+    <string name="radio_capture_empty">Não há áudio suficiente para capturar</string>
+    <string name="radio_capture_saved">Momento gravado!</string>
+    <string name="radio_capture">Capturar momento</string>
+
+    <!-- Macros de voz -->
+    <string name="dj_voice_macro_running">A executar macro %1$s</string>
+
+    <!-- Backup: palavra de ativação restaurada -->
+    <string name="restore_n_hotword">• Palavra de ativação restaurada</string>
+
+    <!-- Permissão de microfone -->
+    <string name="microphone_permission_denied">Permissão do microfone negada</string>
     <string name="voice_diag_yes">sim</string>
     <string name="voice_diag_no">não</string>
     <string name="voice_diag_android_old">indisponível neste Android</string>
