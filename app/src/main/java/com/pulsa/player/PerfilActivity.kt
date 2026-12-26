@@ -330,13 +330,6 @@ class PerfilActivity : AppCompatActivity() {
             .setPositiveButton(R.string.close) { _, _ -> }
             .show()
     }
-            appendLine(wakeSection)
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.voice_diag_title)
-            .setMessage(baseMessage)
-            .setPositiveButton(R.string.close) { _, _ -> }
-            .show()
     }
 
     private fun openTtsSettings() {
