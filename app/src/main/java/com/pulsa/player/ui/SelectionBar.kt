@@ -27,7 +27,15 @@ class SelectionBar(
     /** Terceira ação opcional (tocar a seguir), escondida quando não vem. */
     private val thirdAction: (() -> Unit)? = null,
     private val thirdIcon: Int = R.drawable.ic_play_next,
-    private val thirdLabel: Int = R.string.play_next
+    private val thirdLabel: Int = R.string.play_next,
+    /**
+     * Quarta ação opcional (editar metadados em lote). Tem slot próprio em vez de
+     * reutilizar os de fila/tocar-a-seguir porque as quatro telas de música já usam
+     * os três primeiros — editar é uma coisa, e não pode roubar o lugar das outras.
+     */
+    private val editAction: (() -> Unit)? = null,
+    private val editIcon: Int = R.drawable.ic_edit,
+    private val editLabel: Int = R.string.edit_selected
 ) : ItemSelection.Listener {
 
     private val bar: View = root.findViewById(R.id.selection_bar)
@@ -35,6 +43,7 @@ class SelectionBar(
     private val all: TextView = root.findViewById(R.id.selection_all)
     private val playNext: ImageView = root.findViewById(R.id.selection_play_next)
     private val extra: ImageView = root.findViewById(R.id.selection_extra)
+    private val edit: ImageView = root.findViewById(R.id.selection_edit)
     private val del: ImageView = root.findViewById(R.id.selection_delete)
     private val close: ImageView = root.findViewById(R.id.selection_close)
 
@@ -61,12 +70,22 @@ class SelectionBar(
             }
         }
         // A segunda ação é opcional e some com a barra nas telas que não passam
-        // `extraAction` — as quatro telas de música seguem com um botão só.
+        // `extraAction` — as telas que não têm fila/tocar-a-seguir/editar seguem com
+        // o botão só de apagar.
         extraAction?.let { action ->
             extra.setImageResource(extraIcon)
             extra.contentDescription = bar.context.getString(extraLabel)
             extra.visibility = View.VISIBLE
             extra.setOnClickListener {
+                val ids = selection.snapshot()
+                if (ids.isNotEmpty()) action()
+            }
+        }
+        editAction?.let { action ->
+            edit.setImageResource(editIcon)
+            edit.contentDescription = bar.context.getString(editLabel)
+            edit.visibility = View.VISIBLE
+            edit.setOnClickListener {
                 val ids = selection.snapshot()
                 if (ids.isNotEmpty()) action()
             }

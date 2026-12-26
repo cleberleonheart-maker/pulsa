@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.pulsa.player.R
 import com.pulsa.player.data.ArtLoader
 import com.pulsa.player.data.Library
+import com.pulsa.player.media.MusicEditor
 import com.pulsa.player.model.Album
 import com.pulsa.player.model.Artist
 import com.pulsa.player.model.Song
@@ -53,7 +54,8 @@ class LibraryDetailFragment : Fragment(), HighlightSync {
             onAction = { songs, reload -> SongActions.confirmDeleteMany(requireContext(), songs, reload) },
             reload = { load() },
             onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) },
-            onThirdAction = { songs -> SongActions.playNext(requireContext(), songs) })
+            onThirdAction = { songs -> SongActions.playNext(requireContext(), songs) },
+            onEditAction = { songs -> MusicEditor.editBatch(requireContext(), songs) { load() } })
         view.findViewById<RecyclerView>(R.id.list).apply {
             layoutManager = LinearLayoutManager(context)
             adapter = a

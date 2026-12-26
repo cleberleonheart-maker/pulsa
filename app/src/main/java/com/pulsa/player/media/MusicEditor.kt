@@ -23,16 +23,6 @@ import com.pulsa.player.playback.Playback
 
 object MusicEditor {
 
-    private data class Tags(
-        val title: String,
-        val artist: String,
-        val album: String,
-        val year: Int,
-        val track: Int,
-        val genre: String,
-        val composer: String
-    )
-
     private data class Pending(
         val activity: MainActivity,
         val song: Song,
@@ -49,7 +39,16 @@ object MusicEditor {
     @Volatile
     private var pending: Pending? = null
 
+    @Volatile
+    private var pendingBatch: BatchPending? = null
+
     private val pendingLock = Any()
+
+    /**
+     * Quantos itens por pedido de consentimento do sistema. Mesma razão do [MusicDeleter]:
+     * cada item vira uma linha na tela de confirmação, e acima disso a tela fica ilegível.
+     */
+    private const val BATCH_CHUNK = 150
 
     fun edit(context: Context, song: Song, onChanged: (() -> Unit)?) {
         Pool.post {
@@ -62,7 +61,7 @@ object MusicEditor {
         }
     }
 
-    private fun showDialog(context: Context, song: Song, tags: Tags, onChanged: (() -> Unit)?) {
+    private fun showDialog(context: Context, song: Song, tags: TagSnapshot, onChanged: (() -> Unit)?) {
         val input = LayoutInflater.from(context).inflate(R.layout.dialog_edit_song, null, false)
         val titleInput = input.findViewById<EditText>(R.id.edit_title_input)
         val artistInput = input.findViewById<EditText>(R.id.edit_artist_input)
@@ -118,8 +117,8 @@ object MusicEditor {
         dialog.show()
     }
 
-    private fun load(context: Context, song: Song): Tags {
-        val base = readMediaStore(context, song) ?: Tags(
+    private fun load(context: Context, song: Song): TagSnapshot {
+        val base = readMediaStore(context, song) ?: TagSnapshot(
             title = song.title,
             artist = song.artist,
             album = song.album,
@@ -141,7 +140,7 @@ object MusicEditor {
         )
     }
 
-    private fun readMediaStore(context: Context, song: Song): Tags? {
+    private fun readMediaStore(context: Context, song: Song): TagSnapshot? {
         val projection = arrayOf(
             MediaStore.Audio.Media.TITLE,
             MediaStore.Audio.Media.ARTIST,
@@ -156,7 +155,7 @@ object MusicEditor {
         }.getOrNull() ?: return null
         return cursor.use {
             if (!it.moveToFirst()) return null
-            Tags(
+            TagSnapshot(
                 title = it.getString(it.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE))
                     ?.takeIf { value -> value.isNotBlank() } ?: song.title,
                 artist = it.getString(it.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST))
@@ -176,6 +175,18 @@ object MusicEditor {
     }
 
     fun onWriteRequestResult(granted: Boolean) {
+        // O lote e a edição individual compartilham o mesmo launcher do MainActivity
+        // (dois `registerForActivityResult` para o mesmo contrato receberiam o resultado
+        // um no lugar do outro), então o roteamento é por qual pendência está armada.
+        val pb = synchronized(pendingLock) {
+            val cur = pendingBatch
+            pendingBatch = null
+            cur
+        }
+        if (pb != null) {
+            onBatchWriteResult(pb, granted)
+            return
+        }
         val p = synchronized(pendingLock) {
             val cur = pending
             pending = null
@@ -338,6 +349,234 @@ object MusicEditor {
         Pool.onUi {
             Toast.makeText(p.activity, if (dbSaved) R.string.edit_db_only else R.string.edit_failed, Toast.LENGTH_SHORT).show()
             if (dbSaved) p.onChanged?.invoke()
+        }
+    }
+
+    // ---- Edição em lote (artista/álbum/gênero/ano para várias músicas) ----------------
+    //
+    // A escada é a mesma da edição individual, para uma lista: tenta o `update` direto
+    // (resolve no que o app é dono e no Android antigo), o que falhar pede UM consentimento
+    // de sistema para o resto (em pedaços de [BATCH_CHUNK]), e o que ainda falhar é salvo
+    // só na Pulsa. O relatório no fim distingue os três resultados em vez de mentir que
+    // "tudo deu certo" quando parte ficou só no banco.
+
+    private class BatchPending(
+        val app: Context,
+        val activity: MainActivity?,
+        val queue: ArrayDeque<List<Song>>,
+        var current: List<Song>,
+        val changes: BatchChanges,
+        var updated: Int,
+        val failed: MutableList<Song>,
+        val onChanged: (() -> Unit)?
+    )
+
+    fun editBatch(context: Context, songs: List<Song>, onChanged: (() -> Unit)?) {
+        val distinct = songs.distinctBy { it.id }
+        if (distinct.isEmpty()) return
+        val activity = context as? Activity
+        if (activity != null && (activity.isFinishing || activity.isDestroyed)) return
+        showBatchDialog(context, distinct, onChanged)
+    }
+
+    private fun showBatchDialog(context: Context, songs: List<Song>, onChanged: (() -> Unit)?) {
+        val input = LayoutInflater.from(context).inflate(R.layout.dialog_edit_batch, null, false)
+        val artistInput = input.findViewById<EditText>(R.id.batch_artist_input)
+        val albumInput = input.findViewById<EditText>(R.id.batch_album_input)
+        val genreInput = input.findViewById<EditText>(R.id.batch_genre_input)
+        val yearInput = input.findViewById<EditText>(R.id.batch_year_input)
+
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(context.getString(R.string.edit_batch_title, songs.size))
+            .setView(input)
+            .setPositiveButton(R.string.save, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val year = MusicTagRules.optionalNumber(yearInput.text.toString())
+                if (!year.valid) {
+                    yearInput.error = context.getString(R.string.edit_invalid_number)
+                    return@setOnClickListener
+                }
+                val changes = MusicBatchRules.changes(
+                    artistInput.text.toString(),
+                    albumInput.text.toString(),
+                    genreInput.text.toString(),
+                    year.value
+                )
+                if (MusicBatchRules.isEmpty(changes)) {
+                    Toast.makeText(context, R.string.edit_batch_nothing, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                saveBatch(context, songs, changes, onChanged)
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+    }
+
+    private fun saveBatch(
+        context: Context,
+        songs: List<Song>,
+        changes: BatchChanges,
+        onChanged: (() -> Unit)?
+    ) {
+        val app = context.applicationContext
+        val activity = (context as? Activity) as? MainActivity
+        CrashLogger.writeLog(app, "EDIT-BATCH: iniciado n=${songs.size} sdk=${Build.VERSION.SDK_INT}")
+        Pool.post {
+            var updated = 0
+            val failed = ArrayList<Song>(songs.size)
+            applyBatch(app, songs, changes) { song, ok ->
+                if (ok) updated++ else failed += song
+            }
+            CrashLogger.writeLog(app, "EDIT-BATCH: direto updated=$updated failed=${failed.size}")
+            val p = BatchPending(app, activity, ArrayDeque(), emptyList(), changes, updated, ArrayList(), onChanged)
+            if (failed.isEmpty()) {
+                finishBatch(p)
+                return@post
+            }
+            if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                // Sem Activity (ou Android antigo): não há consentimento de sistema —
+                // o que falhou no arquivo é salvo só na Pulsa, com aviso honesto.
+                p.failed.addAll(failed)
+                finishBatch(p)
+                return@post
+            }
+            p.queue.addAll(failed.chunked(BATCH_CHUNK))
+            nextBatchConsent(p)
+        }
+    }
+
+    /**
+     * Tenta o `update` do MediaStore para cada música. Uma falha não derruba o resto do
+     * lote: a pessoa marcou 50 músicas e não pode perder 49 por causa de uma.
+     */
+    private fun applyBatch(
+        app: Context,
+        songs: List<Song>,
+        changes: BatchChanges,
+        onEach: (Song, Boolean) -> Unit
+    ) {
+        val values = batchValues(changes)
+        for (s in songs) {
+            val ok = runCatching {
+                app.contentResolver.update(uri(s.id), values, null, null) > 0
+            }.getOrDefault(false)
+            if (ok) syncRoomAfterFile(app, s)
+            onEach(s, ok)
+        }
+    }
+
+    /**
+     * Mantém playlist/favorita coerentes depois que o arquivo foi atualizado — o mesmo
+     * movimento que o `apply()` da edição individual faz. A cópia do nome mora no Room,
+     * e sem isso o lote valeria em metade da biblioteca. Falhar aqui não desfaz o arquivo.
+     */
+    private fun syncRoomAfterFile(app: Context, song: Song) {
+        runCatching {
+            val db = PlaylistDb.get(app)
+            val t = load(app, song)
+            db.updateSongMeta(song.id, t.title, t.artist, t.album)
+            db.clearMetaOverride(song.id)
+        }
+    }
+
+    /** No lote, campo vazio = não mexe: só o que foi digitado entra no ContentValues. */
+    private fun batchValues(c: BatchChanges): ContentValues = ContentValues().apply {
+        c.artist?.let { put(MediaStore.Audio.Media.ARTIST, it) }
+        c.album?.let { put(MediaStore.Audio.Media.ALBUM, it) }
+        c.genre?.let { put(MediaStore.Audio.Media.GENRE, it) }
+        c.year?.let { put(MediaStore.Audio.Media.YEAR, it) }
+    }
+
+    private fun nextBatchConsent(p: BatchPending) {
+        val chunk = p.queue.removeFirstOrNull()
+        if (chunk == null) {
+            finishBatch(p)
+            return
+        }
+        p.current = chunk
+        val uris = chunk.map { uri(it.id) }
+        val consent = runCatching {
+            MediaStore.createWriteRequest(p.app.contentResolver, uris)
+        }.onFailure {
+            CrashLogger.writeLog(p.app, "EDIT-BATCH: createWriteRequest falhou para ${uris.size} itens; salvando só na Pulsa")
+        }.getOrNull()
+        if (consent == null) {
+            p.failed += chunk
+            nextBatchConsent(p)
+            return
+        }
+        synchronized(pendingLock) { pendingBatch = p }
+        runCatching {
+            Pool.onUi { p.activity?.launchWriteRequest(consent.intentSender) }
+        }.onFailure {
+            synchronized(pendingLock) { pendingBatch = null }
+            p.failed += chunk
+            CrashLogger.writeLog(p.app, "EDIT-BATCH: erro ao lancar dialog: $it")
+            nextBatchConsent(p)
+        }
+    }
+
+    /** Resultado do consentimento do sistema para um pedaço do lote. */
+    private fun onBatchWriteResult(p: BatchPending, granted: Boolean) {
+        CrashLogger.writeLog(p.app, "EDIT-BATCH: consent granted=$granted current=${p.current.size}")
+        Pool.post {
+            if (granted) {
+                var okCount = 0
+                val still = ArrayList<Song>()
+                applyBatch(p.app, p.current, p.changes) { song, ok ->
+                    if (ok) okCount++ else still += song
+                }
+                p.updated += okCount
+                p.failed += still
+            } else {
+                // Recusa não pergunta de novo: o resto da fila (e o pedaço atual) segue
+                // para o salvamento só-na-Pulsa, como já faz a edição individual.
+                p.failed += p.current
+                p.queue.clear()
+            }
+            p.current = emptyList()
+            if (p.queue.isEmpty()) finishBatch(p) else nextBatchConsent(p)
+        }
+    }
+
+    /** Salva o que não chegou ao arquivo só na Pulsa (override no Room). Devolve quantos. */
+    private fun dbFallback(app: Context, songs: List<Song>, changes: BatchChanges): Int {
+        var dbOnly = 0
+        for (s in songs) {
+            val ok = runCatching {
+                val m = MusicBatchRules.merge(load(app, s), changes)
+                PlaylistDb.get(app).updateSongMetaFull(
+                    s.id, m.title, m.artist, m.album,
+                    m.year.takeIf { it > 0 }, m.track.takeIf { it > 0 }, m.genre, m.composer
+                )
+                true
+            }.getOrDefault(false)
+            if (ok) dbOnly++
+        }
+        return dbOnly
+    }
+
+    private fun finishBatch(p: BatchPending) {
+        val dbOnly = dbFallback(p.app, p.failed, p.changes)
+        val lost = p.failed.size - dbOnly
+        val total = p.updated + p.failed.size
+        CrashLogger.writeLog(p.app, "EDIT-BATCH: fim updated=${p.updated} dbOnly=$dbOnly lost=$lost total=$total")
+        Pool.onUi {
+            val res = when {
+                lost == 0 && dbOnly == 0 ->
+                    p.app.getString(R.string.edit_batch_done, p.updated, total)
+                lost == 0 ->
+                    p.app.getString(R.string.edit_batch_partial, p.updated, dbOnly)
+                else ->
+                    p.app.getString(R.string.edit_batch_failed, lost, total)
+            }
+            Toast.makeText(p.app, res, Toast.LENGTH_SHORT).show()
+            if (p.updated + dbOnly > 0) p.onChanged?.invoke()
         }
     }
 

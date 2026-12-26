@@ -76,6 +76,23 @@
         android:tint="@color/primary"
         android:visibility="gone" />
 
+    <!--
+        Quarta ação opcional (editar metadados em lote). Escondida por padrão: só as
+        telas de música passam `onEditAction`, e a tela que não tem a ação fica com o
+        mesmo layout de sempre.
+    -->
+    <ImageView
+        android:id="@+id/selection_edit"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginStart="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/edit_selected"
+        android:padding="8dp"
+        android:src="@drawable/ic_edit"
+        android:tint="@color/primary"
+        android:visibility="gone" />
+
     <ImageView
         android:id="@+id/selection_delete"
         android:layout_width="38dp"

@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.pulsa.player.R
 import com.pulsa.player.data.PlaylistDb
+import com.pulsa.player.media.MusicEditor
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.ui.adapter.SongListAdapter
 import com.pulsa.player.core.Pool
@@ -55,7 +56,8 @@ class FavoritesTabFragment : Fragment(), HighlightSync {
             onAction = { songs, reload -> SongActions.confirmDeleteMany(requireContext(), songs, reload) },
             reload = { load() },
             onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) },
-            onThirdAction = { songs -> SongActions.playNext(requireContext(), songs) })
+            onThirdAction = { songs -> SongActions.playNext(requireContext(), songs) },
+            onEditAction = { songs -> MusicEditor.editBatch(requireContext(), songs) { load() } })
         list?.apply {
             layoutManager = LinearLayoutManager(this@FavoritesTabFragment.context)
             adapter = a

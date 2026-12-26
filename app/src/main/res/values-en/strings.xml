@@ -319,6 +319,13 @@
     <string name="edit_undo_done">Edit undone</string>
     <string name="edit_undo_db_only">Undone in Pulsa only (file could not be changed)</string>
     <string name="edit_undo_none">No edit to undo</string>
+    <string name="edit_selected">Edit metadata</string>
+    <string name="edit_batch_title">Edit %1$d songs</string>
+    <string name="edit_batch_hint">Leave blank any field you don\'t want to change.</string>
+    <string name="edit_batch_nothing">Nothing to change. Fill in at least one field.</string>
+    <string name="edit_batch_done">%1$d of %2$d songs updated</string>
+    <string name="edit_batch_partial">%1$d songs updated; %2$d only in Pulsa</string>
+    <string name="edit_batch_failed">Couldn\'t update %1$d of %2$d songs</string>
 
     <string name="delete_song">Delete song</string>
     <string name="delete_song_confirm">Delete "%1$s" from the device? This action cannot be undone.</string>

@@ -319,6 +319,13 @@
     <string name="edit_undo_done">Edición deshecha</string>
     <string name="edit_undo_db_only">Deshecho solo en Pulsa (el archivo no se pudo cambiar)</string>
     <string name="edit_undo_none">No hay edición que deshacer</string>
+    <string name="edit_selected">Editar metadatos</string>
+    <string name="edit_batch_title">Editar %1$d canciones</string>
+    <string name="edit_batch_hint">Deje vacío el campo que no quiere cambiar.</string>
+    <string name="edit_batch_nothing">Nada que cambiar. Rellene al menos un campo.</string>
+    <string name="edit_batch_done">%1$d de %2$d canciones actualizadas</string>
+    <string name="edit_batch_partial">%1$d canciones actualizadas; %2$d solo en Pulsa</string>
+    <string name="edit_batch_failed">No se pudieron actualizar %1$d de %2$d canciones</string>
 
     <string name="delete_song">Eliminar canción</string>
     <string name="delete_song_confirm">¿Eliminar "%1$s" del dispositivo? Esta acción no se puede deshacer.</string>

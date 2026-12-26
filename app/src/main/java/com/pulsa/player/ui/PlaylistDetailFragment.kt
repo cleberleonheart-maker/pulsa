@@ -17,6 +17,7 @@ import com.pulsa.player.R
 import com.pulsa.player.data.Library
 import com.pulsa.player.data.M3u
 import com.pulsa.player.data.PlaylistDb
+import com.pulsa.player.media.MusicEditor
 import com.pulsa.player.model.Playlist
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.ui.adapter.SongListAdapter
@@ -106,7 +107,10 @@ class PlaylistDetailFragment : Fragment(), HighlightSync {
             // F2b: a fila é outra coisa que se faz com uma playlist inteira, e não tem nada
             // a ver com o botão principal — que dali continua sendo "tirar da playlist".
             onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) },
-            onThirdAction = { songs -> SongActions.playNext(requireContext(), songs) }
+            onThirdAction = { songs -> SongActions.playNext(requireContext(), songs) },
+            // Editar metadados vale numa playlist também: é a mesma faixa, com o mesmo
+            // botão de sempre — o que muda aqui é só a ação principal (tirar da playlist).
+            onEditAction = { songs -> MusicEditor.editBatch(requireContext(), songs) { load() } }
         )
         view.findViewById<RecyclerView>(R.id.list).apply {
             layoutManager = LinearLayoutManager(context)

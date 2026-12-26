@@ -107,6 +107,13 @@
     <string name="edit_undo_done">Edição desfeita</string>
     <string name="edit_undo_db_only">Desfeito apenas na Pulsa (o ficheiro não pôde ser alterado)</string>
     <string name="edit_undo_none">Não há edição para desfazer</string>
+    <string name="edit_selected">Editar metadados</string>
+    <string name="edit_batch_title">Editar %1$d músicas</string>
+    <string name="edit_batch_hint">Deixe vazio o campo que não quer alterar.</string>
+    <string name="edit_batch_nothing">Nada para alterar. Preencha pelo menos um campo.</string>
+    <string name="edit_batch_done">%1$d de %2$d músicas atualizadas</string>
+    <string name="edit_batch_partial">%1$d músicas atualizadas; %2$d só na Pulsa</string>
+    <string name="edit_batch_failed">Não foi possível atualizar %1$d de %2$d músicas</string>
     <string name="delete_failed">Não foi possível eliminar a música (permissão negada)</string>
 
     <string name="backup_subtitle">Guarda a aprendizagem, memórias e equalizador num ficheiro</string>

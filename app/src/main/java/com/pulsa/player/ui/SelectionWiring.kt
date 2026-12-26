@@ -44,7 +44,9 @@ object SelectionWiring {
         /** Segunda ação da barra (F2b: adicionar à fila). Sem isso, só a de apagar. */
         onExtraAction: ((List<Song>) -> Unit)? = null,
         /** Terceira ação da barra (tocar a seguir). */
-        onThirdAction: ((List<Song>) -> Unit)? = null
+        onThirdAction: ((List<Song>) -> Unit)? = null,
+        /** Quarta ação da barra (editar metadados em lote). Sem isso, não aparece. */
+        onEditAction: ((List<Song>) -> Unit)? = null
     ): SelectionBar? {
         val selection = ItemSelection()
         adapter?.selection = selection
@@ -86,6 +88,19 @@ object SelectionWiring {
                         selection.clear()
                     } else {
                         callback(songs)
+                        selection.clear()
+                    }
+                }
+            },
+            editAction = onEditAction?.let { callback ->
+                {
+                    val songs = adapter?.songs.orEmpty().filter { it.id in selection.snapshot() }
+                    if (songs.isEmpty()) {
+                        selection.clear()
+                    } else {
+                        callback(songs)
+                        // A seleção é zerada na hora, como nas outras ações: o diálogo de
+                        // edição abre por cima e a marcação não diz mais nada a ninguém.
                         selection.clear()
                     }
                 }

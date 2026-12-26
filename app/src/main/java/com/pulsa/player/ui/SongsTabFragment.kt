@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.pulsa.player.R
 import com.pulsa.player.data.Library
+import com.pulsa.player.media.MusicEditor
 import com.pulsa.player.playback.Playback
 import com.pulsa.player.ui.adapter.SongListAdapter
 import com.pulsa.player.core.CrashLogger
@@ -56,7 +57,9 @@ class SongsTabFragment : Fragment(), HighlightSync {
             reload = { load() },
             // F2b: a mesma segunda ação dos vídeos — juntar no fim da fila sem trocar o
             // que está tocando.
-            onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) })
+            onExtraAction = { songs -> SongActions.enqueue(requireContext(), songs) },
+            // Edição em lote: corrigir artista/álbum/gênero/ano do que está marcado.
+            onEditAction = { songs -> MusicEditor.editBatch(requireContext(), songs) { load() } })
         list?.apply {
             layoutManager = LinearLayoutManager(this@SongsTabFragment.context)
             adapter = a
