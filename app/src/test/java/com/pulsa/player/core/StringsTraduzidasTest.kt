@@ -151,9 +151,10 @@ class StringsTraduzidasTest {
         // O nome da playlist de sistema "Favoritas do mês": sem a chave, o `getString` devolve
         // o id do recurso e a playlist nasce chamada "month_favs_playlist" — e é esse nome que
         // o sync casa depois, então a playlist viraria órfã do próprio preenchimento. O pt-PT
-        // fica de fora de propósito: é overlay, e a frase é igual à do pt-BR.
+        // entra mesmo com a frase idêntica à do pt-BR: o lint (`MissingTranslation`) exige a
+        // chave no overlay, e as quatro playlists anteriores que não entraram estão na baseline.
         val novas = listOf("month_favs_playlist")
-        for (locale in listOf("values", "values-en", "values-es")) {
+        for (locale in tradicoes) {
             val xml = leStrings(locale)
             val faltando = novas - chaves(xml)
             assertTrue(

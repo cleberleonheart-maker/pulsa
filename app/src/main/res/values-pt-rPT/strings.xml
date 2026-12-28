@@ -750,4 +750,9 @@
     <string name="radio_stop_format">Desligar Rádio %1$s</string>
     <string name="radio_fav_format">E abrindo a Rádio %1$s com a minha música favorita: %2$s, de %3$s.</string>
     <string name="radio_need_format">Importe músicas para a Rádio %1$s tocar.</string>
+
+    <!-- Idêntica à do pt-BR de propósito: o lint (`MissingTranslation`) exige a chave no
+         overlay — sem ela, a playlist de sistema nasce flagged no CI, como as outras quatro
+         que estão na baseline. Aqui a frase já entra limpa. -->
+    <string name="month_favs_playlist">Favoritas do mês</string>
 </resources>
