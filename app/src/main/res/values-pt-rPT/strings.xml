@@ -14,11 +14,11 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">Chegou a semana de Ano Novo: fogos de artifício e confetes no ecrã, gorro de festa nos avatares e ícone novo no launcher. A decoração fica até ao fim de 1 de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.12.73):
-→ PALAVRA DE ATIVAÇÃO
-• Agora pode gravar a sua própria palavra para acordar o DJ sem tocar no botão Ouvir: vá a Definições → DJ e grave 3 segundos.
-• A palavra funciona junto com o botão Ouvir ou sozinha, e o interruptor decide se está a escutar.
-• Só fica guardado no aparelho a forma da energia da sua voz: nenhum áudio é gravado ou enviado para o servidor.
+    <string name="changelog">Novidades desta versão (5.12.74):
+→ FAVORITAS DO MÊS
+• Playlist de sistema nova: "Favoritas do mês" reúne as músicas que marcou com gosto nos últimos 30 dias e preenche-se sozinha sempre que abre a aplicação.
+• Janela móvel de verdade: deixar de marcar (ou completar 30 dias de marcação) tira a música da lista na passada seguinte — nunca se torna uma cópia do separador Favoritas.
+• Toque-a como qualquer playlist: "virgi, toca a playlist favoritas do mês" ou pelo cartão no separador Playlists.
 </string>
 
     <string name="now_playing">A tocar agora</string>

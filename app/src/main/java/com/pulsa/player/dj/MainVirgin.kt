@@ -36,6 +36,7 @@ import com.pulsa.player.core.Settings
 import com.pulsa.player.core.Pool
 import com.pulsa.player.model.RemoteSongs
 import com.pulsa.player.data.Library
+import com.pulsa.player.data.MonthFavsRules
 import com.pulsa.player.data.VideoLibrary
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.data.StreamHistory
@@ -109,7 +110,6 @@ class MainVirgin(
         private const val VIRGIN_WINDOW_MS = 6000L
         private const val CHAPTER_RESTART_MS = 3000L
         private const val CHAIN_DELAY_MS = 1800L
-        private const val MONTH_MS = 30L * 24 * 60 * 60 * 1000
         private const val AMBIENT_DUCK_FACTOR = 0.2f
 
         /** Relançar antigas: só entra o que está sem toque há 6 meses ou mais. */
@@ -639,7 +639,9 @@ class MainVirgin(
                 PlaylistDb.get(ctx).favorites().map { it.id }.toSet()
             }.getOrDefault(emptySet())
             val monthFavs = runCatching {
-                PlaylistDb.get(ctx).favoritesLikedSince(System.currentTimeMillis() - MONTH_MS)
+                // A janela mora em `MonthFavsRules` junto da playlist de sistema "Favoritas do
+                // mês": mix falado e playlist têm de escolher as mesmas faixas.
+                PlaylistDb.get(ctx).favoritesLikedSince(MonthFavsRules.sinceMs(System.currentTimeMillis()))
             }.getOrDefault(emptyList())
             val pool = if (monthFavs.size >= 3) monthFavs else songs.filter { it.id in favIds }
             val learn = DjLearn.learn(ctx)

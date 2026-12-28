@@ -112,6 +112,22 @@ class PlaylistDb private constructor(context: Context) {
                 // porque uma playlist que o usuário criou não é do sistema.
                 playlistDao.systemWithoutAutoAdd().forEach { playlistDao.setAutoAddFor(it) }
             }
+            // A quinta de sistema ("Favoritas do mês") nasceu depois das outras quatro, então
+            // o aparelho já instalado passa aqui com `countSystem() == 4`: a criação é por
+            // nome, e não pela contagem, senão ela nunca nasceria num aparelho antigo. Se já
+            // existe alguma playlist com o nome — de sistema ou criada pela pessoa — fica como
+            // está: uma playlist alheia não é herdada.
+            val monthFavsName = context.getString(com.pulsa.player.R.string.month_favs_playlist)
+            if (playlistDao.idByName(monthFavsName) == null) {
+                playlistDao.insert(
+                    PlaylistEntity(
+                        name = monthFavsName,
+                        created = System.currentTimeMillis(),
+                        autoAdd = true,
+                        system = true
+                    )
+                )
+            }
         }
     }
 
@@ -122,8 +138,16 @@ class PlaylistDb private constructor(context: Context) {
             val variadasName = context.getString(com.pulsa.player.R.string.variadas_playlist)
             val smartNewName = context.getString(com.pulsa.player.R.string.smart_new_playlist)
             val smartClassicsName = context.getString(com.pulsa.player.R.string.smart_classics_playlist)
+            val monthFavsName = context.getString(com.pulsa.player.R.string.month_favs_playlist)
             val isGospel = Library.isGospel(context, songs)
             targets.forEach { row ->
+                // "Favoritas do mês" sai do `when` de propósito: as outras quatro filtram a
+                // biblioteca passada e só adicionam; ela tem a fonte própria (as curtidas
+                // recentes) e poda a janela rolante — é add + remove, ver [syncMonthFavs].
+                if (row.name == monthFavsName) {
+                    syncMonthFavs(row.id)
+                    return@forEach
+                }
                 val filtered = when (row.name) {
                     gospelName -> songs.filterIndexed { i, _ -> isGospel[i] }
                     variadasName -> songs.filterIndexed { i, _ -> !isGospel[i] }
@@ -139,6 +163,28 @@ class PlaylistDb private constructor(context: Context) {
         // roda a cada abertura do app (MainActivity.seedAutoPlaylists) — é aí que uma faixa
         // nova baixada hoje entra na playlist sem ninguém mexer.
         syncCustomRules(context, songs)
+    }
+
+    /**
+     * "Favoritas do mês": as curtidas dos últimos 30 dias, como janela rolante.
+     *
+     * A fonte são as favoritas (`favoritesLikedSince`), e não a biblioteca passada ao sync —
+     * por isso consulta o banco direto. A poda é o que mantém o nome honesto: quem descurtiu,
+     * ou cuja curtida saiu da janela, sai da playlist na passada seguinte; sem ela a lista
+     * acumularia tudo e viraria uma cópia lenta da aba Favoritas.
+     *
+     * Se a consulta das favoritas falhar, [MonthFavsRules.plan] devolve plano vazio e a
+     * playlist fica intocada — uma leitura quebrada não pode apagar a lista de ninguém.
+     */
+    private fun syncMonthFavs(playlistId: Long) {
+        val favorites = runCatching {
+            favoritesLikedSince(MonthFavsRules.sinceMs(System.currentTimeMillis()))
+        }.getOrNull()
+        val plan = MonthFavsRules.plan(songs(playlistId), favorites)
+        db.runInTransaction {
+            if (plan.add.isNotEmpty()) addAllMissingSongs(playlistId, plan.add)
+            if (plan.removeIds.isNotEmpty()) songDao.deleteByIds(playlistId, plan.removeIds)
+        }
     }
 
     /** Aplica as regras de preenchimento automático que o usuário criou (tabela `playlist_auto_rules`). */
@@ -158,15 +204,22 @@ class PlaylistDb private constructor(context: Context) {
     fun syncAutoPlaylist(context: Context, playlistId: Long, songs: List<Song>) {
         val row = playlistDao.rowById(playlistId)
         if (row != null && row.autoAdd == 1) {
-            val gospelName = context.getString(com.pulsa.player.R.string.gospel_playlist)
-            val variadasName = context.getString(com.pulsa.player.R.string.variadas_playlist)
-            val isGospel = Library.isGospel(context, songs)
-            val filtered = when (row.name) {
-                gospelName -> songs.filterIndexed { i, _ -> isGospel[i] }
-                variadasName -> songs.filterIndexed { i, _ -> !isGospel[i] }
-                else -> songs
+            // Mesmo desvio do "Favoritas do mês" do `syncAutoSongs`: abrir a playlist é o
+            // momento em que a pessoa espera ver as curtidas novas já dentro (e as velhas
+            // fora da janela já fora).
+            if (row.name == context.getString(com.pulsa.player.R.string.month_favs_playlist)) {
+                syncMonthFavs(playlistId)
+            } else {
+                val gospelName = context.getString(com.pulsa.player.R.string.gospel_playlist)
+                val variadasName = context.getString(com.pulsa.player.R.string.variadas_playlist)
+                val isGospel = Library.isGospel(context, songs)
+                val filtered = when (row.name) {
+                    gospelName -> songs.filterIndexed { i, _ -> isGospel[i] }
+                    variadasName -> songs.filterIndexed { i, _ -> !isGospel[i] }
+                    else -> songs
+                }
+                addAllMissingSongs(playlistId, filtered)
             }
-            addAllMissingSongs(playlistId, filtered)
         }
         // Igual ao `syncAutoSongs`: a regra do usuário não depende do `auto_add`. Um `return`
         // no bloco acima não pode sumir com isto — abrir a playlist é o momento em que a

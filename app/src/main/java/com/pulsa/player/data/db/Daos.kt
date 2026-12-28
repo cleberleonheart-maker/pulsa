@@ -79,6 +79,15 @@ interface PlaylistSongDao {
     @Query("DELETE FROM playlist_songs WHERE playlist_id = :playlistId")
     fun deletePlaylistSongs(playlistId: Long)
 
+    /**
+     * Remove faixas específicas de uma playlist — a poda da janela rolante de "Favoritas do
+     * mês" (`MonthFavsRules.plan`). Por ids e não por `NOT IN (:keep)`: uma lista vazia num
+     * `IN`/`NOT IN` é erro de sintaxe no SQLite, e o caso "nenhuma favorita no mês" chega
+     * justamente com a lista de manter vazia. Quem chama só invoca com a lista não vazia.
+     */
+    @Query("DELETE FROM playlist_songs WHERE playlist_id = :playlistId AND song_id IN (:ids)")
+    fun deleteByIds(playlistId: Long, ids: List<Long>)
+
     @Query("DELETE FROM playlist_songs WHERE song_id = :songId")
     fun removeFromAll(songId: Long)
 

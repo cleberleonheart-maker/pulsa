@@ -30,6 +30,7 @@ import com.pulsa.player.core.Permissions
 import com.pulsa.player.core.Settings
 import com.pulsa.player.core.Pool
 import com.pulsa.player.data.Library
+import com.pulsa.player.data.MonthFavsRules
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.data.StreamHistory
 import com.pulsa.player.data.VideoLibrary
@@ -83,7 +84,6 @@ class DjSession(
         const val REQ_STORAGE = 1002
         private const val RESUME_LISTENER_DELAY_MS = 800L
         private const val CHAIN_DELAY_MS = 1800L
-        private const val MONTH_MS = 30L * 24 * 60 * 60 * 1000
 
         /** F2 · Vídeo por voz: o quanto "volta o filme" recua quando não há 30s na frase. */
         private const val VIDEO_BACK_MS = 30_000L
@@ -399,7 +399,9 @@ class DjSession(
                 PlaylistDb.get(ctx).favorites().map { it.id }.toSet()
             }.getOrDefault(emptySet())
             val monthFavs = runCatching {
-                PlaylistDb.get(ctx).favoritesLikedSince(System.currentTimeMillis() - MONTH_MS)
+                // A janela mora em `MonthFavsRules` junto da playlist de sistema "Favoritas do
+                // mês": mix falado e playlist têm de escolher as mesmas faixas.
+                PlaylistDb.get(ctx).favoritesLikedSince(MonthFavsRules.sinceMs(System.currentTimeMillis()))
             }.getOrDefault(emptyList())
             val pool = if (monthFavs.size >= 3) monthFavs else songs.filter { it.id in favIds }
             val learn = DjLearn.learn(ctx)

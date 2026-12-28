@@ -37,11 +37,11 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">A semana de Ano Novo chegou: fogos de artifício e confetes na tela, chapéu de festa nos avatares e ícone novo no launcher. A decoração fica até o fim de 1º de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.12.73):
-→ PALAVRA DE ATIVAÇÃO
-• Agora você pode gravar sua própria palavra para acordar o DJ sem tocar no botão Ouvir: vá em Configurações → DJ e grave 3 segundos.
-• A palavra funciona junto com o botão Ouvir ou sozinha, e o interruptor decide se ela está escutando.
-• Só fica guardada no aparelho a forma da energia da sua voz: nenhum áudio é salvo ou enviado para o servidor.
+    <string name="changelog">Novidades desta versão (5.12.74):
+→ FAVORITAS DO MÊS
+• Playlist de sistema nova: "Favoritas do mês" reúne as músicas que você curtiu nos últimos 30 dias e se preenche sozinha toda vez que você abre o app.
+• Janela rolante de verdade: deixar de curtir (ou completar 30 dias de curtida) tira a música da lista na passada seguinte — ela não vira uma cópia da aba Favoritas.
+• Toque como qualquer playlist: "virgi, toca a playlist favoritas do mês" ou pelo cartão na aba Playlists.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -1324,6 +1324,7 @@
 
     <string name="smart_new_playlist">Novidades</string>
     <string name="smart_classics_playlist">Clássicos</string>
+    <string name="month_favs_playlist">Favoritas do mês</string>
 
     <string name="dj_suggest_button">Sugerir com IA</string>
     <string name="dj_suggest_title">Virgin Sugere (IA)</string>

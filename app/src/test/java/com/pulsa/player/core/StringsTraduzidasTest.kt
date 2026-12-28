@@ -147,6 +147,23 @@ class StringsTraduzidasTest {
     }
 
     @Test
+    fun favoritasDoMesExisteNasTraducoes() {
+        // O nome da playlist de sistema "Favoritas do mês": sem a chave, o `getString` devolve
+        // o id do recurso e a playlist nasce chamada "month_favs_playlist" — e é esse nome que
+        // o sync casa depois, então a playlist viraria órfã do próprio preenchimento. O pt-PT
+        // fica de fora de propósito: é overlay, e a frase é igual à do pt-BR.
+        val novas = listOf("month_favs_playlist")
+        for (locale in listOf("values", "values-en", "values-es")) {
+            val xml = leStrings(locale)
+            val faltando = novas - chaves(xml)
+            assertTrue(
+                "$locale está sem ${faltando.size} string(s) nova(s): $faltando",
+                faltando.isEmpty()
+            )
+        }
+    }
+
+    @Test
     fun traducaoPortuguesaCobreOsQuatroFluxos() {
         val fluxo = listOf(
             "btn_party", "btn_relax", "v_relax_msg", "v_sleep_sub",
