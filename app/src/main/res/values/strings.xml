@@ -37,11 +37,9 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">A semana de Ano Novo chegou: fogos de artifício e confetes na tela, chapéu de festa nos avatares e ícone novo no launcher. A decoração fica até o fim de 1º de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.12.74):
-→ FAVORITAS DO MÊS
-• Playlist de sistema nova: "Favoritas do mês" reúne as músicas que você curtiu nos últimos 30 dias e se preenche sozinha toda vez que você abre o app.
-• Janela rolante de verdade: deixar de curtir (ou completar 30 dias de curtida) tira a música da lista na passada seguinte — ela não vira uma cópia da aba Favoritas.
-• Toque como qualquer playlist: "virgi, toca a playlist favoritas do mês" ou pelo cartão na aba Playlists.
+    <string name="changelog">Novidades desta versão (5.12.75):
+→ PUBLICAÇÃO
+• Versão técnica de validação: nenhuma mudança de música. Ela existe só para provar que a esteira de release — com o token novo do site — publica de ponta a ponta.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
