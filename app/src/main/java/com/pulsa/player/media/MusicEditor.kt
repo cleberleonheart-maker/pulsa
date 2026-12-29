@@ -105,7 +105,10 @@ object MusicEditor {
         coverRemove.visibility = if (hasManual) View.VISIBLE else View.GONE
 
         coverChange.setOnClickListener {
-            val activity = context as? Activity
+            // O seletor é um launcher do `MainActivity` (o registro de resultado só pode
+            // existir antes do STARTED, e quem o registra é a Activity hospedeira) — o
+            // cast é o mesmo do `save()`, não um `Activity` genérico.
+            val activity = (context as? Activity) as? MainActivity
             if (activity == null || activity.isFinishing || activity.isDestroyed) {
                 return@setOnClickListener
             }
