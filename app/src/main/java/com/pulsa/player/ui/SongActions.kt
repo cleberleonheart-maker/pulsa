@@ -219,7 +219,9 @@ fun show(
                     .inflate(R.layout.dialog_rename_song, null, false)
                 val nameInput = input.findViewById<EditText>(R.id.rename_input)
                 nameInput.setText(proposed ?: "")
-                nameInput.setSelection(nameInput.text()?.length ?: 0)
+                // Propriedade sintética, não função: `getText()` vira `text` no Kotlin,
+                // e `text()` compila como "invocar Editable como função".
+                nameInput.setSelection(nameInput.text?.length ?: 0)
                 val dialog = MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.edit_rename)
                     .setView(input)
