@@ -331,6 +331,11 @@
     <string name="edit_cover_set">Portada actualizada</string>
     <string name="edit_cover_removed">Portada manual quitada</string>
     <string name="edit_cover_failed">No se pudo leer la imagen</string>
+    <string name="edit_rename">Renombrar archivo</string>
+    <string name="edit_rename_done">Archivo renombrado</string>
+    <string name="edit_rename_denied">El sistema no permitió renombrar el archivo</string>
+    <string name="edit_rename_not_local">Solo los archivos de música del dispositivo se pueden renombrar</string>
+    <string name="edit_rename_empty">Introduzca un nombre</string>
 
     <string name="delete_song">Eliminar canción</string>
     <string name="delete_song_confirm">¿Eliminar "%1$s" del dispositivo? Esta acción no se puede deshacer.</string>

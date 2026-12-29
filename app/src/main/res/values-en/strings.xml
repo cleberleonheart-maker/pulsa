@@ -331,6 +331,11 @@
     <string name="edit_cover_set">Cover updated</string>
     <string name="edit_cover_removed">Manual cover removed</string>
     <string name="edit_cover_failed">Couldn\'t read the image</string>
+    <string name="edit_rename">Rename file</string>
+    <string name="edit_rename_done">File renamed</string>
+    <string name="edit_rename_denied">The system didn\'t allow renaming the file</string>
+    <string name="edit_rename_not_local">Only music files on the device can be renamed</string>
+    <string name="edit_rename_empty">Enter a name</string>
 
     <string name="delete_song">Delete song</string>
     <string name="delete_song_confirm">Delete "%1$s" from the device? This action cannot be undone.</string>

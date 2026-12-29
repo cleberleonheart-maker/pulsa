@@ -119,6 +119,11 @@
     <string name="edit_cover_set">Capa atualizada</string>
     <string name="edit_cover_removed">Capa manual removida</string>
     <string name="edit_cover_failed">Não foi possível ler a imagem</string>
+    <string name="edit_rename">Renomear ficheiro</string>
+    <string name="edit_rename_done">Ficheiro renomeado</string>
+    <string name="edit_rename_denied">O sistema não permitiu renomear o ficheiro</string>
+    <string name="edit_rename_not_local">Só os ficheiros de música no aparelho podem ser renomeados</string>
+    <string name="edit_rename_empty">Indique um nome</string>
     <string name="delete_failed">Não foi possível eliminar a música (permissão negada)</string>
 
     <string name="backup_subtitle">Guarda a aprendizagem, memórias e equalizador num ficheiro</string>

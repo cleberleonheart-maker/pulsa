@@ -57,6 +57,9 @@ object MusicEditor {
     @Volatile
     private var pendingCover: CoverPending? = null
 
+    @Volatile
+    private var pendingRename: RenamePending? = null
+
     private val pendingLock = Any()
 
     /**
@@ -257,6 +260,15 @@ object MusicEditor {
         }
         if (pu != null) {
             onUndoWriteResult(pu, granted)
+            return
+        }
+        val pr = synchronized(pendingLock) {
+            val cur = pendingRename
+            pendingRename = null
+            cur
+        }
+        if (pr != null) {
+            onRenameWriteResult(pr, granted)
             return
         }
         val p = synchronized(pendingLock) {
@@ -843,6 +855,78 @@ object MusicEditor {
         // A faixa que está tocando também precisa ver o nome antigo: `refreshCurrentMeta`
         // lê o Room e aplica na main por conta própria — pode vir de qualquer thread.
         Playback.refreshCurrentMeta()
+    }
+
+    // ---- Renomear arquivo (fase 4) ------------------------------------------------------
+    //
+    // Renomear é o `DISPLAY_NAME` do MediaStore: com a permissão, o provider renomeia
+    // o arquivo e atualiza o próprio índice. A escada é a mesma da edição (update
+    // direto → consentimento → recusa honesta), mas o desfecho negativo aqui não tem
+    // meio-termo: ou o arquivo mudou de nome, ou a resposta é "o sistema não permitiu".
+    // O spike no aparelho responde se o consentimento do Android 11+ cobre rename de
+    // arquivo que o app não criou — a mensagem já está pronta para os dois mundos.
+
+    private class RenamePending(
+        val app: Context,
+        val song: Song,
+        val newName: String,
+        val onDone: (Boolean) -> Unit
+    )
+
+    /** As tags efetivas da faixa — o diálogo de renomear sugere a partir delas. */
+    fun loadTags(context: Context, song: Song): TagSnapshot = load(context, song)
+
+    fun applyRename(context: Context, song: Song, newName: String, onDone: (Boolean) -> Unit) {
+        val app = context.applicationContext
+        val activity = (context as? Activity) as? MainActivity
+        CrashLogger.writeLog(app, "EDIT-RENAME: song=${song.id} -> $newName")
+        Pool.post {
+            if (tryRename(app, song, newName)) {
+                CrashLogger.writeLog(app, "EDIT-RENAME: OK direto")
+                Pool.onUi { onDone(true) }
+                return@post
+            }
+            // A checagem de SDK mora AQUI, no método da chamada — a lição do lote.
+            if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                CrashLogger.writeLog(app, "EDIT-RENAME: sem caminho de consentimento; negado")
+                Pool.onUi { onDone(false) }
+                return@post
+            }
+            val consent = runCatching {
+                MediaStore.createWriteRequest(app.contentResolver, listOf(uri(song.id)))
+            }.getOrNull()
+            if (consent == null) {
+                CrashLogger.writeLog(app, "EDIT-RENAME: createWriteRequest null; negado")
+                Pool.onUi { onDone(false) }
+                return@post
+            }
+            synchronized(pendingLock) { pendingRename = RenamePending(app, song, newName, onDone) }
+            runCatching {
+                Pool.onUi { activity.launchWriteRequest(consent.intentSender) }
+            }.onFailure {
+                synchronized(pendingLock) { pendingRename = null }
+                CrashLogger.writeLog(app, "EDIT-RENAME: erro ao lancar dialog; negado")
+                Pool.onUi { onDone(false) }
+            }
+        }
+    }
+
+    private fun tryRename(app: Context, song: Song, newName: String): Boolean =
+        runCatching {
+            val values = ContentValues().apply {
+                put(MediaStore.Audio.Media.DISPLAY_NAME, newName)
+            }
+            app.contentResolver.update(uri(song.id), values, null, null) > 0
+        }.getOrDefault(false)
+
+    /** O resultado do consentimento do sistema para o renomear. */
+    private fun onRenameWriteResult(p: RenamePending, granted: Boolean) {
+        CrashLogger.writeLog(p.app, "EDIT-RENAME: consent granted=$granted song=${p.song.id}")
+        Pool.post {
+            // Recusa não pergunta de novo: a resposta é a negativa honesta.
+            val ok = granted && tryRename(p.app, p.song, p.newName)
+            Pool.onUi { p.onDone(ok) }
+        }
     }
 
     // ---- Capa manual (editor) ---------------------------------------------------------

@@ -1,9 +1,12 @@
 package com.pulsa.player.ui
 
+import android.app.AlertDialog
 import android.content.ContentUris
 import android.content.Context
 import android.media.RingtoneManager
 import android.provider.MediaStore
+import android.view.LayoutInflater
+import android.widget.EditText
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.ConverterActivity
 import com.pulsa.player.R
@@ -12,6 +15,7 @@ import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.data.VideoLibrary
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
+import com.pulsa.player.media.FileNamer
 import com.pulsa.player.media.MusicDeleter
 import com.pulsa.player.media.MusicEditor
 import com.pulsa.player.audio.RingtoneSetter
@@ -69,6 +73,7 @@ fun show(
             context.getString(R.string.ringtone_notification),
             context.getString(R.string.ringtone_alarm),
             context.getString(R.string.edit_song),
+            context.getString(R.string.edit_rename),
             // O rollback aparece sempre que o menu aparece: o item esconder-se por uma
             // checagem que envelhece é pior do que um toque que diz "não há edição para
             // desfazer". Quem lê o histórico de verdade é o `confirmUndo`, já na pool.
@@ -98,8 +103,9 @@ fun show(
                     8 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_NOTIFICATION)
                     9 -> RingtoneSetter.setAs(context, song, RingtoneManager.TYPE_ALARM)
                     10 -> MusicEditor.edit(context, song, onDeleted)
-                    11 -> confirmUndo(context, song, onDeleted)
-                    12 -> confirmDelete(context, song, onDeleted)
+                    11 -> confirmRename(context, song, onDeleted)
+                    12 -> confirmUndo(context, song, onDeleted)
+                    13 -> confirmDelete(context, song, onDeleted)
                     else -> extra?.second?.invoke()
                 }
                 dialog.dismiss()
@@ -189,6 +195,61 @@ fun show(
             if (video) "video/*" else "audio/*",
             context.getString(if (video) R.string.share_video_file else R.string.share_audio_file)
         )
+    }
+
+    /**
+     * "Renomear arquivo": sugere `Artista - Título.ext` a partir das tags efetivas,
+     * num diálogo editável. Só arquivo local tem renome no aparelho — stream, rádio
+     * e podcast dizem isso em vez de falhar calado (`FileNamer.isLocalFilePath`).
+     */
+    private fun confirmRename(context: Context, song: Song, onDeleted: (() -> Unit)?) {
+        val app = context.applicationContext
+        Pool.post {
+            if (!FileNamer.isLocalFilePath(song.path)) {
+                Pool.onUi { toast(context, R.string.edit_rename_not_local) }
+                return@post
+            }
+            val tags = runCatching { MusicEditor.loadTags(app, song) }.getOrNull()
+            val ext = FileNamer.extensionOf(song.path)
+            val proposed = FileNamer.proposedName(
+                tags?.title ?: song.title, tags?.artist ?: song.artist, ext
+            )
+            Pool.onUi {
+                val input = LayoutInflater.from(context)
+                    .inflate(R.layout.dialog_rename_song, null, false)
+                val nameInput = input.findViewById<EditText>(R.id.rename_input)
+                nameInput.setText(proposed ?: "")
+                nameInput.setSelection(nameInput.text()?.length ?: 0)
+                val dialog = MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.edit_rename)
+                    .setView(input)
+                    .setPositiveButton(R.string.save, null)
+                    .setNegativeButton(R.string.cancel, null)
+                    .create()
+                dialog.setOnShowListener {
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                        val newName = FileNamer.finalName(nameInput.text.toString(), ext)
+                        if (newName == null) {
+                            nameInput.error = context.getString(R.string.edit_rename_empty)
+                            return@setOnClickListener
+                        }
+                        dialog.dismiss()
+                        MusicEditor.applyRename(context, song, newName) { ok ->
+                            toast(
+                                context,
+                                if (ok) R.string.edit_rename_done else R.string.edit_rename_denied
+                            )
+                            if (ok) onDeleted?.invoke()
+                        }
+                    }
+                }
+                dialog.show()
+            }
+        }
+    }
+
+    private fun toast(context: Context, res: Int) {
+        android.widget.Toast.makeText(context, res, android.widget.Toast.LENGTH_SHORT).show()
     }
 
     /**
