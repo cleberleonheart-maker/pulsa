@@ -326,6 +326,11 @@
     <string name="edit_batch_failed">Couldn\'t update %1$d of %2$d songs</string>
     <string name="edit_undo_confirm_msg">The song goes back to: %1$s.</string>
     <string name="edit_undo_revert">Undo</string>
+    <string name="edit_cover_change">Change cover</string>
+    <string name="edit_cover_remove">Remove manual cover</string>
+    <string name="edit_cover_set">Cover updated</string>
+    <string name="edit_cover_removed">Manual cover removed</string>
+    <string name="edit_cover_failed">Couldn\'t read the image</string>
 
     <string name="delete_song">Delete song</string>
     <string name="delete_song_confirm">Delete "%1$s" from the device? This action cannot be undone.</string>

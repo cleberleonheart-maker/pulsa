@@ -326,6 +326,11 @@
     <string name="edit_batch_failed">No se pudieron actualizar %1$d de %2$d canciones</string>
     <string name="edit_undo_confirm_msg">La canción vuelve a: %1$s.</string>
     <string name="edit_undo_revert">Revertir</string>
+    <string name="edit_cover_change">Cambiar portada</string>
+    <string name="edit_cover_remove">Quitar portada manual</string>
+    <string name="edit_cover_set">Portada actualizada</string>
+    <string name="edit_cover_removed">Portada manual quitada</string>
+    <string name="edit_cover_failed">No se pudo leer la imagen</string>
 
     <string name="delete_song">Eliminar canción</string>
     <string name="delete_song_confirm">¿Eliminar "%1$s" del dispositivo? Esta acción no se puede deshacer.</string>

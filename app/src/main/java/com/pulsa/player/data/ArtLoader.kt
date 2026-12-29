@@ -28,7 +28,7 @@ object ArtLoader {
         File(context.cacheDir, "art").apply { if (!exists()) mkdirs() }
 
     private fun artFile(context: Context, albumId: Long): File =
-        File(artDir(context), "$albumId.jpg")
+        File(artDir(context), "${ArtKeys.albumFile(albumId)}.jpg")
 
     /**
      * F2b — arquivo da miniatura de vídeo.
@@ -38,7 +38,7 @@ object ArtLoader {
      * colidiam no mesmo arquivo e a capa de um álbum aparecia como miniatura de vídeo.
      */
     private fun videoArtFile(context: Context, videoId: Long): File =
-        File(artDir(context), "v$videoId.jpg")
+        File(artDir(context), "${ArtKeys.video(videoId)}.jpg")
 
     fun load(albumId: Long, path: String, imageView: ImageView) {
         // F2b: vídeo não tem álbum, então `Video.toSong` grava `albumId = 0` e o atalho
@@ -250,15 +250,48 @@ object ArtLoader {
     fun hasArt(context: Context, albumId: Long): Boolean =
         albumId > 0L && artFile(context, albumId).exists()
 
-    fun trackKey(songId: Long): String = "t$songId"
+    fun trackKey(songId: Long): String = ArtKeys.track(songId)
 
-    fun artistKey(name: String): String = "a" + name.trim().lowercase().hashCode()
+    fun artistKey(name: String): String = ArtKeys.artist(name)
+
+    /**
+     * Capa manual (escolhida pelo usuário no editor de música): `m<id>`. O arquivo
+     * mora na mesma pasta `art/`, com prefixo próprio ([ArtKeys] explica por que cinco
+     * namespaces dividem a mesma pasta de ids).
+     */
+    fun manualKey(songId: Long): String = ArtKeys.manual(songId)
 
     private fun namedArtFile(context: Context, key: String): File =
         File(artDir(context), "$key.jpg")
 
     fun hasTrackArt(context: Context, songId: Long): Boolean =
         namedArtFile(context, trackKey(songId)).exists()
+
+    fun hasManualArt(context: Context, songId: Long): Boolean =
+        namedArtFile(context, manualKey(songId)).exists()
+
+    /**
+     * Grava a capa que o usuário escolheu para a faixa (`m<id>.jpg`). O caminho de
+     * leitura ([decodeForSong]/[loadSong]) passa a dar a ela precedência sobre `t<id>`,
+     * o álbum e a arte embutida — então todas as telas (listas, mini player, tela
+     * cheia, notificação, Cast, cartão de compartilhar) pegam a capa nova sem trocar
+     * nenhum call site, o mesmo mecanismo que já faz o `CoverWorker` funcionar.
+     */
+    fun putManualArt(context: Context, songId: Long, bitmap: Bitmap): Boolean =
+        putNamed(context, manualKey(songId), bitmap)
+
+    /**
+     * Tira a capa manual. Também descarta o bitmap da faixa da memória: conforme a
+     * corrida, o [loadSong] pode ter guardado na chave da faixa o que o
+     * [decodeForSong] devolveu — e deixar isso aí manteria a capa manual na tela
+     * depois de apagá-la, até o processo reiniciar.
+     */
+    fun clearManualArt(context: Context, songId: Long) {
+        val key = manualKey(songId)
+        runCatching { namedArtFile(context, key).delete() }
+        namedCache.remove(key)
+        namedCache.remove(trackKey(songId))
+    }
 
     fun hasArtistArt(context: Context, name: String): Boolean =
         name.isNotBlank() && namedArtFile(context, artistKey(name)).exists()
@@ -282,6 +315,12 @@ object ArtLoader {
     }
 
     fun decodeForSong(context: Context, song: Song): Bitmap? {
+        // Manual primeiro: o que o usuário escolheu vence o que foi baixado, o álbum
+        // e a arte embutida no arquivo.
+        val manual = namedArtFile(context, manualKey(song.id))
+        if (manual.exists()) {
+            runCatching { BitmapFactory.decodeFile(manual.absolutePath) }.getOrNull()?.let { return it }
+        }
         val file = namedArtFile(context, trackKey(song.id))
         if (file.exists()) {
             runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()?.let { return it }
@@ -301,6 +340,14 @@ object ArtLoader {
             loadVideoFrame(videoId, imageView)
             return
         }
+        // Capa manual também em memória antes do disco: o que o usuário escolheu
+        // vence o que foi baixado, sem esperar a thread de IO.
+        val manual = manualKey(song.id)
+        namedCache.get(manual)?.let {
+            imageView.setImageBitmap(it)
+            imageView.clearColorFilter()
+            return
+        }
         val key = trackKey(song.id)
         namedCache.get(key)?.let { cached ->
             imageView.setImageBitmap(cached)
@@ -311,11 +358,14 @@ object ArtLoader {
         val context = imageView.context.applicationContext
         Pool.post {
             val bitmap = decodeForSong(context, song)
+            val isManual = hasManualArt(context, song.id)
             val fallback = if (bitmap == null) cache.get(song.albumId) else null
             Pool.onUi {
                 if (imageView.tag != key) return@onUi
                 if (bitmap != null) {
-                    namedCache.put(key, bitmap)
+                    // O resultado manual NÃO é gravado na chave da faixa: senão, apagar
+                    // a capa manual depois deixaria o bitmap dela preso na memória.
+                    if (!isManual) namedCache.put(key, bitmap)
                     imageView.setImageBitmap(bitmap)
                     imageView.clearColorFilter()
                 } else if (fallback != null) {

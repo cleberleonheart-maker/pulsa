@@ -9,15 +9,22 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.ContentUris
 import android.content.ContentValues
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.view.LayoutInflater
+import android.view.View
+import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.Toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pulsa.player.MainActivity
 import com.pulsa.player.R
+import com.pulsa.player.data.ArtLoader
 import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.data.db.SongMetaHistoryEntity
 import com.pulsa.player.model.Song
@@ -47,6 +54,9 @@ object MusicEditor {
     @Volatile
     private var pendingUndo: UndoPending? = null
 
+    @Volatile
+    private var pendingCover: CoverPending? = null
+
     private val pendingLock = Any()
 
     /**
@@ -58,15 +68,27 @@ object MusicEditor {
     fun edit(context: Context, song: Song, onChanged: (() -> Unit)?) {
         Pool.post {
             val tags = load(context, song)
+            // A capa acompanha as tags na mesma passada de fundo: `decodeForSong` já
+            // ordena manual > faixa > álbum > embutida, então o preview mostra a mesma
+            // arte que as telas mostram.
+            val cover = runCatching { ArtLoader.decodeForSong(context, song) }.getOrNull()
+            val hasManual = runCatching { ArtLoader.hasManualArt(context, song.id) }.getOrDefault(false)
             Pool.onUi {
                 val activity = context as? Activity
                 if (activity != null && (activity.isFinishing || activity.isDestroyed)) return@onUi
-                showDialog(context, song, tags, onChanged)
+                showDialog(context, song, tags, cover, hasManual, onChanged)
             }
         }
     }
 
-    private fun showDialog(context: Context, song: Song, tags: TagSnapshot, onChanged: (() -> Unit)?) {
+    private fun showDialog(
+        context: Context,
+        song: Song,
+        tags: TagSnapshot,
+        cover: Bitmap?,
+        hasManual: Boolean,
+        onChanged: (() -> Unit)?
+    ) {
         val input = LayoutInflater.from(context).inflate(R.layout.dialog_edit_song, null, false)
         val titleInput = input.findViewById<EditText>(R.id.edit_title_input)
         val artistInput = input.findViewById<EditText>(R.id.edit_artist_input)
@@ -75,6 +97,39 @@ object MusicEditor {
         val yearInput = input.findViewById<EditText>(R.id.edit_year_input)
         val genreInput = input.findViewById<EditText>(R.id.edit_genre_input)
         val composerInput = input.findViewById<EditText>(R.id.edit_composer_input)
+        val coverPreview = input.findViewById<ImageView>(R.id.edit_cover_preview)
+        val coverChange = input.findViewById<Button>(R.id.edit_cover_change)
+        val coverRemove = input.findViewById<Button>(R.id.edit_cover_remove)
+        if (cover != null) coverPreview.setImageBitmap(cover)
+        else coverPreview.setImageResource(R.drawable.ic_music_note)
+        coverRemove.visibility = if (hasManual) View.VISIBLE else View.GONE
+
+        coverChange.setOnClickListener {
+            val activity = context as? Activity
+            if (activity == null || activity.isFinishing || activity.isDestroyed) {
+                return@setOnClickListener
+            }
+            synchronized(pendingLock) {
+                pendingCover = CoverPending(
+                    context.applicationContext, song, coverPreview, coverRemove, onChanged
+                )
+            }
+            activity.launchCoverPick()
+        }
+        coverRemove.setOnClickListener {
+            val app = context.applicationContext
+            Pool.post {
+                ArtLoader.clearManualArt(app, song.id)
+                val next = runCatching { ArtLoader.decodeForSong(app, song) }.getOrNull()
+                Pool.onUi {
+                    coverRemove.visibility = View.GONE
+                    if (next != null) coverPreview.setImageBitmap(next)
+                    else coverPreview.setImageResource(R.drawable.ic_music_note)
+                    Toast.makeText(app, R.string.edit_cover_removed, Toast.LENGTH_SHORT).show()
+                    onChanged?.invoke()
+                }
+            }
+        }
 
         titleInput.setText(tags.title)
         artistInput.setText(tags.artist)
@@ -786,6 +841,65 @@ object MusicEditor {
         // lê o Room e aplica na main por conta própria — pode vir de qualquer thread.
         Playback.refreshCurrentMeta()
     }
+
+    // ---- Capa manual (editor) ---------------------------------------------------------
+
+    private class CoverPending(
+        val app: Context,
+        val song: Song,
+        val preview: ImageView,
+        val removeButton: Button,
+        val onChanged: (() -> Unit)?
+    )
+
+    /**
+     * Resultado do seletor de imagem do sistema para a capa manual. `null` é cancelamento
+     * — não aconteceu nada e não há toast: cancelar o seletor não é erro (a mesma lição
+     * do `MusicDeleter`, em que "permissão negada" era mentira para quem só disse não).
+     */
+    fun onCoverPickResult(uri: Uri?) {
+        val p = synchronized(pendingLock) {
+            val cur = pendingCover
+            pendingCover = null
+            cur
+        } ?: return
+        if (uri == null) return
+        Pool.post {
+            // Decode em duas passagens (o mesmo do avatar no `PerfilActivity`): foto de
+            // 12 MP sem amostragem comeriam ~50 MB para virar capa de 512 px.
+            val bmp = decodeSampled(p.app, uri, 512, 512)
+            val ok = bmp != null && ArtLoader.putManualArt(p.app, p.song.id, bmp)
+            val shown = if (ok) {
+                runCatching { ArtLoader.decodeForSong(p.app, p.song) }.getOrNull()
+            } else null
+            Pool.onUi {
+                if (!ok) {
+                    Toast.makeText(p.app, R.string.edit_cover_failed, Toast.LENGTH_SHORT).show()
+                    return@onUi
+                }
+                p.preview.setImageBitmap(shown ?: bmp)
+                p.removeButton.visibility = View.VISIBLE
+                Toast.makeText(p.app, R.string.edit_cover_set, Toast.LENGTH_SHORT).show()
+                p.onChanged?.invoke()
+            }
+        }
+    }
+
+    private fun decodeSampled(app: Context, uri: Uri, maxW: Int, maxH: Int): Bitmap? =
+        runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            app.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, bounds)
+            }
+            var sample = 1
+            while (bounds.outWidth / sample > maxW * 2 || bounds.outHeight / sample > maxH * 2) {
+                sample *= 2
+            }
+            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+            app.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, opts)
+            }
+        }.getOrNull()
 
     private fun uri(songId: Long): android.net.Uri {
         return ContentUris.withAppendedId(

@@ -119,6 +119,23 @@ class MainActivity : AppCompatActivity(), Playback.Listener {
         }
 
     /**
+     * Seletor de imagem para a capa manual do diálogo de edição de música (plano de
+     * metadados, fase 3). `GetContent` e não `PickVisualMedia`: este exige
+     * androidx.activity 1.7+ e o projeto não declara essa versão; o `GetContent` já
+     * serve a foto do avatar no `PerfilActivity`, abre o mesmo seletor do sistema e
+     * não precisa de permissão. Quem casa o resultado com a faixa é o `MusicEditor`
+     * (a pendência vive lá, como as demais).
+     */
+    private val coverPickLauncher =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            MusicEditor.onCoverPickResult(uri)
+        }
+
+    fun launchCoverPick() {
+        coverPickLauncher.launch("image/*")
+    }
+
+    /**
      * Exclusão de música vinda do menu da faixa (Excluir).
      *
      * Do Android 11 em diante o app não apaga direto arquivo que não criou, e o

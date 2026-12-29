@@ -11,6 +11,53 @@
         android:paddingHorizontal="24dp"
         android:paddingVertical="4dp">
 
+        <!--
+            Capa manual (fase 3 do plano de metadados). O preview mostra a mesma arte
+            das telas (manual > faixa > álbum > embutida); "Trocar capa" abre o seletor
+            do sistema e "Remover" só aparece quando a capa manual é a que está valendo.
+            A arte fica no cache do app (`m<id>.jpg`) — gravá-la DENTRO do arquivo
+            exigiria escrita no arquivo, que é matter de SAF (adiado no plano).
+        -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/edit_cover_preview"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:background="@drawable/bg_input"
+                android:contentDescription="@null"
+                android:padding="4dp"
+                android:scaleType="centerCrop" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/edit_cover_change"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/edit_cover_change" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/edit_cover_remove"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/edit_cover_remove"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
         <EditText
             android:id="@+id/edit_title_input"
             android:layout_width="match_parent"
