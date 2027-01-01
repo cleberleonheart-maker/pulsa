@@ -37,10 +37,10 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">A semana de Ano Novo chegou: fogos de artifício e confetes na tela, chapéu de festa nos avatares e ícone novo no launcher. A decoração fica até o fim de 1º de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.13.1):
+    <string name="changelog">Novidades desta versão (5.13.2):
 → RENOMEAR ARQUIVO
-• O renomear só confirma depois de reler o arquivo: um MP3 sem informação de artista podia receber "arquivo renomeado" sem mudar de nome.
-• Se o arquivo já tem o nome que você digitou, o app diz isso em vez de prometer uma mudança que não acontece.
+• Arquivo de outro aplicativo agora pede a permissão do sistema antes de renomear — o app não promete mais um renomear que o sistema recusou em silêncio.
+• Depois de renomear, a lista mostra o nome novo: o renomear termina com uma leitura de volta do arquivo.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
