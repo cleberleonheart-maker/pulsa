@@ -342,6 +342,7 @@
     <string name="edit_rename_denied">El sistema no permitió renombrar el archivo</string>
     <string name="edit_rename_not_local">Solo los archivos de música del dispositivo se pueden renombrar</string>
     <string name="edit_rename_empty">Introduzca un nombre</string>
+    <string name="edit_rename_same">El archivo ya tiene ese nombre</string>
 
     <string name="delete_song">Eliminar canción</string>
     <string name="delete_song_confirm">¿Eliminar "%1$s" del dispositivo? Esta acción no se puede deshacer.</string>

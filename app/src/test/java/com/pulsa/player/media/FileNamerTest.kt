@@ -90,4 +90,29 @@ class FileNamerTest {
         assertFalse(FileNamer.isLocalFilePath("/sdcard/noext"))
         assertFalse(FileNamer.isLocalFilePath(""))
     }
+
+    @Test
+    fun nomeIgualAoAtualNaoEhRenomeacao() {
+        // É o caso do MP3 do WhatsApp sem tag de artista: a sugestão é o nome que o
+        // arquivo já tem, e prometer "renomeado" aí é mentir para um arquivo parado.
+        assertTrue(
+            FileNamer.isSameName(
+                "/storage/emulated/0/Music/Downloads/vampire bat.mp3",
+                "vampire bat.mp3"
+            )
+        )
+        assertFalse(
+            FileNamer.isSameName(
+                "/storage/emulated/0/Music/Downloads/vampire bat.mp3",
+                "Vampire Bat - Autor.mp3"
+            )
+        )
+        // A caixa conta: o arquivo não é o mesmo, e o scanner também não trata como o mesmo.
+        assertFalse(
+            FileNamer.isSameName(
+                "/storage/emulated/0/Music/Downloads/a.mp3",
+                "A.mp3"
+            )
+        )
+    }
 }

@@ -235,6 +235,14 @@ fun show(
                             nameInput.error = context.getString(R.string.edit_rename_empty)
                             return@setOnClickListener
                         }
+                        if (FileNamer.isSameName(song.path.orEmpty(), newName)) {
+                            // Sem tag de artista a sugestão é o nome que o arquivo já tem.
+                            // Passar isso pelo provider devolve "renomeado" para um arquivo
+                            // que não mudou — medido em 01/01/2027 com um MP3 do WhatsApp.
+                            dialog.dismiss()
+                            toast(context, R.string.edit_rename_same)
+                            return@setOnClickListener
+                        }
                         dialog.dismiss()
                         MusicEditor.applyRename(context, song, newName) { ok ->
                             toast(

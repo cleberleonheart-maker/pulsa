@@ -241,6 +241,7 @@
     <string name="edit_rename_denied">O sistema não permitiu renomear o arquivo</string>
     <string name="edit_rename_not_local">Só arquivos de música no aparelho podem ser renomeados</string>
     <string name="edit_rename_empty">Informe um nome</string>
+    <string name="edit_rename_same">O arquivo já tem esse nome</string>
 
     <string name="delete_song">Excluir música</string>
     <string name="delete_song_confirm">Excluir "%1$s" do aparelho? Essa ação não pode ser desfeita.</string>

@@ -102,4 +102,15 @@ object FileNamer {
      */
     fun isLocalFilePath(path: String): Boolean =
         path.startsWith("/") && path.substringAfterLast('/').contains('.')
+
+    /**
+     * O arquivo já tem esse nome? A sugestão é `Artista - Título.ext` e, quando a faixa
+     * não tem tag de artista, a base vem do próprio nome do arquivo — a sugestão pode sair
+     * igual ao nome atual. Medido em 01/01/2027 no Redmi 14C (HyperOS): um MP3 do WhatsApp
+     * sem tag de artista abriu o diálogo com o nome que ele já tinha, o `update` voltou
+     * "linhas afetadas" e o app prometeu "renomeado" para um arquivo que não mudou. A
+     * comparação é pura de propósito: é a decisão, e a decisão se testa sem aparelho.
+     */
+    fun isSameName(path: String, name: String): Boolean =
+        path.substringAfterLast('/') == name
 }

@@ -863,8 +863,10 @@ object MusicEditor {
     // o arquivo e atualiza o próprio índice. A escada é a mesma da edição (update
     // direto → consentimento → recusa honesta), mas o desfecho negativo aqui não tem
     // meio-termo: ou o arquivo mudou de nome, ou a resposta é "o sistema não permitiu".
-    // O spike no aparelho responde se o consentimento do Android 11+ cobre rename de
-    // arquivo que o app não criou — a mensagem já está pronta para os dois mundos.
+    // O spike no aparelho (01/01/2027, Redmi 14C/HyperOS) respondeu as duas coisas: o
+    // `update` direto renomeou um arquivo de `Music/Downloads` sem diálogo, e **devolveu
+    // sucesso num MP3 do WhatsApp que não mudou de nome** — daí o `tryRename` reler a linha
+    // antes de afirmar, e a tela recusar o nome que o arquivo já tem.
 
     private class RenamePending(
         val app: Context,
@@ -911,12 +913,30 @@ object MusicEditor {
         }
     }
 
-    private fun tryRename(app: Context, song: Song, newName: String): Boolean =
-        runCatching {
+    private fun tryRename(app: Context, song: Song, newName: String): Boolean {
+        val updated = runCatching {
             val values = ContentValues().apply {
                 put(MediaStore.Audio.Media.DISPLAY_NAME, newName)
             }
             app.contentResolver.update(uri(song.id), values, null, null) > 0
+        }.getOrDefault(false)
+        // Contar linha afetada não é rename: medido em 01/01/2027 no Redmi 14C (HyperOS), o
+        // `update` de um arquivo do WhatsApp devolveu "afetado" e o arquivo ficou com o nome
+        // velho. Reler a linha é o que separa "renamei" de "prometi renomear" — e é o que
+        // deixa a escada descer ao consentimento em vez de parar num sucesso inventado.
+        return updated && nameStuck(app, song.id, newName)
+    }
+
+    /** A linha do MediaStore de fato carrega [newName]? Sem leitura não há afirmação. */
+    private fun nameStuck(app: Context, id: Long, newName: String): Boolean =
+        runCatching {
+            app.contentResolver.query(
+                uri(id),
+                arrayOf(MediaStore.Audio.Media.DISPLAY_NAME),
+                null,
+                null,
+                null
+            )?.use { c -> c.moveToFirst() && c.getString(0) == newName } == true
         }.getOrDefault(false)
 
     /** O resultado do consentimento do sistema para o renomear. */

@@ -179,6 +179,24 @@ class StringsTraduzidasTest {
         )
     }
 
+    @Test
+    fun renomearArquivoExisteEmTodasAsTraducoes() {
+        // As mensagens do renomear são o que separa "renamei", "o sistema não deixou" e "já
+        // tem esse nome": se alguma faltar num idioma, a pessoa lê o id do recurso justo na
+        // tela que ela usou para tentar renomear.
+        val novas = listOf(
+            "edit_rename", "edit_rename_done", "edit_rename_denied",
+            "edit_rename_not_local", "edit_rename_empty", "edit_rename_same"
+        )
+        for (locale in tradicoes) {
+            val faltando = novas - chaves(leStrings(locale))
+            assertTrue(
+                "$locale está sem ${faltando.size} string(s) do renomear: $faltando",
+                faltando.isEmpty()
+            )
+        }
+    }
+
     private fun chaves(xml: String): Set<String> =
         Regex("name=\"([^\"]+)\"").findAll(xml).map { it.groupValues[1] }.toSet()
 
