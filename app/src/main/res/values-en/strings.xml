@@ -34,15 +34,10 @@
     <string name="season_greeting_christmas_message">Pulsa is dressed for the party: Santa hat on the avatars, snowflakes on the screen and a Christmas icon on the launcher. The Christmas decor goes away at 00:00 on December 25.</string>
     <string name="season_greeting_new_year_title">Happy New Year</string>
     <string name="season_greeting_new_year_message">New Year week is here: fireworks and confetti on the screen, a party hat on the avatars and a new icon on the launcher. The decor stays until the end of January 1st.</string>
-    <string name="changelog">What is new (5.13.0):
-→ BATCH EDITING
-• Select several songs and fix artist, album, genre or year for all of them at once — the pencil on the selection bar.
-→ UNDO
-• "Undo last edit" in the song menu brings back the previous values.
-→ COVER
-• The song editor shows the current cover and lets you swap it for a photo from your phone or remove the manual cover.
+    <string name="changelog">What is new (5.13.1):
 → RENAME FILE
-• "Rename file" in the song menu suggests an "Artist - Title" name from the track\'s info.
+• Renaming only confirms after reading the file back: an MP3 without artist info could show "file renamed" without changing its name.
+• If the file already has the name you typed, the app says so instead of promising a change that does not happen.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>

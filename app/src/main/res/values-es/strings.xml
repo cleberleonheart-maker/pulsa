@@ -34,15 +34,10 @@
     <string name="season_greeting_christmas_message">Pulsa se puso el traje de fiesta: gorro de Papá Noel en los avatares, copos en la pantalla y un ícono de Navidad en el launcher. La decoración navidena se retira a las 00:00 del 25 de diciembre.</string>
     <string name="season_greeting_new_year_title">Feliz Año Nuevo</string>
     <string name="season_greeting_new_year_message">Llegó la semana de Año Nuevo: fuegos artificiales y confeti en la pantalla, gorro de fiesta en los avatares y un ícono nuevo en el launcher. La decoración se queda hasta el final del 1 de enero.</string>
-    <string name="changelog">Novedades de esta versión (5.13.0):
-→ EDICIÓN EN LOTE
-• Selecciona varias canciones y corrige artista, álbum, género o año de todas a la vez — el lápiz en la barra de selección.
-→ DESHACER
-• "Deshacer última edición" en el menú de la canción vuelve a los valores anteriores.
-→ PORTADA
-• El editor de canciones muestra la portada actual y deja cambiarla por una foto del teléfono o quitar la portada manual.
+    <string name="changelog">Novedades de esta versión (5.13.1):
 → RENOMBRAR ARCHIVO
-• "Renombrar archivo" en el menú de la canción sugiere el nombre "Artista - Título" a partir de la información de la pista.
+• Renombrar solo confirma después de volver a leer el archivo: un MP3 sin información de artista podía mostrar "archivo renombrado" sin cambiar de nombre.
+• Si el archivo ya tiene el nombre que escribiste, la app lo dice en vez de prometer un cambio que no ocurre.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>

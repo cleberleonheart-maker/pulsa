@@ -37,15 +37,10 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">A semana de Ano Novo chegou: fogos de artifício e confetes na tela, chapéu de festa nos avatares e ícone novo no launcher. A decoração fica até o fim de 1º de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.13.0):
-→ EDIÇÃO EM LOTE
-• Selecione várias músicas e corrija artista, álbum, gênero ou ano de todas de uma vez — o lápis na barra de seleção.
-→ DESFAZER
-• "Desfazer última edição" no menu da música volta os valores anteriores da correção.
-→ CAPA
-• O editor de música mostra a capa atual e deixa trocar por uma foto do celular ou remover a capa manual.
+    <string name="changelog">Novidades desta versão (5.13.1):
 → RENOMEAR ARQUIVO
-• "Renomear arquivo" no menu da música sugere o nome "Artista - Título" a partir das informações da faixa.
+• O renomear só confirma depois de reler o arquivo: um MP3 sem informação de artista podia receber "arquivo renomeado" sem mudar de nome.
+• Se o arquivo já tem o nome que você digitou, o app diz isso em vez de prometer uma mudança que não acontece.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
