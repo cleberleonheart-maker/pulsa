@@ -113,4 +113,14 @@ object FileNamer {
      */
     fun isSameName(path: String, name: String): Boolean =
         path.substringAfterLast('/') == name
+
+    /**
+     * O caminho que o arquivo terá depois de renomear para [name]: o renomear do MediaStore
+     * troca o nome dentro do mesmo diretório, então é o caminho que o rescan precisa receber
+     * (o velho já não existe) e o que a conferência no disco procura.
+     */
+    fun pathAfterRename(path: String, name: String): String {
+        val dir = path.substringBeforeLast('/', "")
+        return if (dir.isEmpty()) name else "$dir/$name"
+    }
 }

@@ -29,6 +29,7 @@ import com.pulsa.player.data.PlaylistDb
 import com.pulsa.player.data.db.SongMetaHistoryEntity
 import com.pulsa.player.model.Song
 import com.pulsa.player.playback.Playback
+import java.io.File
 
 object MusicEditor {
 
@@ -867,6 +868,13 @@ object MusicEditor {
     // `update` direto renomeou um arquivo de `Music/Downloads` sem diálogo, e **devolveu
     // sucesso num MP3 do WhatsApp que não mudou de nome** — daí o `tryRename` reler a linha
     // antes de afirmar, e a tela recusar o nome que o arquivo já tem.
+    //
+    // A segunda rodada (5.13.1 no mesmo aparelho) mostrou que reler a linha não basta: o
+    // provider **aceitou a linha do MP3 do WhatsApp e deixou o arquivo parado**, e num
+    // arquivo que renomeou de verdade a lista continuou com o nome velho, porque o `TITLE`
+    // da linha só é rederivado do nome novo num rescan. As duas correções: o update direto
+    // só vale no que o app é dono (`owner_package_name`), e o renomear termina num rescan do
+    // caminho novo antes de dizer que deu certo.
 
     private class RenamePending(
         val app: Context,
@@ -883,11 +891,18 @@ object MusicEditor {
         val activity = (context as? Activity) as? MainActivity
         CrashLogger.writeLog(app, "EDIT-RENAME: song=${song.id} -> $newName")
         Pool.post {
-            if (tryRename(app, song, newName)) {
+            // O update direto só vale no que o app é dono: no MP3 do WhatsApp (5.13.1) o
+            // provider aceitou a linha e o arquivo ficou no lugar, e a linha relida não
+            // conta essa história. Dono de outro é caso de consentimento, não de update.
+            // Abaixo do Q não existe `owner_package_name` e o app tem `WRITE_EXTERNAL_STORAGE`
+            // (maxSdk 28): aí o update direto vale como sempre valeu.
+            val dono = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || ehDonoDoApp(app, song.id)
+            if (dono && tryRename(app, song, newName)) {
                 CrashLogger.writeLog(app, "EDIT-RENAME: OK direto")
-                Pool.onUi { onDone(true) }
+                reindexarEConfirmar(app, song, newName, onDone)
                 return@post
             }
+            CrashLogger.writeLog(app, "EDIT-RENAME: sem update direto (dono? rename?)")
             // A checagem de SDK mora AQUI, no método da chamada — a lição do lote.
             if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
                 CrashLogger.writeLog(app, "EDIT-RENAME: sem caminho de consentimento; negado")
@@ -924,7 +939,56 @@ object MusicEditor {
         // `update` de um arquivo do WhatsApp devolveu "afetado" e o arquivo ficou com o nome
         // velho. Reler a linha é o que separa "renamei" de "prometi renomear" — e é o que
         // deixa a escada descer ao consentimento em vez de parar num sucesso inventado.
-        return updated && nameStuck(app, song.id, newName)
+        if (!updated || !nameStuck(app, song.id, newName)) return false
+        // E o arquivo? Só se o caminho se via antes: em `Android/media/<outro app>` o caminho
+        // não é legível de fora (scoped storage) e aí a linha é o que há para conferir. Nos
+        // compartilhados (`Music/`, `Download/`) a conferência no disco pega o provider que
+        // mexeu no índice e deixou o arquivo parado.
+        val antes = File(song.path.orEmpty())
+        if (!antes.exists()) return true
+        val depois = File(FileNamer.pathAfterRename(song.path.orEmpty(), newName))
+        return depois.exists() && !antes.exists()
+    }
+
+    /**
+     * O MediaStore guarda quem é o dono do arquivo (`owner_package_name`). Só o dono renomeia
+     * de verdade: fora disso o provider chega a aceitar a linha e deixar o arquivo parado
+     * (medido em 01/01/2027 com um MP3 do WhatsApp), então o update direto só vale quando a
+     * resposta é "este app" — dono desconhecido desce ao consentimento, que é para isso que
+     * a escada existe.
+     */
+    @SuppressLint("InlinedApi")
+    private fun ehDonoDoApp(app: Context, id: Long): Boolean =
+        runCatching {
+            app.contentResolver.query(
+                uri(id),
+                arrayOf(MediaStore.MediaColumns.OWNER_PACKAGE_NAME),
+                null,
+                null,
+                null
+            )?.use { c -> c.moveToFirst() && c.getString(0) == app.packageName } == true
+        }.getOrDefault(false)
+
+    /**
+     * O rename troca o `DISPLAY_NAME`, mas o `TITLE` da linha só é rederivado do nome novo num
+     * rescan — sem ele a lista continua mostrando o nome velho depois de "renomeado" (medido
+     * em 01/01/2027: o arquivo virou `Its Raining Tacos.mp3` e a lista mostrou o nome antigo).
+     * O recarregamento da tela vai no callback do scan para não correr contra o provider.
+     */
+    private fun reindexarEConfirmar(
+        app: Context,
+        song: Song,
+        newName: String,
+        onDone: (Boolean) -> Unit
+    ) {
+        val caminho = FileNamer.pathAfterRename(song.path.orEmpty(), newName)
+        val lancou = runCatching {
+            MediaScannerConnection.scanFile(app, arrayOf(caminho), arrayOf("audio/*")) { _, _ ->
+                Pool.onUi { onDone(true) }
+            }
+        }.isSuccess
+        CrashLogger.writeLog(app, "EDIT-RENAME: reindexando $caminho lancou=$lancou")
+        if (!lancou) Pool.onUi { onDone(true) }
     }
 
     /** A linha do MediaStore de fato carrega [newName]? Sem leitura não há afirmação. */
@@ -945,7 +1009,8 @@ object MusicEditor {
         Pool.post {
             // Recusa não pergunta de novo: a resposta é a negativa honesta.
             val ok = granted && tryRename(p.app, p.song, p.newName)
-            Pool.onUi { p.onDone(ok) }
+            if (ok) reindexarEConfirmar(p.app, p.song, p.newName, p.onDone)
+            else Pool.onUi { p.onDone(false) }
         }
     }
 

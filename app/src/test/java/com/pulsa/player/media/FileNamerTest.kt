@@ -115,4 +115,17 @@ class FileNamerTest {
             )
         )
     }
+
+    @Test
+    fun caminhoDepoisDoRenomearFicaNoMesmoDiretorio() {
+        // É o caminho que o rescan recebe e a conferência no disco procura: o velho já não
+        // existe, e o renomear do MediaStore troca o nome dentro do próprio diretório.
+        assertEquals(
+            "/storage/emulated/0/Music/Downloads/b.mp3",
+            FileNamer.pathAfterRename("/storage/emulated/0/Music/Downloads/a.mp3", "b.mp3")
+        )
+        assertEquals("/a/b.mp3", FileNamer.pathAfterRename("/a/a.mp3", "b.mp3"))
+        // Sem diretório no caminho, o nome inteiro é o caminho.
+        assertEquals("b.mp3", FileNamer.pathAfterRename("a.mp3", "b.mp3"))
+    }
 }
