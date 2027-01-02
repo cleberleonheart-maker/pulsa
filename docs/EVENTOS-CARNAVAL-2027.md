@@ -4,6 +4,7 @@ Cronograma de eventos online para o mês antes do Carnaval 2027 no Brasil,
 mais a **Semana da Renovação** na semana seguinte ao feriado.
 Carnaval cai em **6 a 9 de fevereiro** (sábado a terça de carnaval; Quarta de Cinzas em 10/2).
 Horários sempre em **Brasília (BRT)**.
+Plataforma das lives: **YouTube** (definido em 02/01); divulgação e avisos no grupo/canal da comunidade.
 
 ## Visão geral
 
@@ -89,7 +90,7 @@ renovar depois do feriado — a comunidade volta à rotina e o ciclo de pontos r
 ## Checklist de preparação
 
 ### Antes da semana 1
-- [ ] Definir plataforma das lives (YouTube/Twitch/Meet)
+- [x] Definir plataforma das lives — **YouTube** (definido em 02/01)
 - [ ] Criar grupo/canal de divulgação e fixar hashtag
 - [ ] Definir prêmios finais
 
