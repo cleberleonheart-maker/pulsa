@@ -123,4 +123,16 @@ object FileNamer {
         val dir = path.substringBeforeLast('/', "")
         return if (dir.isEmpty()) name else "$dir/$name"
     }
+
+    /**
+     * O título da linha é o que o scanner deriva do nome do arquivo? Sem tag de título o
+     * MediaStore guarda o nome sem extensão, e é esse caso que o renomear pode reescrever —
+     * título que veio de tag não é do app, é da música, e rescan é que mexe nele.
+     */
+    fun tituloDerivaDoNome(title: String?, fileNameStem: String): Boolean =
+        title.isNullOrBlank() || title == fileNameStem
+
+    /** O nome do arquivo sem a extensão — é o que o scanner usa de título quando não há tag. */
+    fun stemOf(path: String): String =
+        path.substringAfterLast('/').substringBeforeLast('.')
 }

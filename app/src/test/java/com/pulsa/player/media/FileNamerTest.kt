@@ -128,4 +128,17 @@ class FileNamerTest {
         // Sem diretório no caminho, o nome inteiro é o caminho.
         assertEquals("b.mp3", FileNamer.pathAfterRename("a.mp3", "b.mp3"))
     }
+
+    @Test
+    fun tituloQueEENomeDoArquivoEPorqueRenomearPodeReescrever() {
+        // Sem tag de título o MediaStore guarda o nome sem extensão: é esse caso que o
+        // renomear reescreve, senão a lista continua mostrando o nome velho.
+        assertTrue(FileNamer.tituloDerivaDoNome("It's Raining Tacos", "It's Raining Tacos"))
+        assertTrue(FileNamer.tituloDerivaDoNome(null, "a"))
+        assertTrue(FileNamer.tituloDerivaDoNome("", "a"))
+        // Título que veio de tag é da música: rescan é que mexe nele.
+        assertFalse(FileNamer.tituloDerivaDoNome("Comfortably Numb", "faixa-01"))
+        assertEquals("It's Raining Tacos", FileNamer.stemOf("/a/b/It's Raining Tacos.mp3"))
+        assertEquals("sem extensão", FileNamer.stemOf("/a/b/sem extensão"))
+    }
 }

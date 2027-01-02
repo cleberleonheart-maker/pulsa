@@ -875,6 +875,12 @@ object MusicEditor {
     // da linha só é rederivado do nome novo num rescan. As duas correções: o update direto
     // só vale no que o app é dono (`owner_package_name`), e o renomear termina num rescan do
     // caminho novo antes de dizer que deu certo.
+    //
+    // A terceira rodada (5.13.2) mostrou que o rescan sozinho não basta: o arquivo renomeou
+    // de verdade (`It's Raining Tacos.mp3`, ctime novo) e a lista ficou com o nome velho — o
+    // scanner pode recusar a pasada de um arquivo de outro aplicativo em silêncio. Quem
+    // escreve o título agora é o app, e só quando o título **era** o nome do arquivo
+    // (`FileNamer.tituloDerivaDoNome`); título de tag fica, porque é da música.
 
     private class RenamePending(
         val app: Context,
@@ -972,8 +978,11 @@ object MusicEditor {
     /**
      * O rename troca o `DISPLAY_NAME`, mas o `TITLE` da linha só é rederivado do nome novo num
      * rescan — sem ele a lista continua mostrando o nome velho depois de "renomeado" (medido
-     * em 01/01/2027: o arquivo virou `Its Raining Tacos.mp3` e a lista mostrou o nome antigo).
-     * O recarregamento da tela vai no callback do scan para não correr contra o provider.
+     * em 01/01/2027: o arquivo virou `It's Raining Tacos.mp3` e a lista ficou com o nome
+     * antigo). O rescan sozinho não bastou: o arquivo é de outro aplicativo e o scanner pode
+     * recusar a pasada em silêncio. Então o app escreve o título ele mesmo quando ele **era**
+     * o nome do arquivo, e o rescan segue como reforço — a confirmação não espera por ele,
+     * senão um scan recusado segura o aviso para sempre.
      */
     private fun reindexarEConfirmar(
         app: Context,
@@ -981,14 +990,33 @@ object MusicEditor {
         newName: String,
         onDone: (Boolean) -> Unit
     ) {
+        alinharTitulo(app, song, newName)
         val caminho = FileNamer.pathAfterRename(song.path.orEmpty(), newName)
         val lancou = runCatching {
-            MediaScannerConnection.scanFile(app, arrayOf(caminho), arrayOf("audio/*")) { _, _ ->
-                Pool.onUi { onDone(true) }
-            }
+            MediaScannerConnection.scanFile(app, arrayOf(caminho), arrayOf("audio/*"), null)
         }.isSuccess
         CrashLogger.writeLog(app, "EDIT-RENAME: reindexando $caminho lancou=$lancou")
-        if (!lancou) Pool.onUi { onDone(true) }
+        Pool.onUi { onDone(true) }
+    }
+
+    /**
+     * Título que é o nome do arquivo vira o nome novo; título que veio de tag fica, porque
+     * essa informação é da música e não do renomear. Sem tag o MediaStore guarda o nome sem
+     * extensão, e é exatamente esse caso que a lista mostrava velho.
+     */
+    private fun alinharTitulo(app: Context, song: Song, newName: String) {
+        val velho = FileNamer.stemOf(song.path.orEmpty())
+        if (!FileNamer.tituloDerivaDoNome(song.title, velho)) return
+        val novo = newName.substringBeforeLast('.', newName)
+        val atualizado = runCatching {
+            app.contentResolver.update(
+                uri(song.id),
+                ContentValues().apply { put(MediaStore.Audio.Media.TITLE, novo) },
+                null,
+                null
+            ) > 0
+        }.getOrDefault(false)
+        CrashLogger.writeLog(app, "EDIT-RENAME: titulo $velho -> $novo atualizado=$atualizado")
     }
 
     /** A linha do MediaStore de fato carrega [newName]? Sem leitura não há afirmação. */
