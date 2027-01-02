@@ -34,9 +34,9 @@
     <string name="season_greeting_christmas_message">Pulsa is dressed for the party: Santa hat on the avatars, snowflakes on the screen and a Christmas icon on the launcher. The Christmas decor goes away at 00:00 on December 25.</string>
     <string name="season_greeting_new_year_title">Happy New Year</string>
     <string name="season_greeting_new_year_message">New Year week is here: fireworks and confetti on the screen, a party hat on the avatars and a new icon on the launcher. The decor stays until the end of January 1st.</string>
-    <string name="changelog">What is new (5.13.6):
-→ RENAME FILE
-• When the system changes the name on paper and leaves the file in place, Pulsa undoes that change in its index and reloads the folder — the "already has that name" warning no longer gets stuck for good.
+    <string name="changelog">What is new (5.13.7):
+→ BATCH EDITING
+• The batch always ends with a report: a failure while recording history no longer drops the remaining songs or swallows the final notice.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>

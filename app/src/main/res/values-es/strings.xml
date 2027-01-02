@@ -34,9 +34,9 @@
     <string name="season_greeting_christmas_message">Pulsa se puso el traje de fiesta: gorro de Papá Noel en los avatares, copos en la pantalla y un ícono de Navidad en el launcher. La decoración navidena se retira a las 00:00 del 25 de diciembre.</string>
     <string name="season_greeting_new_year_title">Feliz Año Nuevo</string>
     <string name="season_greeting_new_year_message">Llegó la semana de Año Nuevo: fuegos artificiales y confeti en la pantalla, gorro de fiesta en los avatares y un ícono nuevo en el launcher. La decoración se queda hasta el final del 1 de enero.</string>
-    <string name="changelog">Novedades de esta versión (5.13.6):
-→ RENOMBRAR ARCHIVO
-• Cuando el sistema cambia el nombre en el papel y deja el archivo en su sitio, Pulsa deshace ese cambio en su índice y recarga la carpeta — el aviso "ya tiene ese nombre" deja de quedarse pegado para siempre.
+    <string name="changelog">Novedades de esta versión (5.13.7):
+→ EDICIÓN EN LOTE
+• El lote siempre termina con informe: un fallo al grabar el historial ya no deja las canciones siguientes ni se traga el aviso final.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>

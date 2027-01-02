@@ -14,9 +14,9 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">Chegou a semana de Ano Novo: fogos de artifício e confetes no ecrã, gorro de festa nos avatares e ícone novo no launcher. A decoração fica até ao fim de 1 de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.13.6):
-→ RENOMEAR FICHEIRO
-• Quando o sistema muda o nome no papel e deixa o ficheiro no lugar, a Pulsa desfaz essa mudança no índice e recarrega a pasta — o aviso "já tem esse nome" deixa de ficar preso para sempre.
+    <string name="changelog">Novidades desta versão (5.13.7):
+→ EDIÇÃO EM LOTE
+• O lote termina sempre com relatório: uma falha ao gravar o histórico já não derruba as músicas seguintes nem engole o aviso do fim.
 </string>
 
     <string name="now_playing">A tocar agora</string>
