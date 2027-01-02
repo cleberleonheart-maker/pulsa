@@ -37,9 +37,9 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">A semana de Ano Novo chegou: fogos de artifício e confetes na tela, chapéu de festa nos avatares e ícone novo no launcher. A decoração fica até o fim de 1º de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.13.7):
-→ EDIÇÃO EM LOTE
-• O lote sempre termina com relatório: uma falha ao gravar o histórico não derruba as músicas seguintes nem engole o aviso do fim.
+    <string name="changelog">Novidades desta versão (5.13.8):
+→ EDIÇÃO DE MÚSICAS
+• Diagnóstico: quando o sistema recusa a gravação de um metadado, o app registra o motivo (exceção, linha que não existe ou recusa da coluna) — o relatório do fim continua o de sempre.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
