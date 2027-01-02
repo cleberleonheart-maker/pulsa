@@ -37,10 +37,9 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">A semana de Ano Novo chegou: fogos de artifício e confetes na tela, chapéu de festa nos avatares e ícone novo no launcher. A decoração fica até o fim de 1º de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.13.2):
+    <string name="changelog">Novidades desta versão (5.13.3):
 → RENOMEAR ARQUIVO
-• Arquivo de outro aplicativo agora pede a permissão do sistema antes de renomear — o app não promete mais um renomear que o sistema recusou em silêncio.
-• Depois de renomear, a lista mostra o nome novo: o renomear termina com uma leitura de volta do arquivo.
+• A lista mostra o nome novo na hora: quando o título era o nome do arquivo, o app escreve o novo em vez de esperar o sistema.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
