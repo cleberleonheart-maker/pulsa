@@ -557,7 +557,12 @@ object MusicEditor {
         for (s in songs) {
             if (recordHistory) {
                 val old = runCatching { load(app, s) }.getOrNull()
-                if (old != null) recordHistoryRow(app, s, old)
+                // O `runCatching` que o próprio `recordHistoryRow` promete: sem ele, uma
+                // falha do histórico derruba o lote inteiro pela exceção — as músicas já
+                // passadas ficam atualizadas, as que vem nem são tentadas, e o `finishBatch`
+                // (com o relatório honesto) nunca roda. Medido em 02/01/2027 no Redmi 14C:
+                // o artista mudou na lista e o toast do lote nunca apareceu.
+                if (old != null) runCatching { recordHistoryRow(app, s, old) }
             }
             val ok = runCatching {
                 app.contentResolver.update(uri(s.id), values, null, null) > 0
