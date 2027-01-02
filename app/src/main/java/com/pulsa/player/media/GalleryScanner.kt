@@ -18,6 +18,14 @@ object GalleryScanner {
         "midi", "amr", "mp4", "webm", "mkv", "mov", "avi", "ts", "m3u8"
     )
 
+    /**
+     * [nome] é mídia que a varredura conhece? O renomear usa para remarcar uma pasta inteira
+     * quando a linha do MediaStore aponta para um arquivo que não existe — a mesma lista de
+     * extensões, para não haver dois critérios de "o que é música aqui".
+     */
+    fun ehMidia(nome: String): Boolean =
+        exts.contains(nome.substringAfterLast('.', "").lowercase())
+
     fun scan(context: Context, onDone: (songs: Int, videos: Int) -> Unit) {
         if (scanning) return
         scanning = true

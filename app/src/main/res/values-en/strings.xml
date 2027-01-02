@@ -34,9 +34,9 @@
     <string name="season_greeting_christmas_message">Pulsa is dressed for the party: Santa hat on the avatars, snowflakes on the screen and a Christmas icon on the launcher. The Christmas decor goes away at 00:00 on December 25.</string>
     <string name="season_greeting_new_year_title">Happy New Year</string>
     <string name="season_greeting_new_year_message">New Year week is here: fireworks and confetti on the screen, a party hat on the avatars and a new icon on the launcher. The decor stays until the end of January 1st.</string>
-    <string name="changelog">What is new (5.13.5):
+    <string name="changelog">What is new (5.13.6):
 → RENAME FILE
-• The rename field now opens empty when the suggestion was the file\'s own name — so you type the new name instead of saving without editing and getting "the file already has that name".
+• When the system changes the name on paper and leaves the file in place, Pulsa undoes that change in its index and reloads the folder — the "already has that name" warning no longer gets stuck for good.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -337,6 +337,7 @@
     <string name="edit_rename_not_local">Only music files on the device can be renamed</string>
     <string name="edit_rename_empty">Enter a name</string>
     <string name="edit_rename_same">The file already has that name — type another one</string>
+    <string name="edit_rename_ghost">The file is no longer where Pulsa thought it was — reloading; try again in a moment</string>
 
     <string name="delete_song">Delete song</string>
     <string name="delete_song_confirm">Delete "%1$s" from the device? This action cannot be undone.</string>

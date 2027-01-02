@@ -37,9 +37,9 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">A semana de Ano Novo chegou: fogos de artifício e confetes na tela, chapéu de festa nos avatares e ícone novo no launcher. A decoração fica até o fim de 1º de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.13.5):
+    <string name="changelog">Novidades desta versão (5.13.6):
 → RENOMEAR ARQUIVO
-• O campo do renomear abre vazio quando a sugestão era o próprio nome do arquivo — assim você digita o nome novo em vez de salvar sem editar e receber "o arquivo já tem esse nome".
+• Quando o sistema muda o nome no papel e deixa o arquivo no lugar, o Pulsa desfaz essa mudança no índice e recarrega a pasta — o aviso "já tem esse nome" já não trava para sempre.
 </string>
     <string name="search_hint">Buscar músicas, vídeos, podcasts, álbuns ou artistas</string>
     <string name="search_empty">Nenhum resultado para \"%1$s\"</string>
@@ -236,6 +236,7 @@
     <string name="edit_rename_not_local">Só arquivos de música no aparelho podem ser renomeados</string>
     <string name="edit_rename_empty">Informe um nome</string>
     <string name="edit_rename_same">O arquivo já tem esse nome — digite outro</string>
+    <string name="edit_rename_ghost">O arquivo não está mais no lugar que o Pulsa sabia — recarregando; tente de novo em instantes</string>
 
     <string name="delete_song">Excluir música</string>
     <string name="delete_song_confirm">Excluir "%1$s" do aparelho? Essa ação não pode ser desfeita.</string>

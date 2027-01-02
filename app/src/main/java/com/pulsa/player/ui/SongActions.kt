@@ -20,6 +20,7 @@ import com.pulsa.player.media.MusicDeleter
 import com.pulsa.player.media.MusicEditor
 import com.pulsa.player.audio.RingtoneSetter
 import com.pulsa.player.core.Pool
+import java.io.File
 
 object SongActions {
 
@@ -207,6 +208,18 @@ fun show(
         Pool.post {
             if (!FileNamer.isLocalFilePath(song.path)) {
                 Pool.onUi { toast(context, R.string.edit_rename_not_local) }
+                return@post
+            }
+            // A linha do MediaStore pode apontar para um arquivo que não existe: o provider
+            // aceitou um renome e não moveu o arquivo (medido em 02/01/2027 no Redmi 14C — o
+            // ctime mudou e o nome ficou). Comparar o nome digitado com um fantasma devolve
+            // "já tem esse nome" para sempre. Só é fantasma mesmo quando a pasta se lista e o
+            // arquivo não está nela: em `Android/media/<outro app>` o caminho pode não ser
+            // legível de fora, e aí não há o que afirmar.
+            val arquivo = File(song.path.orEmpty())
+            if (arquivo.parentFile?.listFiles()?.none { it.absolutePath == arquivo.absolutePath } == true) {
+                toast(context, R.string.edit_rename_ghost)
+                MusicEditor.reindexarPasta(app, arquivo.parentFile) { onDeleted?.invoke() }
                 return@post
             }
             val tags = runCatching { MusicEditor.loadTags(app, song) }.getOrNull()

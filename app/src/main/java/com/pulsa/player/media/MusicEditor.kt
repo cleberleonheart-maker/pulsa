@@ -965,9 +965,53 @@ object MusicEditor {
         val antes = File(song.path.orEmpty())
         if (antes.exists()) {
             val depois = File(antes.parent, atual)
-            if (!depois.exists() || antes.exists()) return null
+            if (!depois.exists()) {
+                // O provider aceitou a linha e não moveu o arquivo (medido em 02/01/2027 no
+                // Redmi 14C: um MP3 de `Music/Downloads` cujo ctime mudou e o nome ficou).
+                // Devolver a linha ao nome que o arquivo tem: se ela ficar, a biblioteca
+                // passa a apontar para um caminho que não existe, e o renomear seguinte
+                // compara com um fantasma e devolve "já tem esse nome" para sempre.
+                reverterNome(app, song.id, velho)
+                return null
+            }
         }
         return atual
+    }
+
+    /** A linha volta ao nome que o arquivo tem — o índice não pode apontar para um fantasma. */
+    private fun reverterNome(app: Context, id: Long, nome: String) {
+        runCatching {
+            app.contentResolver.update(
+                uri(id),
+                ContentValues().apply { put(MediaStore.Audio.Media.DISPLAY_NAME, nome) },
+                null,
+                null
+            )
+        }
+    }
+
+    /**
+     * Remarcar a pasta onde o arquivo deveria estar: é o que faz o MediaStore reencontrar o
+     * arquivo de verdade e consertar a linha. Só a pasta — o que está errado é aquele
+     * caminho, e varrer a biblioteca inteira por causa de um fantasma é desperdício.
+     */
+    fun reindexarPasta(app: Context, dir: File?, onDone: () -> Unit) {
+        val filhos = runCatching { dir?.listFiles() }.getOrNull()
+        if (filhos == null) {
+            onDone()
+            return
+        }
+        val alvos = filhos.filter { it.isFile && GalleryScanner.ehMidia(it.name) }
+            .map { it.absolutePath }
+        if (alvos.isEmpty()) {
+            onDone()
+            return
+        }
+        CrashLogger.writeLog(app, "EDIT-RENAME: remontando ${alvos.size} arquivo(s) de ${dir?.path}")
+        val lancou = runCatching {
+            MediaScannerConnection.scanFile(app, alvos.toTypedArray(), null) { _, _ -> onDone() }
+        }.isSuccess
+        if (!lancou) onDone()
     }
 
     /**

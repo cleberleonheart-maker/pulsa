@@ -186,7 +186,8 @@ class StringsTraduzidasTest {
         // tela que ela usou para tentar renomear.
         val novas = listOf(
             "edit_rename", "edit_rename_done", "edit_rename_denied",
-            "edit_rename_not_local", "edit_rename_empty", "edit_rename_same"
+            "edit_rename_not_local", "edit_rename_empty", "edit_rename_same",
+            "edit_rename_ghost"
         )
         for (locale in tradicoes) {
             val faltando = novas - chaves(leStrings(locale))
