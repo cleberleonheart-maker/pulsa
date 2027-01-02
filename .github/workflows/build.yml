@@ -61,8 +61,8 @@ jobs:
       - name: Checagem das migrações do Room
         run: |
           ./gradlew :app:kspDebugKotlin --console=plain
-          test -f app/schemas/com.pulsa.player.data.db.PulsaDatabase/13.json
-          git ls-files --error-unmatch app/schemas/com.pulsa.player.data.db.PulsaDatabase/13.json
+          test -f app/schemas/com.pulsa.player.data.db.PulsaDatabase/14.json
+          git ls-files --error-unmatch app/schemas/com.pulsa.player.data.db.PulsaDatabase/14.json
           git diff --exit-code -- app/schemas
           python3 tools/check_room_migration.py
       - name: Servidor publico (acordo app x servidor)
