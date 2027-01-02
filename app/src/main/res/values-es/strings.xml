@@ -34,9 +34,10 @@
     <string name="season_greeting_christmas_message">Pulsa se puso el traje de fiesta: gorro de Papá Noel en los avatares, copos en la pantalla y un ícono de Navidad en el launcher. La decoración navidena se retira a las 00:00 del 25 de diciembre.</string>
     <string name="season_greeting_new_year_title">Feliz Año Nuevo</string>
     <string name="season_greeting_new_year_message">Llegó la semana de Año Nuevo: fuegos artificiales y confeti en la pantalla, gorro de fiesta en los avatares y un ícono nuevo en el launcher. La decoración se queda hasta el final del 1 de enero.</string>
-    <string name="changelog">Novedades de esta versión (5.13.3):
+    <string name="changelog">Novedades de esta versión (5.13.4):
 → RENOMBRAR ARCHIVO
-• La lista muestra el nombre nuevo al instante: cuando el título era el nombre del archivo, la app escribe el nuevo en vez de esperar al sistema.
+• Renombrar acepta el nombre que el sistema le dio al archivo: cuando el nombre ya existía, el sistema añade un número y la app reconoce el renombrar en vez de decir que no lo permitió.
+• El aviso del nombre repetido ahora indica que escriba otro.
 </string>
     <string name="search_hint">Buscar canciones, vídeos, podcasts, álbumes o artistas</string>
     <string name="search_empty">Sin resultados para \"%1$s\"</string>
@@ -336,7 +337,7 @@
     <string name="edit_rename_denied">El sistema no permitió renombrar el archivo</string>
     <string name="edit_rename_not_local">Solo los archivos de música del dispositivo se pueden renombrar</string>
     <string name="edit_rename_empty">Introduzca un nombre</string>
-    <string name="edit_rename_same">El archivo ya tiene ese nombre</string>
+    <string name="edit_rename_same">El archivo ya tiene ese nombre — escriba otro</string>
 
     <string name="delete_song">Eliminar canción</string>
     <string name="delete_song_confirm">¿Eliminar "%1$s" del dispositivo? Esta acción no se puede deshacer.</string>

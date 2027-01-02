@@ -34,9 +34,10 @@
     <string name="season_greeting_christmas_message">Pulsa is dressed for the party: Santa hat on the avatars, snowflakes on the screen and a Christmas icon on the launcher. The Christmas decor goes away at 00:00 on December 25.</string>
     <string name="season_greeting_new_year_title">Happy New Year</string>
     <string name="season_greeting_new_year_message">New Year week is here: fireworks and confetti on the screen, a party hat on the avatars and a new icon on the launcher. The decor stays until the end of January 1st.</string>
-    <string name="changelog">What is new (5.13.3):
+    <string name="changelog">What is new (5.13.4):
 → RENAME FILE
-• The list shows the new name right away: when the title was the file name, the app writes the new one instead of waiting for the system.
+• Renaming accepts the name the system gave the file: when the name already existed the system adds a number, and the app now recognises the rename instead of saying it was not allowed.
+• The repeated-name warning now tells you to type another one.
 </string>
     <string name="search_hint">Search songs, videos, podcasts, albums or artists</string>
     <string name="search_empty">No results for \"%1$s\"</string>
@@ -336,7 +337,7 @@
     <string name="edit_rename_denied">The system didn\'t allow renaming the file</string>
     <string name="edit_rename_not_local">Only music files on the device can be renamed</string>
     <string name="edit_rename_empty">Enter a name</string>
-    <string name="edit_rename_same">The file already has that name</string>
+    <string name="edit_rename_same">The file already has that name — type another one</string>
 
     <string name="delete_song">Delete song</string>
     <string name="delete_song_confirm">Delete "%1$s" from the device? This action cannot be undone.</string>

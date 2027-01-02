@@ -903,12 +903,13 @@ object MusicEditor {
             // Abaixo do Q não existe `owner_package_name` e o app tem `WRITE_EXTERNAL_STORAGE`
             // (maxSdk 28): aí o update direto vale como sempre valeu.
             val dono = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || ehDonoDoApp(app, song.id)
-            if (dono && tryRename(app, song, newName)) {
-                CrashLogger.writeLog(app, "EDIT-RENAME: OK direto")
-                reindexarEConfirmar(app, song, newName, onDone)
+            val direto = if (dono) tryRename(app, song, newName) else null
+            if (direto != null) {
+                CrashLogger.writeLog(app, "EDIT-RENAME: OK direto -> $direto")
+                reindexarEConfirmar(app, song, direto, onDone)
                 return@post
             }
-            CrashLogger.writeLog(app, "EDIT-RENAME: sem update direto (dono? rename?)")
+            CrashLogger.writeLog(app, "EDIT-RENAME: sem update direto (dono=$dono); Indo ao consentimento")
             // A checagem de SDK mora AQUI, no método da chamada — a lição do lote.
             if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
                 CrashLogger.writeLog(app, "EDIT-RENAME: sem caminho de consentimento; negado")
@@ -934,7 +935,15 @@ object MusicEditor {
         }
     }
 
-    private fun tryRename(app: Context, song: Song, newName: String): Boolean {
+    /**
+     * O rename e o nome que a linha **ficou carregando** — `null` quando nada mudou. Devolver o
+     * nome em vez de `true` é o que a confirmação precisa: o provider ajusta o nome quando ele
+     * conflita com outro arquivo (medido em 01/01/2027 no Redmi 14C: dois "It's Raining Tacos"
+     * viraram `It's Raining Tacos.mp3` e `It's Raining Tacos (1).mp3`), e exigir o nome pedido
+     * à letra transformava um renome que **aconteceu** em "o sistema não permitiu".
+     */
+    private fun tryRename(app: Context, song: Song, newName: String): String? {
+        val velho = song.path.orEmpty().substringAfterLast('/')
         val updated = runCatching {
             val values = ContentValues().apply {
                 put(MediaStore.Audio.Media.DISPLAY_NAME, newName)
@@ -945,15 +954,20 @@ object MusicEditor {
         // `update` de um arquivo do WhatsApp devolveu "afetado" e o arquivo ficou com o nome
         // velho. Reler a linha é o que separa "renamei" de "prometi renomear" — e é o que
         // deixa a escada descer ao consentimento em vez de parar num sucesso inventado.
-        if (!updated || !nameStuck(app, song.id, newName)) return false
+        if (!updated) return null
+        val atual = displayName(app, song.id) ?: return null
+        if (atual == velho) return null
         // E o arquivo? Só se o caminho se via antes: em `Android/media/<outro app>` o caminho
         // não é legível de fora (scoped storage) e aí a linha é o que há para conferir. Nos
         // compartilhados (`Music/`, `Download/`) a conferência no disco pega o provider que
-        // mexeu no índice e deixou o arquivo parado.
+        // mexeu no índice e deixou o arquivo parado — e o que se procura é o nome que a linha
+        // ficou carregando, não o que foi pedido.
         val antes = File(song.path.orEmpty())
-        if (!antes.exists()) return true
-        val depois = File(FileNamer.pathAfterRename(song.path.orEmpty(), newName))
-        return depois.exists() && !antes.exists()
+        if (antes.exists()) {
+            val depois = File(antes.parent, atual)
+            if (!depois.exists() || antes.exists()) return null
+        }
+        return atual
     }
 
     /**
@@ -987,11 +1001,11 @@ object MusicEditor {
     private fun reindexarEConfirmar(
         app: Context,
         song: Song,
-        newName: String,
+        novo: String,
         onDone: (Boolean) -> Unit
     ) {
-        alinharTitulo(app, song, newName)
-        val caminho = FileNamer.pathAfterRename(song.path.orEmpty(), newName)
+        alinharTitulo(app, song, novo)
+        val caminho = FileNamer.pathAfterRename(song.path.orEmpty(), novo)
         val lancou = runCatching {
             MediaScannerConnection.scanFile(app, arrayOf(caminho), arrayOf("audio/*"), null)
         }.isSuccess
@@ -1004,23 +1018,23 @@ object MusicEditor {
      * essa informação é da música e não do renomear. Sem tag o MediaStore guarda o nome sem
      * extensão, e é exatamente esse caso que a lista mostrava velho.
      */
-    private fun alinharTitulo(app: Context, song: Song, newName: String) {
+    private fun alinharTitulo(app: Context, song: Song, novo: String) {
         val velho = FileNamer.stemOf(song.path.orEmpty())
         if (!FileNamer.tituloDerivaDoNome(song.title, velho)) return
-        val novo = newName.substringBeforeLast('.', newName)
+        val titulo = FileNamer.stemOf(novo)
         val atualizado = runCatching {
             app.contentResolver.update(
                 uri(song.id),
-                ContentValues().apply { put(MediaStore.Audio.Media.TITLE, novo) },
+                ContentValues().apply { put(MediaStore.Audio.Media.TITLE, titulo) },
                 null,
                 null
             ) > 0
         }.getOrDefault(false)
-        CrashLogger.writeLog(app, "EDIT-RENAME: titulo $velho -> $novo atualizado=$atualizado")
+        CrashLogger.writeLog(app, "EDIT-RENAME: titulo $velho -> $titulo atualizado=$atualizado")
     }
 
-    /** A linha do MediaStore de fato carrega [newName]? Sem leitura não há afirmação. */
-    private fun nameStuck(app: Context, id: Long, newName: String): Boolean =
+    /** O `DISPLAY_NAME` que a linha carrega agora — `null` quando a leitura falha. Sem leitura não há afirmação. */
+    private fun displayName(app: Context, id: Long): String? =
         runCatching {
             app.contentResolver.query(
                 uri(id),
@@ -1028,16 +1042,16 @@ object MusicEditor {
                 null,
                 null,
                 null
-            )?.use { c -> c.moveToFirst() && c.getString(0) == newName } == true
-        }.getOrDefault(false)
+            )?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+        }.getOrNull()
 
     /** O resultado do consentimento do sistema para o renomear. */
     private fun onRenameWriteResult(p: RenamePending, granted: Boolean) {
         CrashLogger.writeLog(p.app, "EDIT-RENAME: consent granted=$granted song=${p.song.id}")
         Pool.post {
             // Recusa não pergunta de novo: a resposta é a negativa honesta.
-            val ok = granted && tryRename(p.app, p.song, p.newName)
-            if (ok) reindexarEConfirmar(p.app, p.song, p.newName, p.onDone)
+            val novo = if (granted) tryRename(p.app, p.song, p.newName) else null
+            if (novo != null) reindexarEConfirmar(p.app, p.song, novo, p.onDone)
             else Pool.onUi { p.onDone(false) }
         }
     }

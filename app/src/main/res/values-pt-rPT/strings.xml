@@ -14,9 +14,10 @@
     <string name="season_greeting_new_year_title">Feliz Ano Novo</string>
     <string name="season_greeting_new_year_message">Chegou a semana de Ano Novo: fogos de artifício e confetes no ecrã, gorro de festa nos avatares e ícone novo no launcher. A decoração fica até ao fim de 1 de janeiro.</string>
 
-    <string name="changelog">Novidades desta versão (5.13.3):
+    <string name="changelog">Novidades desta versão (5.13.4):
 → RENOMEAR FICHEIRO
-• A lista mostra o nome novo de imediato: quando o título era o nome do ficheiro, a app escreve o novo em vez de esperar pelo sistema.
+• Renomear aceita o nome que o sistema deu ao ficheiro: quando o nome já existia, o sistema acrescenta um número e a app reconhece o renomear em vez de dizer que não permitiu.
+• O aviso do nome repetido agora diz para indicar outro.
 </string>
 
     <string name="now_playing">A tocar agora</string>
@@ -124,7 +125,7 @@
     <string name="edit_rename_denied">O sistema não permitiu renomear o ficheiro</string>
     <string name="edit_rename_not_local">Só os ficheiros de música no aparelho podem ser renomeados</string>
     <string name="edit_rename_empty">Indique um nome</string>
-    <string name="edit_rename_same">O ficheiro já tem esse nome</string>
+    <string name="edit_rename_same">O ficheiro já tem esse nome — indique outro</string>
     <string name="delete_failed">Não foi possível eliminar a música (permissão negada)</string>
 
     <string name="backup_subtitle">Guarda a aprendizagem, memórias e equalizador num ficheiro</string>
