@@ -404,6 +404,7 @@ object MusicEditor {
         }
         if (!ok) {
             CrashLogger.writeLog(p.activity, "EDIT: update retornou ok=false err=$err songId=" + p.song.id)
+            diagnosticoFalhaEdicao(p.activity, p.song.id, err)
             return false
         }
         runCatching {
@@ -564,10 +565,10 @@ object MusicEditor {
                 // o artista mudou na lista e o toast do lote nunca apareceu.
                 if (old != null) runCatching { recordHistoryRow(app, s, old) }
             }
-            val ok = runCatching {
-                app.contentResolver.update(uri(s.id), values, null, null) > 0
-            }.getOrDefault(false)
+            val res = runCatching { app.contentResolver.update(uri(s.id), values, null, null) }
+            val ok = res.getOrDefault(0) > 0
             if (ok) syncRoomAfterFile(app, s)
+            else diagnosticoFalhaEdicao(app, s.id, res.exceptionOrNull()?.toString())
             onEach(s, ok)
         }
     }
@@ -613,6 +614,29 @@ object MusicEditor {
             db.updateSongMeta(song.id, t.title, t.artist, t.album)
             db.clearMetaOverride(song.id)
         }
+    }
+
+    /**
+     * Por que o update do metadado não passou. Sem isto o log só diz `ok=false` e a próxima
+     * rodada volta a ser suposição: medido em 02/01/2027 no Redmi 14C (sdk 36), metadado
+     * devolve **0 linhas** mesmo depois do consentimento que o sistema deu, enquanto o
+     * `DISPLAY_NAME` do renomear passa — e a diferença entre "a linha não existe mais",
+     * "existe e recusou a coluna" e "lançou exceção" é o que separa remendo de achismo.
+     */
+    private fun diagnosticoFalhaEdicao(app: Context, songId: Long, err: String?) {
+        val estado = runCatching {
+            app.contentResolver.query(
+                uri(songId),
+                arrayOf(MediaStore.Audio.Media.DISPLAY_NAME, MediaStore.Audio.Media.TITLE),
+                null,
+                null,
+                null
+            )?.use { c ->
+                if (!c.moveToFirst()) "linha ausente"
+                else "display=${c.getString(0)} title=${c.getString(1)}"
+            } ?: "linha ausente"
+        }.getOrDefault("consulta falhou")
+        CrashLogger.writeLog(app, "EDIT-DIAG: song=$songId err=$err | $estado")
     }
 
     /**
@@ -757,9 +781,9 @@ object MusicEditor {
                 return@post
             }
             CrashLogger.writeLog(app, "EDIT-UNDO: song=${song.id} volta para '${row.oldTitle}'")
-            val ok = runCatching {
-                app.contentResolver.update(uri(song.id), undoValues(row), null, null) > 0
-            }.getOrDefault(false)
+            val res = runCatching { app.contentResolver.update(uri(song.id), undoValues(row), null, null) }
+            val ok = res.getOrDefault(0) > 0
+            if (!ok) diagnosticoFalhaEdicao(app, song.id, res.exceptionOrNull()?.toString())
             if (ok) {
                 restoreRoomAfterUndo(app, song, row, fileRestored = true)
                 // A edição está desfeita em todo lugar: a linha não significa mais nada.
@@ -799,9 +823,11 @@ object MusicEditor {
         CrashLogger.writeLog(p.app, "EDIT-UNDO: consent granted=$granted song=${p.song.id}")
         Pool.post {
             if (granted) {
-                val ok = runCatching {
-                    p.app.contentResolver.update(uri(p.song.id), undoValues(p.row), null, null) > 0
-                }.getOrDefault(false)
+                val res = runCatching {
+                    p.app.contentResolver.update(uri(p.song.id), undoValues(p.row), null, null)
+                }
+                val ok = res.getOrDefault(0) > 0
+                if (!ok) diagnosticoFalhaEdicao(p.app, p.song.id, res.exceptionOrNull()?.toString())
                 if (ok) {
                     restoreRoomAfterUndo(p.app, p.song, p.row, fileRestored = true)
                     runCatching { PlaylistDb.get(p.app).deleteMetaHistory(p.row.id) }
