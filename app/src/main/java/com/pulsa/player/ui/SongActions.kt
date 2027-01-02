@@ -214,11 +214,17 @@ fun show(
             val proposed = FileNamer.proposedName(
                 tags?.title ?: song.title, tags?.artist ?: song.artist, ext
             )
+            // Sugestão igual ao nome atual não é sugestão: pré-preencher isso leva a pessoa a
+            // salvar sem editar e receber "o arquivo já tem esse nome" (medido em 02/01/2027
+            // com um MP3 sem tag, cuja sugestão era o próprio nome). Campo vazio — a hint do
+            // layout já diz "Renomear arquivo" — diz a mesma coisa sem enganar.
+            val atual = song.path.orEmpty().substringAfterLast('/')
+            val prefill = if (proposed != null && proposed != atual) proposed else ""
             Pool.onUi {
                 val input = LayoutInflater.from(context)
                     .inflate(R.layout.dialog_rename_song, null, false)
                 val nameInput = input.findViewById<EditText>(R.id.rename_input)
-                nameInput.setText(proposed ?: "")
+                nameInput.setText(prefill)
                 // Propriedade sintética, não função: `getText()` vira `text` no Kotlin,
                 // e `text()` compila como "invocar Editable como função".
                 nameInput.setSelection(nameInput.text?.length ?: 0)
